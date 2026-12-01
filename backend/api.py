@@ -1,0 +1,309 @@
+"""FastAPI application — local research API (localhost only).
+
+Endpoints:
+  GET  /api/health              liveness + database/Gemini status (no secrets)
+  GET  /api/dataset             dataset summary (SQL-computed)
+  GET  /api/filters             allowlisted filter values
+  GET  /api/reviews             paginated matching review IDs (+ allowlisted
+                                filter query params, e.g. ?source=google_play)
+  GET  /api/reviews/{id}        original review record with evidence
+  POST /api/chat                natural-language research question
+
+Numbers always come from backend.queries (SQL); Gemini only interprets and
+explains. Run:  uv run python -m backend.api   (binds 127.0.0.1)
+"""
+from __future__ import annotations
+
+import logging
+import os
+import socket
+import hashlib
+import hmac
+import json
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
+
+from . import queries, explorer, snapshots
+from .chatbot import get_chatbot, redact
+
+logging.basicConfig(
+    level=os.environ.get("UC_LOG_LEVEL", "INFO"),
+    format="%(asctime)s %(name)s %(levelname)s %(message)s")
+log = logging.getLogger("uc.api")
+
+app = FastAPI(title="UC Intelligence Research API", version="3.0.0")
+
+
+@app.middleware('http')
+async def public_boundary(request: Request, call_next):
+    from . import public_release, public_limits
+    if not public_release.enabled(): return await call_next(request)
+    cookie=public_limits.session(request.cookies.get('uc_session'))
+    ip=request.client.host if request.client else 'unknown'
+    if not public_limits.consume('http_global',int(os.environ.get('UC_HTTP_GLOBAL_PER_MINUTE','300')),60) or not public_limits.consume('http_client',90,60,ip):
+        return JSONResponse({'detail':'Public request limit reached; retry later.'},status_code=429)
+    if request.url.path.startswith('/api/') and request.method=='POST':
+        limit=24*1024*1024 if request.url.path=='/api/operator/releases' else 65536
+        body=bytearray()
+        async for chunk in request.stream():
+            body.extend(chunk)
+            if len(body)>limit:return JSONResponse({'detail':'Request too large'},status_code=413)
+        request._body=bytes(body)
+    token=public_limits.SESSION.set(cookie)
+    try:
+        response=await call_next(request)
+        response.set_cookie('uc_session',cookie,httponly=True,secure=os.environ.get('UC_COOKIE_SECURE','1')=='1',samesite='strict',max_age=3600)
+        response.headers['X-Content-Type-Options']='nosniff'
+        response.headers['Referrer-Policy']='no-referrer'
+        response.headers['Content-Security-Policy']="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'"
+        return response
+    finally:public_limits.SESSION.reset(token)
+
+
+@app.post('/api/operator/releases')
+async def publish_public_release(request: Request):
+    from . import public_release
+    if os.environ.get('UC_IMMUTABLE_RELEASE')=='1':raise HTTPException(404,'Not found')
+    secret=os.environ.get('UC_PUBLISH_TOKEN','');signing=os.environ.get('UC_RELEASE_SIGNING_KEY','')
+    if not public_release.enabled() or len(secret)<32 or len(signing)<32: raise HTTPException(404,'Not found')
+    if not hmac.compare_digest(request.headers.get('authorization',''),'Bearer '+secret):raise HTTPException(401,'Unauthorized')
+    body=await request.body()
+    if not hmac.compare_digest(request.headers.get('X-Release-Signature',''),hmac.new(signing.encode(),body,hashlib.sha256).hexdigest()):raise HTTPException(403,'Invalid release signature')
+    try:return public_release.install(body)
+    except Exception:raise HTTPException(422,'Release validation failed; previous snapshot retained')
+
+
+@app.middleware('http')
+async def dataset_snapshot(request: Request, call_next):
+    if not request.url.path.startswith('/api/'):
+        return await call_next(request)
+    selected = snapshots.active()
+    token = snapshots.PINNED.set(selected)
+    try:
+        version = queries.dataset_version()
+        expected = request.headers.get('X-UC-Dataset-Version')
+        if expected and expected != version:
+            return JSONResponse({'detail': 'Dataset changed. Refresh to start a new version-consistent session.'}, status_code=409)
+        response = await call_next(request)
+        response.headers['X-UC-Dataset-Version'] = version
+        response.headers['Cache-Control'] = 'no-store'
+        return response
+    finally:
+        snapshots.PINNED.reset(token)
+
+
+@app.get('/api/pipeline')
+def pipeline_status():
+    from . import public_release
+    if public_release.enabled():
+        m=public_release.manifest()
+        historical=json.loads((Path(os.environ['UC_CONTRACTS_DIR'])/'workflow_evidence.json').read_text())
+        return {'environment':'public','dataset_version':m['dataset_version'],'privacy':m,
+            'last_collection':historical,'last_execution':{'status':'historical_local_execution'},
+            'last_publication_attempt':{'status':'success','validation':'approved_release_only','outcome':m['privacy_status']},
+            'last_successful_publication':m['generated_at'],'new_review_count':41,'duplicate_count':9,
+            'pending_classification_count':41,'pending_batches':[],'validation_outcome':'public_release_integrity_checked',
+            'test_data':False,'schedule':'Local collection only; no unattended cloud collection',
+            'evaluator_url':os.environ.get('UC_EVALUATOR_URL',''),
+            'sources':['google_play','apple_app_store']}
+    from scripts.discovery_pipeline import Pipeline
+    return Pipeline(snapshots.pipeline_root()).status()
+
+REVIEW_QUERY_PARAMS = set(queries.ALLOWED_FILTERS) | {"limit", "offset"}
+
+
+class ChatRequest(BaseModel):
+    question: str = Field(min_length=1, max_length=2000)
+    context: dict | None = None
+
+
+class LibraryRequest(BaseModel):
+    model_config = {"extra": "forbid"}
+    selection: dict = Field(default_factory=dict)
+    sort: str = "newest"
+    limit: int = Field(default=20, ge=1, le=50)
+    offset: int = Field(default=0, ge=0)
+
+
+class InsightsRequest(BaseModel):
+    model_config = {"extra": "forbid"}
+    filters: dict = Field(default_factory=dict)
+    categories: list[str] = Field(default_factory=lambda: ["beauty_grooming", "cleaning"], min_length=2, max_length=2)
+
+
+@app.get("/api/library/filters")
+def library_filters():
+    return explorer.filter_values()
+
+
+@app.post("/api/library/search")
+def library_search(req: LibraryRequest):
+    try:
+        return explorer.library(req.selection, sort=req.sort, limit=req.limit, offset=req.offset)
+    except queries.InvalidFilterError:
+        raise HTTPException(422, "Invalid evidence selection, filters or paging")
+
+
+@app.get("/api/library/records/{review_id}")
+def library_record(review_id: str):
+    try:
+        return explorer.display_review(review_id)
+    except queries.ReviewNotFoundError:
+        raise HTTPException(404, "Review not found")
+
+
+@app.get("/api/insights/methodology")
+def insights_methodology():
+    return explorer.methodology()
+
+
+@app.post("/api/insights")
+def insights_data(req: InsightsRequest):
+    try:
+        return explorer.insights(req.filters, req.categories)
+    except queries.InvalidFilterError:
+        raise HTTPException(422, "Invalid analytical scope")
+
+
+@app.get("/api/insights/hypotheses")
+def hypothesis_data():
+    return explorer.hypotheses()
+
+
+def _coerce(key: str, value: str):
+    """Query-string values arrive as strings; rating must be numeric."""
+    if key == "rating":
+        try:
+            return float(value)
+        except ValueError:
+            raise HTTPException(422, f"rating must be numeric, got {value!r}")
+    return value
+
+
+@app.get("/api/health")
+def health() -> dict:
+    try:
+        reviews = queries.count_reviews()
+        db_ok = True
+    except Exception as e:                       # pragma: no cover
+        reviews, db_ok = None, False
+        log.warning("health: database unreachable: %s", type(e).__name__)
+    bot = get_chatbot()
+    return {
+        "status": "ok" if db_ok else "degraded",
+        "database": {"reachable": db_ok, "reviews": reviews},
+        "gemini": {"configured": bot.client is not None,
+                   "model": getattr(bot.client, "model", None)},
+    }
+
+
+@app.get("/api/dataset")
+def dataset() -> dict:
+    result=queries.dataset_summary()
+    from . import public_release
+    if public_release.enabled():result['public_release']=public_release.manifest()
+    return result
+
+
+@app.get("/api/filters")
+def filters() -> dict:
+    return queries.available_filter_values()
+
+
+@app.get("/api/reviews")
+def reviews(request: Request, limit: int = 50, offset: int = 0) -> dict:
+    params = dict(request.query_params)
+    unknown = sorted(set(params) - REVIEW_QUERY_PARAMS)
+    if unknown:
+        raise HTTPException(
+            422, f"unknown filter parameter(s): {unknown}; "
+                 f"allowed: {sorted(REVIEW_QUERY_PARAMS)}")
+    filter_params = {k: _coerce(k, v)
+                     for k, v in params.items() if k in queries.ALLOWED_FILTERS}
+    try:
+        return queries.matching_reviews(filter_params, limit=limit,
+                                        offset=offset)
+    except queries.InvalidFilterError as e:
+        raise HTTPException(422, str(e))
+
+
+@app.get("/api/reviews/{review_id}")
+def review_detail(review_id: str) -> dict:
+    try:
+        record = queries.get_review(review_id)
+        # Only the evidence-display contract crosses the browser boundary.
+        # Do not send source URLs/IDs or the unredacted database record and
+        # rely on JavaScript to hide private text after it has arrived.
+        fields = ("review_id", "source", "rating", "review_date",
+                  "primary_barrier", "service_categories", "research_tags",
+                  "classification_status", "classification_uncertainty",
+                  "human_reviewed")
+        display = {key: record.get(key) for key in fields}
+        display["review_text"] = redact(record.get("review_text"))
+        excerpt = record.get("evidence_excerpt") or next(
+            (e.get("excerpt") for e in record.get("evidence", [])
+             if e.get("excerpt")), "")
+        display["evidence_excerpt"] = redact(excerpt)
+        return display
+    except queries.ReviewNotFoundError:
+        raise HTTPException(404, f"review_id not found: {review_id}")
+
+
+@app.post("/api/chat")
+def chat(req: ChatRequest) -> JSONResponse:
+    if not isinstance(req.context, (dict, type(None))):
+        raise HTTPException(422, "context must be an object")
+    from . import public_release
+    if public_release.enabled():
+        from .privacy import sanitize_question
+        from . import public_limits
+        if not public_limits.consume('chat_global',int(os.environ.get('UC_CHAT_GLOBAL_HOURLY','60')),3600) or not public_limits.consume('chat_session',int(os.environ.get('UC_CHAT_SESSION_HOURLY','12')),3600,public_limits.SESSION.get()):
+            raise HTTPException(429,'Research request budget reached; retry later.')
+        req.question=sanitize_question(req.question)
+        scope=(req.context or {}).get('library_scope')
+        req.context={'library_scope':{'review_ids':explorer.validate_ids(scope.get('review_ids'))}}if isinstance(scope,dict)and scope.get('review_ids')is not None else None
+    try:
+        if req.context and "library_scope" in req.context:
+            from .research import research_answer, clearly_unrelated, scope_response
+            scope = explorer.population(req.context["library_scope"])
+            bot = get_chatbot()
+            result = scope_response(bot) if clearly_unrelated(req.question) else research_answer(
+                bot, req.question, req.context, base_ids=scope["review_ids"])
+            if result.get("status") != "out_of_scope":
+                result["active_filters"]["library_scope"] = req.context["library_scope"]
+        else:
+            result = get_chatbot().answer(req.question, context=req.context)
+    except queries.InvalidFilterError as e:
+        raise HTTPException(422, str(e))
+    if public_release.enabled():
+        m=public_release.manifest()
+        for field in ('supporting_reviews','contradictory_evidence'):
+            result[field]=[r for r in result.get(field,[])if r.get('excerpt')or r.get('evidence_excerpt')]
+        result.setdefault('important_limitations',[]).append(f"Public evidence text is available for {m['approved_text_records']} of {m['total_review_records']} records; other text is withheld pending human privacy approval. Analytical denominators are unchanged.")
+        result['public_release']={'approved_text_records':m['approved_text_records'],'withheld_text_records':m['withheld_text_records']}
+        if result.get('matching_record_count',0)>0 or result.get('distribution'):result['status']='ok'
+    return JSONResponse(result)
+
+
+# --- static frontend (mounted last, so every /api/* route above wins) -------
+FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
+if FRONTEND_DIR.is_dir():
+    app.mount("/", StaticFiles(directory=str(FRONTEND_DIR), html=True),
+              name="frontend")
+
+
+def free_port() -> int:
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+if __name__ == "__main__":
+    import uvicorn
+    port = int(os.environ.get("PORT",os.environ.get("UC_API_PORT", "8000")))
+    log.info("starting UC Intelligence API on http://127.0.0.1:%s", port)
+    uvicorn.run(app, host=os.environ.get('UC_API_HOST','127.0.0.1'), port=port, access_log=False)

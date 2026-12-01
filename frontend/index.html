@@ -1,0 +1,211 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UC Intelligence — Research AI</title>
+  <meta name="description" content="AI-first research workspace for the Urban Company classified review dataset.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head><body>
+<div class="app" id="app">
+  <button type="button" class="nav-scrim" id="nav-scrim" aria-label="Close navigation" hidden></button>
+
+  <!-- Compact Navigation Rail -->
+  <aside class="rail" id="app-rail" aria-label="Workspace navigation">
+    <div class="rail-top">
+      <div class="brand">
+        <div class="brand-mark">UC</div>
+        <div>
+          <div class="brand-name">UC Intelligence</div>
+          <div class="brand-sub">Customer research workspace</div>
+        </div>
+      </div>
+      <nav class="nav" aria-label="Primary">
+        <button type="button" class="nav-item is-active" data-nav="home" id="nav-home">
+          <svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M12 2.5l1.9 4.9 4.9 1.9-4.9 1.9L12 16.1l-1.9-4.9L5.2 9.3l4.9-1.9L12 2.5zM19 14.5l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9.9-2.3z"/></svg>
+          <span>Research Assistant</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="chat" id="nav-chat">
+          <svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M4 4h16a1 1 0 011 1v11a1 1 0 01-1 1H9l-5 4V5a1 1 0 011-1zm3 4v2h10V8H7zm0 4v2h7v-2H7z"/></svg>
+          <span>Current conversation</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="evidence" id="nav-evidence">
+          <svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M4 5h7v14H4V5zm9 0h7v14h-7V5zM6 8V6h3v2H6zm0 4v-2h3v2H6zm0 4v-2h3v2H6zm9-4h3v2h-3v-2zm0 4v-2h3v2h-3z"/></svg>
+          <span>Evidence Library</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="insights" id="nav-insights">
+          <svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M4 19h16v2H4v-2zM5 11h3v6H5v-6zm5-4h3v10h-3V7zm5 6h3v4h-3v-4z"/></svg>
+          <span>Research Insights</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="pipeline" id="nav-pipeline">
+          <svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M6 4a2 2 0 100 4 2 2 0 000-4zm12 0a2 2 0 100 4 2 2 0 000-4zM6 16a2 2 0 100 4 2 2 0 000-4zm6-6a2 2 0 100 4 2 2 0 000-4zm-5 2.2c1.6 0 2.9 1.1 3.3 2.6h6.4c.4-1.5 1.7-2.6 3.3-2.6M12 8.2c1.3 0 2.4-.8 2.9-2H9.1c.5 1.2 1.6 2 2.9 2z"/></svg>
+          <span>Discovery Pipeline</span>
+        </button>
+      </nav>
+      <button type="button" class="btn-dark btn-block" id="btn-new-conversation">
+        <svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5z"/></svg>
+        <span>New conversation</span>
+      </button>
+      <section class="threads" aria-label="Conversation history">
+        <div class="threads-head"><span class="section-label">Recent research</span><button type="button" class="link" id="btn-new-thread">New</button></div>
+        <div class="thread-list" id="thread-list"></div>
+      </section>
+    </div>
+    <div class="rail-foot" id="rail-dataset">
+      <div class="rail-label"><span class="status-dot"></span> Research dataset</div>
+      <div class="rail-value" id="rail-total">Loading records…</div>
+      <div class="rail-meta mono" id="rail-version">…</div>
+      <div class="rail-meta mono" id="rail-last-review">…</div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="workspace">
+    <!-- Top Context Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="icon-btn rail-toggle" id="rail-toggle" aria-label="Toggle navigation">
+          <svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M4 6h16v2H4V6zm0 5h16v2H4v-2zm0 5h16v2H4v-2z"/></svg>
+        </button>
+        <span class="topbar-title" id="topbar-title">Research Assistant</span>
+        <span class="chip" id="topbar-context" hidden></span>
+      </div>
+      <div class="topbar-right">
+        <span class="chip" id="chip-reviews">Loading dataset…</span>
+        <details class="workspace-info"><summary>Dataset details</summary><div class="workspace-info-body"><span class="chip" id="chip-gemini" hidden></span><span class="chip chip-accent" id="chip-provisional" hidden>Provisional · not human validated</span></div></details>
+        <button type="button" class="btn-ghost" id="evidence-toggle" aria-expanded="false" aria-controls="supporting-panel" hidden>Supporting evidence</button>
+        <button type="button" class="chip-btn" id="btn-reset" hidden>Reset conversation</button>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- ===== AI-first homepage ===== -->
+      <section id="view-home" class="view">
+        <div class="home-grid">
+          <div class="home-main">
+            <span class="eyebrow">Evidence, not assumptions</span>
+            <h1 class="display">Customer evidence. Clearer decisions.</h1>
+            <p class="lede">Explore what customers report, understand the patterns, and trace every finding back to its evidence.</p>
+
+            <form class="composer-card" id="home-form" autocomplete="off">
+              <textarea id="home-input" rows="3" aria-label="Research question input"
+                placeholder="Ask a question about repeat bookings, selection friction, household coordination, or service quality..."></textarea>
+              <div class="composer-foot">
+                <span class="hint" id="home-hint">SQL-backed counts. Traceable evidence. <span class="keyboard-hint">Enter to ask ↵</span></span>
+                <button type="submit" class="btn-dark">
+                  <span>Ask Intelligence</span>
+                  <svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M13 5l7 7-7 7v-4H4v-6h9V5z"/></svg>
+                </button>
+              </div>
+            </form>
+
+            <div class="section-label">Start with a question</div>
+            <div class="suggested-grid" id="suggested-grid"></div>
+            <div class="home-shortcuts"><button type="button" class="link" id="home-library">Browse the Evidence Library <span aria-hidden="true">→</span></button><button type="button" class="link" id="home-insights">Explore Research Insights <span aria-hidden="true">→</span></button></div>
+          </div>
+
+          <aside class="home-side" aria-label="Dataset overview">
+            <article class="card card-dark" id="stat-total">
+              <div class="sk sk-dark" style="height:86px"></div>
+            </article>
+            <article class="card" id="stat-sources">
+              <div class="sk" style="height:120px"></div>
+            </article>
+            <details class="dataset-details"><summary>Methodology &amp; dataset details</summary><article id="stat-dataset"><div class="sk" style="height:150px"></div></article></details>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ===== Conversational research workspace ===== -->
+      <section id="view-chat" class="view" hidden>
+        <div class="chat-grid">
+          <section class="stream-col">
+            <div class="stream" id="stream" aria-live="polite"></div>
+            <form class="composer-bar" id="chat-form" autocomplete="off">
+              <input id="chat-input" type="text" aria-label="Follow-up question"
+                placeholder="Ask a follow-up question...">
+              <button type="submit" class="send" aria-label="Send follow-up">
+                <svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M12 19l-7-7h4V5h6v7h4l-7 7z"/></svg>
+              </button>
+            </form>
+          </section>
+
+          <aside class="evidence-col" id="supporting-panel" aria-label="Supporting evidence">
+            <div class="ev-head">
+              <div>
+                <h2>Supporting evidence</h2>
+                <span class="muted" id="ev-count">No answer yet</span>
+              </div>
+              <button type="button" class="icon-btn" id="evidence-close" aria-label="Close supporting evidence">×</button>
+            </div>
+            <button type="button" class="btn-ghost" id="btn-view-all" hidden>View all matching</button>
+            <div class="ev-list" id="ev-list">
+              <p class="empty">Ask a question to collect supporting evidence here.</p>
+            </div>
+          </aside>
+        </div>
+      </section>
+      <section id="view-evidence" class="view research-page" hidden>
+        <header class="page-heading"><div><h1>Evidence Library</h1><p class="muted">Original statements and existing research classifications, kept distinct.</p></div>
+          <button class="btn-dark" id="library-ask" type="button">Investigate matching evidence</button></header>
+        <div class="library-grid"><div class="library-main">
+          <form class="explorer-filters" id="library-form">
+            <label class="search-label">Search feedback<input id="library-search" type="search" placeholder="Search customer statements…"></label>
+            <div id="library-filters" class="filter-controls"></div>
+            <details class="advanced-filters"><summary>Advanced filters</summary><div id="library-advanced" class="filter-controls"></div><div class="filter-controls"><label>From date<input id="library-from" type="date"></label><label>Through date<input id="library-to" type="date"></label></div></details>
+            <div class="filter-actions"><div class="filter-controls">
+              <label>Sort<select id="library-sort"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="rating_low">Rating: low to high</option><option value="rating_high">Rating: high to low</option><option value="review_id">Review ID</option></select></label>
+              <button class="btn-dark" type="submit">Apply filters</button><button class="btn-ghost" id="library-clear" type="button">Clear filters</button></div>
+              <div id="library-active" class="tags" aria-label="Active filters"></div></div>
+          </form>
+          <div id="library-scope" class="scope-banner" hidden></div>
+          <div class="card library-results"><div class="section-head"><h2>Review evidence</h2><span id="library-count" role="status">Loading…</span></div>
+            <div class="table-scroll"><table class="evidence-table"><thead><tr><th class="selection-cell"><input type="checkbox" id="library-select-page" aria-label="Select records on this page"></th><th>Customer statement</th><th>Source &amp; date</th><th>Rating</th><th>Research themes</th></tr></thead><tbody id="library-rows"></tbody></table></div>
+            <div id="library-pager" class="pagination"></div></div>
+         </div><aside class="library-notes"><p>Review records, not unique customers. Labels are provisional; unknown does not mean no problem. Text is approved for public release or locally redacted, depending on the environment.</p><button class="link" id="library-return" type="button">Return to conversation →</button></aside></div>
+      </section>
+      <section id="view-insights" class="view research-page" hidden>
+        <header class="page-heading"><div><h1>Research Insights</h1><p class="muted">A deterministic overview for investigating the evidence, not measuring retention.</p></div><button class="btn-dark" id="insights-ask" type="button">Ask Intelligence</button></header>
+         <div id="insights-summary" class="coverage-strip"></div>
+         <form id="insights-form" class="insight-scope"><div><span class="section-label">Analytical scope</span><div id="insights-filters" class="filter-controls"></div></div><button type="submit" class="btn-ghost">Update scope</button></form>
+        <div id="insights-problems" class="insights-grid"></div>
+        <section class="card"><div class="section-head"><h2>Category comparison</h2><span class="muted">Complete classified populations by default</span></div><div id="comparison-controls" class="filter-controls"></div><div id="insights-comparison" class="insights-grid"></div><p class="muted">Source and rating filters apply to both categories. InstaHelp and Native remain separate categories/scopes; none is treated as a qualifying core-service anchor.</p></section>
+        <section class="card"><h2>Potential repeat-booking friction</h2><p class="muted">Observed complaints and explicitly reported intentions suggest investigations, not measured retention drivers or causal effects.</p><div id="insights-repeat" class="insights-grid"></div></section>
+        <section class="card" id="hypothesis-explorer"><div class="section-head"><h2>Hypothesis explorer</h2><label>Research hypothesis<select id="hypothesis-select"></select></label></div><div id="hypothesis-content"></div></section>
+         <details class="methodology"><summary>Dataset coverage, methodology &amp; limitations</summary><div id="insights-coverage" class="insights-grid"></div><div id="insights-methodology"></div></details>
+        <p id="insights-error" role="status"></p>
+      </section>
+      <section id="view-pipeline" class="view research-page" hidden>
+        <header class="page-heading"><div><h1>Discovery Pipeline</h1><p class="muted">From public review collection to a validated research snapshot.</p></div><button type="button" class="btn-light" id="pipeline-refresh">Refresh execution metadata</button></header>
+         <div class="scope-banner">Collection is automated. AI classification runs in micro-batches after explicit privacy approval. Human quality assurance and public-release approval remain separate.</div>
+         <div id="pipeline-metrics" class="coverage-strip"></div>
+         <section class="workflow-section"><div class="section-head"><div><h2>From feedback to research</h2><p class="muted">Recorded execution states, never simulated progress.</p></div><span id="pipeline-environment" class="pill">Research dataset</span></div><div id="pipeline-stages" class="pipeline-stages"></div></section>
+         <div class="pipeline-bottom"><section><h2>Execution history</h2><div id="pipeline-history"></div><details class="run-details"><summary>Run details &amp; diagnostics</summary><div id="pipeline-journal"></div></details></section>
+           <section class="pipeline-safety"><h2>Approval boundaries</h2><p><strong>Before external AI</strong><br>Review and explicitly approve safe inputs. Automated privacy screening is not comprehensive anonymization.</p><p><strong>Before public release</strong><br>Approve individual excerpts separately. Structural validation does not establish semantic accuracy.</p><p>Daily discovery is configured but inactive. The hosted research application serves its approved snapshot independently of collection jobs.</p><div id="pipeline-demo-link"></div></section></div>
+        <p id="pipeline-error" role="status"></p>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- Review / matching-reviews modal -->
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal-card">
+    <header class="modal-head">
+      <div>
+        <h2 id="modal-title">Review record</h2>
+        <span class="muted mono" id="modal-sub"></span>
+      </div>
+      <button type="button" class="icon-btn" id="modal-close" aria-label="Close">
+        <svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M6.4 5L5 6.4l5.6 5.6L5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6L19 6.4 17.6 5 12 10.6 6.4 5z"/></svg>
+      </button>
+    </header>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<script src="/app.js"></script>
+<script src="/explorer.js"></script>
+<script src="/pipeline.js"></script>
+</body></html>

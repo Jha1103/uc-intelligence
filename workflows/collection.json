@@ -1,0 +1,149 @@
+{
+  "id": "uc_phase6_collection",
+  "name": "UC Intelligence A — incremental review collection",
+  "nodes": [
+    {
+      "id": "Manual",
+      "name": "Start manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "Weekly",
+      "name": "Monday 08:00 IST",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        -200
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "={{ $env.UC_COLLECTION_CRON || '0 8 * * 1' }}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "collect-normalize-deduplicate-export-pending",
+      "name": "Collect normalize deduplicate export pending",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        300,
+        100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.UC_PIPELINE_URL || 'http://127.0.0.1:8787') + '/collection/start' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $env.UC_PIPELINE_TOKEN }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{}",
+        "options": {
+          "timeout": 240000
+        }
+      }
+    },
+    {
+      "id": "read-actual-collection-result",
+      "name": "Read actual collection result",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        600,
+        100
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ ($env.UC_PIPELINE_URL || 'http://127.0.0.1:8787') + '/pipeline/status' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $env.UC_PIPELINE_TOKEN }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 240000
+        }
+      }
+    },
+    {
+      "id": "Notice",
+      "name": "Architecture",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        470,
+        -160
+      ],
+      "parameters": {
+        "content": "## Workflow A — automated ingestion only\nExisting bounded Google Play + Apple public collectors → exact text preservation → NFKC/casefold/whitespace hash dedup → published identity/hash comparison → private pending batch.\nHTTP call completes collection (not just acknowledgement).\nMANUAL GATE: privacy review + ChatGPT-assisted classification. NO Gemini calls. Schedule remains INACTIVE until tested.",
+        "height": 320,
+        "width": 380
+      }
+    }
+  ],
+  "connections": {
+    "Start manually": {
+      "main": [
+        [
+          {
+            "node": "Collect normalize deduplicate export pending",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Monday 08:00 IST": {
+      "main": [
+        [
+          {
+            "node": "Collect normalize deduplicate export pending",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect normalize deduplicate export pending": {
+      "main": [
+        [
+          {
+            "node": "Read actual collection result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata"
+  },
+  "pinData": {},
+  "tags": []
+}

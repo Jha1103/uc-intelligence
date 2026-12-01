@@ -1,0 +1,190 @@
+{
+  "id": "uc_phase6b_discovery",
+  "name": "UC Intelligence \u2014 discovery (private; inactive)",
+  "active": false,
+  "nodes": [
+    {
+      "id": "manual",
+      "name": "Run Discovery Engine",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        100
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "collect",
+      "name": "Collect normalize deduplicate",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        250,
+        100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.UC_PIPELINE_URL || 'http://127.0.0.1:8787') + '/collection/start' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $env.UC_PIPELINE_TOKEN }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{}",
+        "options": {
+          "timeout": 240000
+        }
+      }
+    },
+    {
+      "id": "Privacy gate and real batched AI classification",
+      "name": "Privacy gate and real batched AI classification",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        500,
+        100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.UC_PIPELINE_URL || 'http://127.0.0.1:8787') + '/classification/start' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $env.UC_PIPELINE_TOKEN }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({batch_id: $env.UC_BATCH_ID || null}) }}",
+        "options": {
+          "timeout": 300000
+        }
+      }
+    },
+    {
+      "id": "Validate and atomically publish private snapshot",
+      "name": "Validate and atomically publish private snapshot",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        750,
+        100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.UC_PIPELINE_URL || 'http://127.0.0.1:8787') + '/discovery/publish' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $env.UC_PIPELINE_TOKEN }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({batch_id: $json.batch_id || null}) }}",
+        "options": {
+          "timeout": 300000
+        }
+      }
+    },
+    {
+      "id": "daily",
+      "name": "Daily discovery disabled until approved",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 24
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "boundaries",
+      "name": "Manual privacy boundaries",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        250,
+        -250
+      ],
+      "parameters": {
+        "content": "Checksum-bound AI-input privacy approval required. Regex is NOT anonymization. Real model requests only. Private publication requires complete validated coverage. Public release requires separate human approval. Schedule INACTIVE.",
+        "width": 650,
+        "height": 180
+      }
+    }
+  ],
+  "connections": {
+    "Run Discovery Engine": {
+      "main": [
+        [
+          {
+            "node": "Collect normalize deduplicate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect normalize deduplicate": {
+      "main": [
+        [
+          {
+            "node": "Privacy gate and real batched AI classification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Privacy gate and real batched AI classification": {
+      "main": [
+        [
+          {
+            "node": "Validate and atomically publish private snapshot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily discovery disabled until approved": {
+      "main": [
+        [
+          {
+            "node": "Collect normalize deduplicate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

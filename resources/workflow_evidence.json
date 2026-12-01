@@ -1,0 +1,23 @@
+{
+  "status": "success",
+  "historical": true,
+  "timestamp": "2026-12-01T00:00:00+00:00",
+  "counts": {
+    "received": 50,
+    "new": 41,
+    "duplicates": 9
+  },
+  "source_outcomes": [
+    {
+      "source": "google_play",
+      "status": "success",
+      "received": 50
+    },
+    {
+      "source": "apple_app_store",
+      "status": "success",
+      "received": 0
+    }
+  ],
+  "note": "Actual local n8n collection; not current cloud scraping. Apple returned zero reviews."
+}

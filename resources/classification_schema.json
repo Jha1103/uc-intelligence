@@ -1,0 +1,1232 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:uc-intelligence:classification:uc-discovery-v1.0.0",
+  "title": "UC Intelligence classified review v1",
+  "type": "object",
+  "properties": {
+    "service_category": {
+      "type": "string",
+      "enum": [
+        "unknown",
+        "multiple_categories_mentioned",
+        "instahelp",
+        "native_product",
+        "beauty_grooming",
+        "wellness_massage",
+        "cleaning",
+        "appliance_repair",
+        "plumbing",
+        "electrical",
+        "carpentry",
+        "painting",
+        "pest_control"
+      ]
+    },
+    "service_subcategory": {
+      "type": "string",
+      "enum": [
+        "unknown",
+        "multiple",
+        "facial_de_tan",
+        "facial",
+        "haircut",
+        "hair_spa",
+        "threading_eyebrows",
+        "waxing",
+        "pedicure",
+        "manicure",
+        "makeup",
+        "massage",
+        "bathroom_cleaning",
+        "sofa_cleaning",
+        "carpet_cleaning",
+        "full_home_cleaning",
+        "kitchen_cleaning",
+        "chimney_cleaning",
+        "ac_service",
+        "washing_machine",
+        "refrigerator",
+        "water_purifier",
+        "smart_lock",
+        "laptop",
+        "tv",
+        "geyser",
+        "gas_stove",
+        "plumbing",
+        "electrical",
+        "carpentry",
+        "painting",
+        "pest_control",
+        "instahelp"
+      ]
+    },
+    "service_scope": {
+      "type": "string",
+      "enum": [
+        "core_service",
+        "instahelp",
+        "native_product",
+        "mixed",
+        "non_customer",
+        "unknown"
+      ]
+    },
+    "review_role": {
+      "type": "string",
+      "enum": [
+        "customer",
+        "professional",
+        "non_customer_context",
+        "unknown"
+      ]
+    },
+    "customer_stage": {
+      "type": "string",
+      "enum": [
+        "first_time",
+        "repeat",
+        "former_customer",
+        "unknown"
+      ]
+    },
+    "recipient": {
+      "type": "string",
+      "enum": [
+        "self",
+        "partner",
+        "parent",
+        "child",
+        "family",
+        "other",
+        "multiple",
+        "unknown"
+      ]
+    },
+    "relationship_evidence": {
+      "type": "string",
+      "enum": [
+        "explicit_mention",
+        "unknown"
+      ]
+    },
+    "demand_scope": {
+      "type": "string",
+      "enum": [
+        "personal_observed",
+        "household_observed",
+        "both",
+        "unknown"
+      ]
+    },
+    "demand_trigger": {
+      "type": "string",
+      "enum": [
+        "routine",
+        "occasion",
+        "relocation",
+        "maintenance",
+        "breakdown",
+        "emergency",
+        "unknown"
+      ]
+    },
+    "demand_frequency": {
+      "type": "string",
+      "enum": [
+        "recurring_reported",
+        "occasional_reported",
+        "reactive_reported",
+        "unknown"
+      ]
+    },
+    "customer_segment": {
+      "type": "string",
+      "enum": [
+        "S0",
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5",
+        "unknown"
+      ]
+    },
+    "journey_stage": {
+      "type": "string",
+      "enum": [
+        "awareness",
+        "discovery",
+        "selection",
+        "booking",
+        "fulfilment",
+        "post_service",
+        "unknown"
+      ]
+    },
+    "primary_barrier": {
+      "type": "string",
+      "enum": [
+        "category_awareness",
+        "choice_overload",
+        "service_ambiguity",
+        "service_suitability",
+        "recommendation_relevance",
+        "multi_person_coordination",
+        "multi_category_coordination",
+        "bundle_redemption",
+        "minimum_order",
+        "pricing",
+        "payment",
+        "refund_warranty",
+        "cancellation",
+        "scheduling",
+        "no_show",
+        "availability",
+        "professional_selection",
+        "professional_trust",
+        "service_quality",
+        "customer_support",
+        "app_technical_issue",
+        "product_quality",
+        "product_delivery_installation",
+        "product_feature_gap",
+        "notification_spam",
+        "platform_trust",
+        "unspecified_dissatisfaction",
+        "professional_account_issue",
+        "professional_work_conditions",
+        "unknown"
+      ]
+    },
+    "behavioural_outcome": {
+      "type": "string",
+      "enum": [
+        "alternative_provider_used",
+        "hired_directly",
+        "app_exit",
+        "abandoned",
+        "cancelled_reported",
+        "no_show_reported",
+        "partial_completion",
+        "warranty_revisit",
+        "repeated_use_reported",
+        "repeat_booking_attempt",
+        "service_completed_reported",
+        "deferred",
+        "unknown"
+      ]
+    },
+    "repeat_intention": {
+      "type": "string",
+      "enum": [
+        "positive",
+        "negative",
+        "mixed",
+        "unknown"
+      ]
+    },
+    "actual_repeat_evidence": {
+      "type": "string",
+      "enum": [
+        "repeated_use_reported",
+        "repeat_attempt_only",
+        "warranty_revisit_only",
+        "pack_sessions_reported",
+        "unknown"
+      ]
+    },
+    "qualifying_90_day_repeat": {
+      "type": "string",
+      "enum": [
+        "yes",
+        "no",
+        "unknown"
+      ]
+    },
+    "alternative_provider_usage": {
+      "type": "string",
+      "enum": [
+        "used",
+        "intended",
+        "suggested",
+        "comparison_only",
+        "unknown"
+      ]
+    },
+    "evidence_type": {
+      "type": "string",
+      "enum": [
+        "explicit_text_match",
+        "generic_text",
+        "insufficient",
+        "inferred"
+      ]
+    },
+    "evidence_quality": {
+      "type": "string",
+      "enum": [
+        "explicit_specific",
+        "explicit_generic",
+        "low_information"
+      ]
+    },
+    "classification_uncertainty": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    "classification_status": {
+      "type": "string",
+      "enum": [
+        "provisional",
+        "human_validated"
+      ]
+    },
+    "classification_method": {
+      "type": "string",
+      "enum": [
+        "chatgpt_context_review_and_rules",
+        "chatgpt_authored_text_rules",
+        "chatgpt_semantic",
+        "human_review"
+      ]
+    },
+    "analysis_status": {
+      "type": "string",
+      "enum": [
+        "classified"
+      ]
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "google_play",
+        "apple_app_store",
+        "reddit",
+        "public_forum",
+        "other"
+      ]
+    },
+    "review_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "content_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "review_text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_review_id": {
+      "type": "string"
+    },
+    "review_date": {
+      "type": "string"
+    },
+    "classification_version": {
+      "type": "string"
+    },
+    "classification_reason": {
+      "type": "string"
+    },
+    "evidence_excerpt": {
+      "type": "string"
+    },
+    "dataset_version": {
+      "type": "string"
+    },
+    "rating": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "source_url": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "language": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "app_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "collected_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "source_analysis_status": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "human_reviewed": {
+      "type": "boolean"
+    },
+    "pilot_sample": {
+      "type": "boolean"
+    },
+    "requires_human_review": {
+      "type": "boolean"
+    },
+    "review_index": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "repeat_interval_days": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "service_categories": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "instahelp",
+          "native_product",
+          "beauty_grooming",
+          "wellness_massage",
+          "cleaning",
+          "appliance_repair",
+          "plumbing",
+          "electrical",
+          "carpentry",
+          "painting",
+          "pest_control"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "service_subcategories": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "facial_de_tan",
+          "facial",
+          "haircut",
+          "hair_spa",
+          "threading_eyebrows",
+          "waxing",
+          "pedicure",
+          "manicure",
+          "makeup",
+          "massage",
+          "bathroom_cleaning",
+          "sofa_cleaning",
+          "carpet_cleaning",
+          "full_home_cleaning",
+          "kitchen_cleaning",
+          "chimney_cleaning",
+          "ac_service",
+          "washing_machine",
+          "refrigerator",
+          "water_purifier",
+          "smart_lock",
+          "laptop",
+          "tv",
+          "geyser",
+          "gas_stove",
+          "plumbing",
+          "electrical",
+          "carpentry",
+          "painting",
+          "pest_control",
+          "instahelp"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "service_recipients": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "self",
+          "partner",
+          "parent",
+          "child",
+          "family",
+          "other",
+          "multiple",
+          "unknown"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "demand_triggers": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "routine",
+          "occasion",
+          "relocation",
+          "maintenance",
+          "breakdown",
+          "emergency",
+          "unknown"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "primary_customer_problem": {
+      "type": "string",
+      "enum": [
+        "category_awareness",
+        "choice_overload",
+        "service_ambiguity",
+        "service_suitability",
+        "recommendation_relevance",
+        "multi_person_coordination",
+        "multi_category_coordination",
+        "bundle_redemption",
+        "minimum_order",
+        "pricing",
+        "payment",
+        "refund_warranty",
+        "cancellation",
+        "scheduling",
+        "no_show",
+        "availability",
+        "professional_selection",
+        "professional_trust",
+        "service_quality",
+        "customer_support",
+        "app_technical_issue",
+        "product_quality",
+        "product_delivery_installation",
+        "product_feature_gap",
+        "notification_spam",
+        "platform_trust",
+        "unspecified_dissatisfaction",
+        "professional_account_issue",
+        "professional_work_conditions",
+        "unknown"
+      ]
+    },
+    "secondary_barriers": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "category_awareness",
+          "choice_overload",
+          "service_ambiguity",
+          "service_suitability",
+          "recommendation_relevance",
+          "multi_person_coordination",
+          "multi_category_coordination",
+          "bundle_redemption",
+          "minimum_order",
+          "pricing",
+          "payment",
+          "refund_warranty",
+          "cancellation",
+          "scheduling",
+          "no_show",
+          "availability",
+          "professional_selection",
+          "professional_trust",
+          "service_quality",
+          "customer_support",
+          "app_technical_issue",
+          "product_quality",
+          "product_delivery_installation",
+          "product_feature_gap",
+          "notification_spam",
+          "platform_trust",
+          "unspecified_dissatisfaction",
+          "professional_account_issue",
+          "professional_work_conditions",
+          "unknown"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "research_tags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "abandoned",
+          "actual_repeat_reported",
+          "ai_discovery",
+          "ai_interface_unspecified",
+          "ai_support",
+          "alternative_provider_comparison",
+          "alternative_provider_intended",
+          "alternative_provider_suggested",
+          "alternative_provider_used",
+          "app_exit",
+          "app_technical_issue",
+          "app_usability",
+          "availability",
+          "bundle_redemption",
+          "cancellation",
+          "cancellation_control_friction",
+          "category_awareness",
+          "choice_overload",
+          "completion_signal",
+          "convenience_value",
+          "cross_category_usage",
+          "custom_scope_request",
+          "customer_support",
+          "direct_professional_booking",
+          "emergency_demand",
+          "false_completion_reported",
+          "family_booking",
+          "family_mentioned",
+          "family_service_experience",
+          "fee_transparency",
+          "first_time_offer_lost",
+          "first_time_reported",
+          "household_coordination",
+          "household_presence_requirement",
+          "language_preference",
+          "location_change_issue",
+          "minimum_order",
+          "multi_category_coordination",
+          "multi_person_coordination",
+          "multi_person_demand",
+          "multiple_category_search",
+          "multiple_service_demand",
+          "negative_repeat_intention",
+          "no_show",
+          "notification_spam",
+          "occasion_demand",
+          "pack_sessions_completed",
+          "package_mention",
+          "partial_completion",
+          "payment",
+          "pet_requirement",
+          "platform_loyalty",
+          "platform_trust",
+          "plus_membership",
+          "positive_booking",
+          "positive_repeat_intention",
+          "positive_service",
+          "price_discrimination_reported",
+          "pricing",
+          "product_delivery_installation",
+          "product_feature_gap",
+          "product_quality",
+          "professional_account_issue",
+          "professional_loyalty",
+          "professional_selection",
+          "professional_trust",
+          "professional_work_conditions",
+          "rating_pressure",
+          "recipient_child",
+          "recipient_parent",
+          "recipient_partner",
+          "recommendation_relevance",
+          "recurring_booking_friction",
+          "recurring_demand",
+          "refund_warranty",
+          "relationship_partner",
+          "relocation_demand",
+          "repeat_booking_attempt",
+          "resolved_safety_concern",
+          "scheduling",
+          "scope_fulfilment_issue",
+          "scope_price_ambiguity",
+          "scope_variant_gap",
+          "selection_friction",
+          "service_ambiguity",
+          "service_duration_mismatch",
+          "service_quality",
+          "service_request_gap",
+          "service_suitability",
+          "single_bathroom_gap",
+          "standalone_service_blocked",
+          "switched_provider",
+          "unspecified_dissatisfaction",
+          "warranty_revisit"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "behavioural_outcomes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "alternative_provider_used",
+          "hired_directly",
+          "app_exit",
+          "abandoned",
+          "cancelled_reported",
+          "no_show_reported",
+          "partial_completion",
+          "warranty_revisit",
+          "repeated_use_reported",
+          "repeat_booking_attempt",
+          "service_completed_reported",
+          "deferred",
+          "unknown"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "household_signals": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "abandoned",
+          "actual_repeat_reported",
+          "ai_discovery",
+          "ai_interface_unspecified",
+          "ai_support",
+          "alternative_provider_comparison",
+          "alternative_provider_intended",
+          "alternative_provider_suggested",
+          "alternative_provider_used",
+          "app_exit",
+          "app_technical_issue",
+          "app_usability",
+          "availability",
+          "bundle_redemption",
+          "cancellation",
+          "cancellation_control_friction",
+          "category_awareness",
+          "choice_overload",
+          "completion_signal",
+          "convenience_value",
+          "cross_category_usage",
+          "custom_scope_request",
+          "customer_support",
+          "direct_professional_booking",
+          "emergency_demand",
+          "false_completion_reported",
+          "family_booking",
+          "family_mentioned",
+          "family_service_experience",
+          "fee_transparency",
+          "first_time_offer_lost",
+          "first_time_reported",
+          "household_coordination",
+          "household_presence_requirement",
+          "language_preference",
+          "location_change_issue",
+          "minimum_order",
+          "multi_category_coordination",
+          "multi_person_coordination",
+          "multi_person_demand",
+          "multiple_category_search",
+          "multiple_service_demand",
+          "negative_repeat_intention",
+          "no_show",
+          "notification_spam",
+          "occasion_demand",
+          "pack_sessions_completed",
+          "package_mention",
+          "partial_completion",
+          "payment",
+          "pet_requirement",
+          "platform_loyalty",
+          "platform_trust",
+          "plus_membership",
+          "positive_booking",
+          "positive_repeat_intention",
+          "positive_service",
+          "price_discrimination_reported",
+          "pricing",
+          "product_delivery_installation",
+          "product_feature_gap",
+          "product_quality",
+          "professional_account_issue",
+          "professional_loyalty",
+          "professional_selection",
+          "professional_trust",
+          "professional_work_conditions",
+          "rating_pressure",
+          "recipient_child",
+          "recipient_parent",
+          "recipient_partner",
+          "recommendation_relevance",
+          "recurring_booking_friction",
+          "recurring_demand",
+          "refund_warranty",
+          "relationship_partner",
+          "relocation_demand",
+          "repeat_booking_attempt",
+          "resolved_safety_concern",
+          "scheduling",
+          "scope_fulfilment_issue",
+          "scope_price_ambiguity",
+          "scope_variant_gap",
+          "selection_friction",
+          "service_ambiguity",
+          "service_duration_mismatch",
+          "service_quality",
+          "service_request_gap",
+          "service_suitability",
+          "single_bathroom_gap",
+          "standalone_service_blocked",
+          "switched_provider",
+          "unspecified_dissatisfaction",
+          "warranty_revisit"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "loyalty_signals": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "abandoned",
+          "actual_repeat_reported",
+          "ai_discovery",
+          "ai_interface_unspecified",
+          "ai_support",
+          "alternative_provider_comparison",
+          "alternative_provider_intended",
+          "alternative_provider_suggested",
+          "alternative_provider_used",
+          "app_exit",
+          "app_technical_issue",
+          "app_usability",
+          "availability",
+          "bundle_redemption",
+          "cancellation",
+          "cancellation_control_friction",
+          "category_awareness",
+          "choice_overload",
+          "completion_signal",
+          "convenience_value",
+          "cross_category_usage",
+          "custom_scope_request",
+          "customer_support",
+          "direct_professional_booking",
+          "emergency_demand",
+          "false_completion_reported",
+          "family_booking",
+          "family_mentioned",
+          "family_service_experience",
+          "fee_transparency",
+          "first_time_offer_lost",
+          "first_time_reported",
+          "household_coordination",
+          "household_presence_requirement",
+          "language_preference",
+          "location_change_issue",
+          "minimum_order",
+          "multi_category_coordination",
+          "multi_person_coordination",
+          "multi_person_demand",
+          "multiple_category_search",
+          "multiple_service_demand",
+          "negative_repeat_intention",
+          "no_show",
+          "notification_spam",
+          "occasion_demand",
+          "pack_sessions_completed",
+          "package_mention",
+          "partial_completion",
+          "payment",
+          "pet_requirement",
+          "platform_loyalty",
+          "platform_trust",
+          "plus_membership",
+          "positive_booking",
+          "positive_repeat_intention",
+          "positive_service",
+          "price_discrimination_reported",
+          "pricing",
+          "product_delivery_installation",
+          "product_feature_gap",
+          "product_quality",
+          "professional_account_issue",
+          "professional_loyalty",
+          "professional_selection",
+          "professional_trust",
+          "professional_work_conditions",
+          "rating_pressure",
+          "recipient_child",
+          "recipient_parent",
+          "recipient_partner",
+          "recommendation_relevance",
+          "recurring_booking_friction",
+          "recurring_demand",
+          "refund_warranty",
+          "relationship_partner",
+          "relocation_demand",
+          "repeat_booking_attempt",
+          "resolved_safety_concern",
+          "scheduling",
+          "scope_fulfilment_issue",
+          "scope_price_ambiguity",
+          "scope_variant_gap",
+          "selection_friction",
+          "service_ambiguity",
+          "service_duration_mismatch",
+          "service_quality",
+          "service_request_gap",
+          "service_suitability",
+          "single_bathroom_gap",
+          "standalone_service_blocked",
+          "switched_provider",
+          "unspecified_dissatisfaction",
+          "warranty_revisit"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "alternative_providers_mentioned": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "snabbit",
+          "pronto",
+          "yes_madam",
+          "nobroker",
+          "local_provider",
+          "other_app",
+          "getlook",
+          "oem",
+          "other"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "hypothesis_support": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "H1_selection_complexity",
+          "H2_category_awareness",
+          "H3_household_coordination",
+          "H4_cross_category_coordination",
+          "H5_professional_loyalty",
+          "H6_alternative_provider_leakage",
+          "H7_ai_discovery_gap",
+          "H8_economics",
+          "H9_fulfilment_reliability",
+          "H10_quality_trust",
+          "H11_post_service_support",
+          "H12_app_friction"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "hypothesis_contradiction": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "H1_selection_complexity",
+          "H2_category_awareness",
+          "H3_household_coordination",
+          "H4_cross_category_coordination",
+          "H5_professional_loyalty",
+          "H6_alternative_provider_leakage",
+          "H7_ai_discovery_gap",
+          "H8_economics",
+          "H9_fulfilment_reliability",
+          "H10_quality_trust",
+          "H11_post_service_support",
+          "H12_app_friction"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "hypothesis_related": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "H1_selection_complexity",
+          "H2_category_awareness",
+          "H3_household_coordination",
+          "H4_cross_category_coordination",
+          "H5_professional_loyalty",
+          "H6_alternative_provider_leakage",
+          "H7_ai_discovery_gap",
+          "H8_economics",
+          "H9_fulfilment_reliability",
+          "H10_quality_trust",
+          "H11_post_service_support",
+          "H12_app_friction"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "hypothesis_evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "hypothesis_id": {
+            "type": "string",
+            "enum": [
+              "H1_selection_complexity",
+              "H2_category_awareness",
+              "H3_household_coordination",
+              "H4_cross_category_coordination",
+              "H5_professional_loyalty",
+              "H6_alternative_provider_leakage",
+              "H7_ai_discovery_gap",
+              "H8_economics",
+              "H9_fulfilment_reliability",
+              "H10_quality_trust",
+              "H11_post_service_support",
+              "H12_app_friction"
+            ]
+          },
+          "stance": {
+            "type": "string",
+            "enum": [
+              "support",
+              "contradict",
+              "related"
+            ]
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "abandoned",
+                "actual_repeat_reported",
+                "ai_discovery",
+                "ai_interface_unspecified",
+                "ai_support",
+                "alternative_provider_comparison",
+                "alternative_provider_intended",
+                "alternative_provider_suggested",
+                "alternative_provider_used",
+                "app_exit",
+                "app_technical_issue",
+                "app_usability",
+                "availability",
+                "bundle_redemption",
+                "cancellation",
+                "cancellation_control_friction",
+                "category_awareness",
+                "choice_overload",
+                "completion_signal",
+                "convenience_value",
+                "cross_category_usage",
+                "custom_scope_request",
+                "customer_support",
+                "direct_professional_booking",
+                "emergency_demand",
+                "false_completion_reported",
+                "family_booking",
+                "family_mentioned",
+                "family_service_experience",
+                "fee_transparency",
+                "first_time_offer_lost",
+                "first_time_reported",
+                "household_coordination",
+                "household_presence_requirement",
+                "language_preference",
+                "location_change_issue",
+                "minimum_order",
+                "multi_category_coordination",
+                "multi_person_coordination",
+                "multi_person_demand",
+                "multiple_category_search",
+                "multiple_service_demand",
+                "negative_repeat_intention",
+                "no_show",
+                "notification_spam",
+                "occasion_demand",
+                "pack_sessions_completed",
+                "package_mention",
+                "partial_completion",
+                "payment",
+                "pet_requirement",
+                "platform_loyalty",
+                "platform_trust",
+                "plus_membership",
+                "positive_booking",
+                "positive_repeat_intention",
+                "positive_service",
+                "price_discrimination_reported",
+                "pricing",
+                "product_delivery_installation",
+                "product_feature_gap",
+                "product_quality",
+                "professional_account_issue",
+                "professional_loyalty",
+                "professional_selection",
+                "professional_trust",
+                "professional_work_conditions",
+                "rating_pressure",
+                "recipient_child",
+                "recipient_parent",
+                "recipient_partner",
+                "recommendation_relevance",
+                "recurring_booking_friction",
+                "recurring_demand",
+                "refund_warranty",
+                "relationship_partner",
+                "relocation_demand",
+                "repeat_booking_attempt",
+                "resolved_safety_concern",
+                "scheduling",
+                "scope_fulfilment_issue",
+                "scope_price_ambiguity",
+                "scope_variant_gap",
+                "selection_friction",
+                "service_ambiguity",
+                "service_duration_mismatch",
+                "service_quality",
+                "service_request_gap",
+                "service_suitability",
+                "single_bathroom_gap",
+                "standalone_service_blocked",
+                "switched_provider",
+                "unspecified_dissatisfaction",
+                "warranty_revisit"
+              ]
+            },
+            "uniqueItems": true
+          },
+          "evidence_excerpt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "hypothesis_id",
+          "stance",
+          "tags",
+          "evidence_excerpt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "enum": [
+              "service_category",
+              "service_subcategory",
+              "research_tag",
+              "customer_stage",
+              "recipient",
+              "demand_trigger",
+              "behavioural_outcome",
+              "journey_stage",
+              "primary_barrier",
+              "other"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "excerpt": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "text_rule",
+              "chatgpt_adjudicated",
+              "chatgpt_semantic",
+              "human_review"
+            ]
+          }
+        },
+        "required": [
+          "field",
+          "label",
+          "excerpt",
+          "method"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "actual_repeat_evidence",
+    "alternative_provider_usage",
+    "alternative_providers_mentioned",
+    "analysis_status",
+    "app_version",
+    "behavioural_outcome",
+    "behavioural_outcomes",
+    "classification_method",
+    "classification_reason",
+    "classification_status",
+    "classification_uncertainty",
+    "classification_version",
+    "collected_at",
+    "content_hash",
+    "customer_segment",
+    "customer_stage",
+    "dataset_version",
+    "demand_frequency",
+    "demand_scope",
+    "demand_trigger",
+    "demand_triggers",
+    "evidence",
+    "evidence_excerpt",
+    "evidence_quality",
+    "evidence_type",
+    "household_signals",
+    "human_reviewed",
+    "hypothesis_contradiction",
+    "hypothesis_evidence",
+    "hypothesis_related",
+    "hypothesis_support",
+    "journey_stage",
+    "language",
+    "loyalty_signals",
+    "primary_barrier",
+    "primary_customer_problem",
+    "qualifying_90_day_repeat",
+    "rating",
+    "recipient",
+    "relationship_evidence",
+    "repeat_intention",
+    "repeat_interval_days",
+    "requires_human_review",
+    "research_tags",
+    "review_date",
+    "review_id",
+    "review_role",
+    "review_text",
+    "secondary_barriers",
+    "service_categories",
+    "service_category",
+    "service_recipients",
+    "service_scope",
+    "service_subcategories",
+    "service_subcategory",
+    "source",
+    "source_analysis_status",
+    "source_review_id",
+    "source_url"
+  ],
+  "additionalProperties": false,
+  "description": "One object per original exported review. JSONL transport. IDs and source text hash are the immutable join key. Counts must be computed from distinct review_id. Arrays are multi-label. Provisional labels are not human-approved."
+}

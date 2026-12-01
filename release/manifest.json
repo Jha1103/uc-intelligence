@@ -1,0 +1,34 @@
+{
+  "format": "uc-public-release-v1",
+  "dataset_version": "uc-public-20261201102604-f2c5219bbf",
+  "generated_at": "2026-12-01T10:26:05.085533+00:00",
+  "private_dataset_version": "uc-discovery-v1.0.0-2a40f6126260",
+  "total_review_records": 1225,
+  "source_distribution": {
+    "apple_app_store": 99,
+    "google_play": 1126
+  },
+  "approved_text_records": 0,
+  "withheld_text_records": 1225,
+  "classification_status": "original provisional labels retained; no new human label validation",
+  "privacy_status": "aggregate_metadata_only_all_text_withheld",
+  "public_evidence_ids": "Opaque HMAC-derived public namespace; canonical mapping is private.",
+  "date_precision": "Calendar month; timestamps rounded to the first day. Exact-date comparisons with private data are not equivalent.",
+  "limitations": [
+    "Automated privacy detection is incomplete. Only explicitly human-approved text may be released.",
+    "All classification denominators retained; text search and quoted evidence cover approved text only.",
+    "41 newly collected real reviews remain private/pending and are not part of this release.",
+    "Provisional review classifications do not measure unique customers, actual retention or causal effects."
+  ],
+  "reconciliation": {
+    "source": true,
+    "rating": true,
+    "primary_barrier": true,
+    "classification_method": true,
+    "human_reviewed": true,
+    "research_tags": true,
+    "service_categories": true,
+    "hypothesis_relationships": true
+  },
+  "database_checksum": "5dcf08af3dfa4feae79f576ee92ab7ba6de3e6e6c5d7863c2c555db00dd4ac21"
+}
