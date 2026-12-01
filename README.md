@@ -73,6 +73,13 @@ proof the entire process tree fits a service's memory limit. Container resource
 measurements and a genuine hosted execution are still required. No free container
 service has been verified for this account.
 
+An actual complete local synthetic n8n + Gemini probe completed in 21.5 seconds
+with one model request and two validated new records. Sampled aggregate process-tree
+RSS peaked at 714.7 MiB and isolated run files occupied 6,966,646 bytes. This is macOS
+sampling, can double-count shared pages, and is not a Linux memory guarantee. It does
+not establish a safe fit within Render Free's 512MB. Start Linux testing at 1GB or
+more; never upgrade to a paid plan to resolve an out-of-memory failure.
+
 ## Free-tier decision as of 2026-12-01
 
 - **Northflank Sandbox:** current official offer is 2 services, 2 jobs, 1 database,
