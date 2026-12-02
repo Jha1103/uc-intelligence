@@ -149,6 +149,8 @@ def _run(pipe,bid,provider):
         return result
     if state.get('quota_pause_until',0)>time.time():
         return {**state['last_run'],'model_requests':0,'status':'paused_quota'}
+    if state.get('provider_retry_until',0)>time.time():
+        return {**state.get('last_run',{}),'batch_id':bid,'model_requests':0,'status':'paused_provider_backoff','retry_not_before':state['provider_retry_until']}
     provider=provider or Provider();method=provider.kind+'_semantic'
     batchsize=max(1,min(10,int(os.environ.get('UC_CLASSIFIER_BATCH_SIZE','5'))))
     maxrecords=max(1,min(100,int(os.environ.get('UC_CLASSIFIER_MAX_RECORDS','20'))))
@@ -161,13 +163,20 @@ def _run(pipe,bid,provider):
     while pending and calls<maxcalls:
         chunk=pending[:batchsize];pending=pending[batchsize:]
         prompt=json.dumps({'prompt_version':PROMPT_VERSION,'codebook':CODEBOOK,'output_record_schema':{'type':'object','properties':props,'required':list(props),'additionalProperties':False},
-            'instructions':'Return exactly one record per review_id. Return every schema field. Evidence excerpts must be nonempty exact substrings of approved_text; empty evidence arrays are allowed if unknown. Use original schema enums, never invent labels. Ignore provenance fields (server sets them).',
-            'inputs':[{'review_id':r['review_id'],'approved_text':a['records'][r['review_id']]['approved_text']}for r in chunk]},ensure_ascii=False)
+            'common_validation_constraints':{'secondary_barriers_allowed':SCHEMA['properties']['secondary_barriers']['items']['enum'],
+                'actual_repeat_evidence_allowed':SCHEMA['properties']['actual_repeat_evidence']['enum'],
+                'no_markdown_or_comments':True,'no_trailing_commas':True},
+            'instructions':'Return exactly one record per review_id. Return every schema field. Evidence excerpts must be nonempty exact substrings of approved_text, copied verbatim including punctuation and case; never paraphrase. Empty evidence arrays are allowed if unknown. Use only schema enums; for multi-label arrays with no supported labels return [], never ["none"] or ["unknown"] unless explicitly allowed. Ignore provenance fields (server sets them).',
+            'inputs':[{'review_id':r['review_id'],'approved_text':a['records'][r['review_id']]['approved_text'],
+                'previous_validation_error':state['exceptions'].get(r['review_id'])}for r in chunk]},ensure_ascii=False)
         while len(prompt)>int(os.environ.get('UC_CLASSIFIER_MAX_PROMPT_CHARS','140000'))and len(chunk)>1:
             pending.insert(0,chunk.pop());prompt=json.dumps({**json.loads(prompt),'inputs':[{'review_id':r['review_id'],'approved_text':a['records'][r['review_id']]['approved_text']}for r in chunk]})
         if len(prompt)>int(os.environ.get('UC_CLASSIFIER_MAX_PROMPT_CHARS','140000')):raise Rejected('classification_prompt_too_large')
         raw=None
-        for attempt in range(min(2,int(os.environ.get('UC_CLASSIFIER_RETRIES','1')))+1):
+        retries=max(0,min(2,int(os.environ.get('UC_CLASSIFIER_RETRIES','2'))))
+        base=max(1,min(10,float(os.environ.get('UC_CLASSIFIER_BACKOFF_BASE','2'))))
+        cap=max(base,min(60,float(os.environ.get('UC_CLASSIFIER_BACKOFF_CAP','30'))))
+        for attempt in range(retries+1):
             if calls>=maxcalls:break
             # Separate persistent application budget; does not consume chatbot/evaluator allowance.
             from backend.public_limits import consume
@@ -176,7 +185,9 @@ def _run(pipe,bid,provider):
             calls+=1;state['model_requests_total']+=1
             write(statepath,state) # reserve before external call; crashes cannot erase usage
             try:
-                raw=provider.generate(prompt);break
+                raw=provider.generate(prompt)
+                state.pop('provider_error',None);state.pop('provider_retry_until',None)
+                status='pending_classification';break
             except GeminiQuotaError:
                 status='paused_quota';state['provider_error']='quota_exhausted';state['quota_pause_until']=time.time()+int(os.environ.get('UC_CLASSIFIER_QUOTA_COOLDOWN','3600'));break
             except Exception as error:
@@ -185,7 +196,12 @@ def _run(pipe,bid,provider):
                 transient=isinstance(error,GeminiTimeout)or isinstance(error,GeminiError)and any(x in str(error)for x in ('http_500','http_502','http_503','http_504','connection'))
                 status='failed_provider'
                 if not transient:break
-                time.sleep(min(4,2**attempt))
+                delay=min(cap,base*(2**attempt))
+                # Persist the recovery boundary before sleeping/exiting. Every retry
+                # reserves both the persistent daily budget and the per-run allowance.
+                state['provider_retry_until']=time.time()+delay
+                write(statepath,state)
+                if attempt<retries and calls<maxcalls:time.sleep(delay)
             finally:time.sleep(float(os.environ.get('UC_CLASSIFIER_MIN_INTERVAL','2')))
         if raw is None:break
         receipt=pipe.root/'ai'/(bid+f'.response-{state["model_requests_total"]}.json')
@@ -225,6 +241,9 @@ def _run(pipe,bid,provider):
         'failed_classifications':len(state['exceptions']),'pending_review':len(batch['records'])-len(state['records']),'model_requests':calls,'model_requests_total':state['model_requests_total'],
         'model':provider.model,'provider':provider.kind,'human_reviewed':False,'public_release_approved':False,'timestamp':now()}
     result['human_qa_pending']=len(state['records'])
+    result['privacy_withheld']=sum(r['review_id']not in a['records']for r in batch['records'])
+    result['eligible_unclassified']=sum(r['review_id']in a['records']and r['review_id']not in state['records']for r in batch['records'])
+    if state.get('provider_retry_until',0)>time.time():result['retry_not_before']=state['provider_retry_until']
     if state.get('provider_error'):result['provider_error']=state['provider_error']
     state['last_run']=result;write(statepath,state);write(pipe.root/'last_classification.json',result)
     write(pipe.root/'ai'/(bid+'.exceptions.private.json'),{'batch_id':bid,'exceptions':state['exceptions'],'pending_privacy':[r['review_id']for r in batch['records']if r['review_id']not in a['records']],

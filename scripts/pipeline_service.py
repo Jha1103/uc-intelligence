@@ -23,6 +23,11 @@ class ClassificationRequest(BaseModel):
     model_config = ConfigDict(extra='forbid')
     batch_id: str | None = None
 
+class CollectionRequest(BaseModel):
+    model_config=ConfigDict(extra='forbid',strict=True)
+    sources:list[str]|None=None
+    max_reviews:int=100
+
 
 def create_app(root, token, *, demo=False):
     if len(token) < 32: raise ValueError('A private token of at least 32 characters is required')
@@ -37,13 +42,13 @@ def create_app(root, token, *, demo=False):
         return await call_next(request)
 
     @app.post('/collection/start')
-    def collect():
+    def collect(body:CollectionRequest=CollectionRequest()):
         try:
             if demo:
                 rows = read(pipe.root / 'demo_collection.json')['records']
                 if any(not r.get('synthetic') for r in rows): raise Rejected('demo_fixture_must_be_labelled')
                 return pipe.collect(rows, source_outcomes=[{'source': s, 'status': 'success', 'mode': 'synthetic_fixture'} for s in ('google_play', 'apple_app_store')])
-            return pipe.collect_live()
+            return pipe.collect_live(body.sources,body.max_reviews)
         except Exception as e:
             error = str(e) if isinstance(e, Rejected) else type(e).__name__
             pipe.receipt('collection', {'status': 'failed', 'error': error, 'outcome': 'no_publication'})
@@ -51,6 +56,19 @@ def create_app(root, token, *, demo=False):
 
     @app.get('/pipeline/status')
     def status(): return pipe.status()
+
+    @app.get('/pipeline/runtime')
+    def runtime():
+        from importlib.metadata import version,PackageNotFoundError
+        from backend.deidentification import Engine,POLICY
+        packages={}
+        for name in ('spacy','wordfreq','en-core-web-sm'):
+            try:packages[name]=version(name)
+            except PackageNotFoundError:packages[name]=None
+        try:engine=Engine();ready=True;model=engine.model
+        except RuntimeError:ready=False;model=None
+        return {'python':sys.version.split()[0],'executable':sys.executable,'packages':packages,
+            'privacy_ready':ready,'policy':POLICY,'model':model}
 
     @app.post('/publication/validate')
     def validate(req: ImportRequest):

@@ -126,24 +126,33 @@ class Pipeline:
         write(self.root / ('last_' + kind + '.json'), result)
         return result
 
-    def collect_live(self):
+    def collect_live(self, sources=None, max_reviews=100):
+        sources=list(SOURCES)if sources is None else sources
+        if (not isinstance(sources,list)or not sources or len(set(sources))!=len(sources)or any(s not in SOURCES for s in sources)
+            or isinstance(max_reviews,bool)or not isinstance(max_reviews,int)or not 1<=max_reviews<=200):raise Rejected('invalid_bounded_collection_options')
         config = read(self.root / 'collector.json')
         rows, outcomes = [], []
-        for source in SOURCES:
+        for index,source in enumerate(sources):
+            remaining=max_reviews-len(rows)
+            if remaining<=0:break
+            limit=max(1,(remaining+len(sources)-index-1)//(len(sources)-index))
+            write(self.root/'collection_progress.json',{'status':'running','source':source,'received_so_far':len(rows),'max_reviews':max_reviews,'timestamp':now()})
             out = self.root / 'observations' / (uuid.uuid4().hex + '.json')
             try:
                 p = subprocess.run([config['python'], str(ROOT / 'scripts/collect_sources.py'),
-                    '--legacy', config['legacy_engine'], '--source', source, '--output', str(out)],
+                    '--legacy', config['legacy_engine'], '--source', source, '--output', str(out),'--limit',str(limit)],
                     capture_output=True, text=True, timeout=90)
                 if p.returncode:
                     detail = json.loads(p.stdout.strip().splitlines()[-1])
                     outcomes.append({'source': source, 'status': 'failed', 'error_type': detail.get('error_type', 'collector_failed')})
                 else:
-                    received = read(out)['records']; rows.extend(received)
+                    received = read(out)['records'][:remaining]; rows.extend(received)
                     outcomes.append({'source': source, 'status': 'success', 'received': len(received)})
             except (OSError, subprocess.TimeoutExpired, ValueError, KeyError):
                 outcomes.append({'source': source, 'status': 'failed', 'error_type': 'collector_unavailable_or_timeout'})
-        return self.collect(rows, source_outcomes=outcomes)
+        result=self.collect(rows, source_outcomes=outcomes)
+        write(self.root/'collection_progress.json',{'status':result['status'],'received':len(rows),'timestamp':now()})
+        return result
 
     def collect(self, rows, *, source_outcomes=None):
         with self.lock():
@@ -186,7 +195,7 @@ class Pipeline:
                     'source_url': row.get('source_url', row.get('url')) or (old or {}).get('source_url') or None, 'collected_at': row.get('collected_at', row.get('retrieved_at')) or now()}
                 observations.append(observation)
                 if (rid, h) in seen:
-                    counts['duplicates'] += 1; continue
+                    observation['collection_status']='duplicate';counts['duplicates'] += 1; continue
                 seen.add((rid, h))
                 # Contradictory versions of one stable ID in a single collection are not resolved by order.
                 if any(i == rid and content != h for i, content in seen): raise Rejected('conflicting_source_revisions')
@@ -195,16 +204,18 @@ class Pipeline:
                 if next(jsonschema.Draft202012Validator(raw_schema).iter_errors(observation), None):
                     counts['rejected'] += 1; observation['quarantine_reason'] = 'metadata_incompatible_with_classification_schema'; continue
                 if old and old['content_hash'] == h:
-                    counts['unchanged'] += 1; continue
+                    observation['collection_status']='unchanged';counts['unchanged'] += 1; continue
                 if (rid, h) in pending_pairs:
-                    counts['already_pending'] += 1; continue
+                    observation['collection_status']='already_pending';counts['already_pending'] += 1; continue
                 canonical = hashes.get(nh)
                 if canonical and canonical != rid:
                     counts['conflicts' if old else 'duplicates'] += 1
                     observation['duplicate_of'] = canonical
+                    observation['collection_status']='duplicate'
                     continue
                 counts['updated' if old else 'new'] += 1
-                batch_rows.append({**observation, 'change': 'updated' if old else 'new',
+                observation['collection_status']='updated'if old else'new'
+                batch_rows.append({**{k:v for k,v in observation.items()if k!='collection_status'}, 'change': 'updated' if old else 'new',
                     'previous_content_hash': old['content_hash'] if old else None})
                 hashes[nh] = rid
             batch_id = 'batch-' + uuid.uuid4().hex
@@ -279,9 +290,18 @@ class Pipeline:
         if payload['batch_id'] != batch['batch_id'] or payload['schema_version'] != VERSION or payload['codebook_version'] != batch['codebook_version']:
             raise Rejected('batch_or_version_mismatch')
         provenance = payload['provenance']
-        if not isinstance(provenance, dict) or provenance.get('method') not in ('manual_chatgpt_assisted','automated_batched_ai') or not provenance.get('classified_at') or provenance.get('human_validated') is not False:
+        if not isinstance(provenance, dict) or provenance.get('method') not in ('manual_chatgpt_assisted','automated_batched_ai','owner_correction') or not provenance.get('classified_at') or provenance.get('human_validated') is not False:
             raise Rejected('classification_provenance_required')
         automated=provenance['method']=='automated_batched_ai'
+        corrected=provenance['method']=='owner_correction'
+        correction=None
+        if corrected:
+            cid=provenance.get('correction_id','')
+            if not re.fullmatch(r'[a-f0-9]{32}',cid):raise Rejected('invalid_correction_identity')
+            path=self.root/'corrections'/(cid+'.json')
+            if not path.exists():raise Rejected('owner_correction_receipt_required')
+            correction=read(path)
+            if not correction.get('actor')or not correction.get('reason')or correction.get('batch_id')!=batch['batch_id']or len(payload['records'])!=1:raise Rejected('invalid_owner_correction_receipt')
         if automated and any(not provenance.get(k) for k in ('model','provider','prompt_version','codebook_version','input_approval_sha256','record_provenance')):
             raise Rejected('automated_provenance_required')
         try:
@@ -296,7 +316,7 @@ class Pipeline:
         if batch['codebook_sha256'] != import_reviews.sha256_file(PACK / 'codebook.json') or batch['classification_schema_sha256'] != import_reviews.sha256_file(PACK / 'classification_schema.json'):
             raise Rejected('classification_contract_changed')
         from scripts.classification_contract import extended, METHODS
-        contract=extended(SCHEMA) if automated else SCHEMA
+        contract=extended(SCHEMA) if automated or corrected else SCHEMA
         validator = jsonschema.validators.validator_for(contract)(contract)
         expected = {r['review_id']: r for r in batch['records']}
         records = payload['records']
@@ -308,6 +328,11 @@ class Pipeline:
         for r in records:
             if next(validator.iter_errors(r), None): raise Rejected('invalid_classification_schema')
             original = expected[r['review_id']]
+            if corrected:
+                previous=published.get(r['review_id'])
+                if (not previous or correction.get('base_version')!=batch['base_version']or
+                    correction.get('before_sha256')!=sha(json.dumps(previous,sort_keys=True))or
+                    correction.get('after_sha256')!=sha(json.dumps(r,sort_keys=True))):raise Rejected('stale_or_modified_owner_correction')
             for key in ('source', 'source_review_id', 'review_text', 'rating', 'review_date', 'app_version', 'language', 'source_url', 'collected_at', 'content_hash'):
                 if r[key] != original[key]: raise Rejected('original_record_mismatch')
             if sha(r['review_text']) != r['content_hash']: raise Rejected('invalid_content_hash')
@@ -319,11 +344,11 @@ class Pipeline:
             if r['human_reviewed'] or r['classification_status'] != 'provisional' or r['analysis_status'] != 'classified' or not r['requires_human_review']:
                 raise Rejected('unsupported_validation_claim')
             # Preserve honest provenance without requiring a new schema enum.
-            if r['classification_method'] not in (METHODS if automated else ('chatgpt_semantic', 'chatgpt_context_review_and_rules')) or r['classification_version'] != CODEBOOK['codebook_version']:
+            if r['classification_method'] not in (METHODS if automated else tuple(METHODS)+('chatgpt_semantic','chatgpt_context_review_and_rules')if corrected else ('chatgpt_semantic', 'chatgpt_context_review_and_rules')) or r['classification_version'] != CODEBOOK['codebook_version']:
                 raise Rejected('classification_provenance_mismatch')
             if r['dataset_version'] != batch['base_version']: raise Rejected('classification_dataset_version_mismatch')
             for field, allowed in CODEBOOK['field_enums'].items():
-                if automated and field=='classification_method': continue
+                if (automated or corrected)and field=='classification_method': continue
                 if field in r and r[field] is not None:
                     values = r[field] if isinstance(r[field], list) else [r[field]]
                     if any(v not in allowed for v in values): raise Rejected('invalid_codebook_value')
