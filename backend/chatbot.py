@@ -470,7 +470,10 @@ class Chatbot:
                 "They include original review text, ratings, service categories, research tags and hypothesis evidence. "
                 "Classifications are provisional. This is an app-store snapshot, not booking transactions or measured retention."),
                 status="ok", answer_type="dataset_summary", title="Research dataset", dataset_summary=d,
-                suggested_followups=["What unmet customer needs can we identify?", "Compare beauty and cleaning complaints."])
+                 suggested_followups=["What unmet customer needs can we identify?", "Compare beauty and cleaning complaints."])
+            from .evidence_coverage import coverage
+            available=coverage(self.db_path)
+            if available:response['answer']+=f" Public statements approved: {available['approved_public_statements']}; withheld: {available['withheld_statements']}. Text search covers approved statements only."
             self._store(key, response)
             return response
         # Reliable numerical shortcuts remain. Qualifiers/comparisons and

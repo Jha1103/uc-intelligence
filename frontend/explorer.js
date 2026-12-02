@@ -95,7 +95,7 @@ async function loadLibrary() {
     $('library-rows').replaceChildren();
     const allowed=new Set(result.review_ids);
     explorerState.selectedIds=new Set([...explorerState.selectedIds].filter(id=>allowed.has(id)));
-    $('library-count').textContent = `${int(result.count)} matching review records`;
+    $('library-count').textContent = `${int(result.count)} matching ${result.search_status==='privacy_limited'?'released statements':'review records'}`;
     const banner = $('library-scope');
     banner.textContent = '';
     banner.hidden = !('review_ids' in explorerState.selection) && !explorerState.label;
@@ -104,6 +104,7 @@ async function loadLibrary() {
     const active=$('library-active');active.replaceChildren();
     for(const [key,value]of Object.entries(librarySelection().filters || {}))active.append(el('span',{class:'tag active-filter',text:`${LIBRARY_FIELDS[key] || humanize(key)}: ${humanize(value)}`}));
     if($('library-search').value.trim())active.append(el('span',{class:'tag active-filter',text:`Search: ${$('library-search').value.trim()}`}));
+    if(result.evidence_coverage){const c=result.evidence_coverage;active.append(el('span',{class:'muted',text:`${int(c.classified_reviews)} classified · ${int(c.released_public_statements)} released public statements · ${int(c.withheld_statements)} withheld. Text search covers released statements only.`}));}
     for (const record of result.records) {
       const tags = el('div', {class: 'tags'});
       for (const tag of record.research_tags.slice(0, 4)) tags.append(el('span', {class: 'tag', text: humanize(tag)}));
@@ -112,7 +113,7 @@ async function loadLibrary() {
       checkbox.addEventListener('change',()=>{if(checkbox.checked)explorerState.selectedIds.add(record.review_id);else explorerState.selectedIds.delete(record.review_id);updateLibrarySelection();});
       const row = el('tr', {attrs: {'data-review-id': record.review_id}}, [
         el('td', {class:'selection-cell'}, [checkbox]),
-        el('td', {}, [el('button',{class:'review-open',attrs:{type:'button','aria-label':'Inspect customer statement'},on:{click:()=>openRecord(record.review_id)}},[el('p', {class: 'review-preview', text: record.review_text.slice(0, 260) || (record.text_release_status ? 'Text withheld pending human privacy approval.' : 'Statement unavailable.')})])]),
+        el('td', {}, [el('button',{class:'review-open',attrs:{type:'button','aria-label':'Inspect customer statement'},on:{click:()=>openRecord(record.review_id)}},[el('p', {class: 'review-preview', text: record.review_text.slice(0, 260) || (record.text_release_status ? 'Text withheld — unresolved privacy exception.' : 'Statement unavailable.')})])]),
         el('td', {}, [el('span', {text: sourceLabel(record.source)}), el('p', {class: 'muted', text: dateLabel(record.review_date)})]),
         el('td', {class:'rating',text: record.rating === null ? 'Unknown' : `${record.rating} / 5`}),
         el('td', {}, [el('p', {text: record.service_categories.map(humanize).join(', ')}), tags,
@@ -121,7 +122,8 @@ async function loadLibrary() {
       row.addEventListener('click',event=>{if(!event.target.closest('button,input'))openRecord(record.review_id);});
       $('library-rows').append(row);
     }
-    if (!result.count) $('library-rows').append(el('tr', {}, [el('td', {text: 'No records match this selection. Clear or broaden filters.', attrs: {colspan: '5'}})]));
+    if (!result.count) $('library-rows').append(el('tr', {}, [el('td', {text: result.search_status==='privacy_limited'?
+      'No released public statements match this search. Withheld statements were not searched; this is not evidence that the topic is absent.' : 'No records match this selection. Clear or broaden filters.', attrs: {colspan: '5'}})]));
     const pager = $('library-pager');
     pager.append(el('button', {class: 'btn-ghost', text: 'Previous', disabled: explorerState.page === 0, attrs: {type: 'button'}, on: {click: () => { explorerState.page--; loadLibrary(); }}}),
       el('span', {text: `Page ${explorerState.page + 1} · ${int(result.count)} matching records`}),

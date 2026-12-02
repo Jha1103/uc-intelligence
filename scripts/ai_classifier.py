@@ -66,7 +66,33 @@ def approved_inputs(pipe,batch):
     for r in batch['records']:
         e=a['records'].get(r['review_id'])
         if e and (e['content_hash']!=r['content_hash']or sha(e['approved_text'])!=e['approved_text_sha256']):raise Rejected('ai_input_approval_mismatch')
+        if e and a.get('screening_method')=='automated_local_deidentification':
+            from backend.deidentification import validate_receipt
+            try:validate_receipt(r,e['screening'])
+            except (ValueError,KeyError):raise Rejected('automated_input_screening_invalid')from None
+            if e['screening']['status']!='released'or e['screening']['text']!=e['approved_text']:raise Rejected('unresolved_automated_ai_input')
     return a
+
+
+def screen_automated(pipe,bid):
+    """Same local two-pass policy for future batches; exceptions never leave disk."""
+    from backend.deidentification import Engine,POLICY
+    try:engine=Engine()
+    except RuntimeError:raise Rejected('local_ner_unavailable_gate_closed')from None
+    batch=pipe.batch(bid);entries={};receipts=[]
+    for r in batch['records']:
+        receipt=engine.screen(r);receipt['screened_at']=now();receipts.append(receipt)
+        if receipt['status']=='released':
+            entries[r['review_id']]={'content_hash':r['content_hash'],'approved_text':receipt['text'],
+                'approved_text_sha256':sha(receipt['text']),'screening':receipt}
+    batch_sha=sha256_file(pipe.root/'pending'/(bid+'.json'))
+    write(approval_path(pipe,bid),{'batch_id':bid,'batch_sha256':batch_sha,'records':entries,
+        'public_release_approved':False,'screening_method':'automated_local_deidentification','human_reviewed':False,'policy_version':POLICY})
+    write(pipe.root/'pending'/(bid+'.privacy.json'),{'batch_id':bid,'batch_sha256':batch_sha,
+        'method':'automated_local_deidentification','human_reviewed':False,
+        'scope':'Only mapped sanitized text may be sent to AI; unresolved records withheld.','screened_at':now()})
+    write(pipe.root/'ai'/(bid+'.screening.private.json'),{'records':receipts,'policy_version':POLICY})
+    return {'status':'automatically_screened','released_inputs':len(entries),'withheld':len(receipts)-len(entries),'model_requests':0}
 
 
 def verify_provenance(pipe,batch,record,p):
@@ -108,7 +134,10 @@ def run(pipe,bid,provider=None):
 
 
 def _run(pipe,bid,provider):
-    batch=pipe.batch(bid);screen(pipe,bid);a=approved_inputs(pipe,batch)
+    batch=pipe.batch(bid)
+    if not pipe.demo and not approval_path(pipe,bid).exists():screen_automated(pipe,bid)
+    if pipe.demo:screen(pipe,bid)
+    a=approved_inputs(pipe,batch)
     statepath=pipe.root/'ai'/(bid+'.state.json')
     state=read(statepath)if statepath.exists()else{'records':{},'record_provenance':{},'exceptions':{},'model_requests_total':0}
     if state.get('input_approval_sha256')not in(None,sha256_file(approval_path(pipe,bid))):raise Rejected('approval_changed_requires_new_classification_state')

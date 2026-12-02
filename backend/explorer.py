@@ -127,7 +127,10 @@ def display_review(review_id, db_path=None):
     text = record.get("review_text") or ""
     out["review_text"] = redact(text, max_chars=len(text))
     from .public_release import enabled
-    if enabled(): out['text_release_status']='approved'if text else'withheld_pending_human_privacy_review'
+    if enabled():
+        from .public_release import manifest
+        automatic=manifest().get('privacy_status')=='automated_risk_screened_exceptions_withheld'
+        out['text_release_status']=('automatically_screened'if automatic else'approved')if text else'withheld_privacy_exception'
     out["evidence_excerpt"] = redact(record.get("evidence_excerpt"), max_chars=1200)
     out["evidence"] = [{"excerpt": redact(e["excerpt"], max_chars=1200),
                         "field": e["field"], "label": e["label"], "method": e["method"]}
@@ -150,8 +153,14 @@ def library(spec=None, *, sort="newest", limit=20, offset=0, db_path=None):
     with contextlib.closing(queries._connect(db_path)) as conn:
         ids = [r[0] for r in conn.execute("SELECT review_id FROM reviews WHERE review_id IN (SELECT value FROM json_each(?)) "
                 f"ORDER BY {SORTS[sort]} LIMIT ? OFFSET ?", (json.dumps(pop["review_ids"]), limit, offset))]
-    return {**pop, "records": [display_review(i, db_path) for i in ids],
+    result={**pop, "records": [display_review(i, db_path) for i in ids],
             "limit": limit, "offset": offset, "sort": sort, "has_more": offset + len(ids) < pop["count"]}
+    from .evidence_coverage import coverage
+    available=coverage(db_path)
+    if available:
+        result['evidence_coverage']=available
+        result['search_status']='privacy_limited'if (spec or {}).get('query')and available['withheld_statements'] else'complete'
+    return result
 
 
 def groups(field, ids=None, db_path=None):

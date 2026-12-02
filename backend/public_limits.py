@@ -58,13 +58,15 @@ def gemini_call():
             if shared_limits.cooling_down():raise GeminiQuotaError('provider_quota_cooldown')
             lease=shared_limits.acquire(int(os.environ.get('UC_GEMINI_CONCURRENCY','2')))
             if not consume('gemini_day',int(os.environ.get('UC_GEMINI_DAILY_BUDGET','80')),86400) or not consume('gemini_session',int(os.environ.get('UC_GEMINI_SESSION_BUDGET','12')),3600,SESSION.get()):
+                if shared_limits.LAST_STATUS.get()=='redis_unavailable':raise GeminiQuotaError('shared_budget_unavailable')
                 raise GeminiQuotaError('application_request_budget_exhausted')
         except GeminiQuotaError:
             if lease:shared_limits.release(lease)
             raise
-        except RuntimeError:
+        except RuntimeError as error:
             if lease:shared_limits.release(lease)
-            raise GeminiQuotaError('shared_budget_unavailable') from None
+            reason='shared_concurrency_limit'if str(error)=='shared_concurrency_limit'else'shared_budget_unavailable'
+            raise GeminiQuotaError(reason) from None
         try:yield
         finally:shared_limits.release(lease)
         return

@@ -6,6 +6,7 @@ population. Model prose is separate from authoritative quantitative results.
 from __future__ import annotations
 
 import copy
+import contextlib
 import json
 import re
 import time
@@ -444,12 +445,36 @@ def error_type(error):
     if isinstance(error, GeminiTimeout):
         return "timeout"
     if isinstance(error, GeminiQuotaError):
+        if str(error) in {'no_approved_public_evidence','provider_quota_cooldown','shared_budget_unavailable',
+                'application_request_budget_exhausted','application_concurrency_limit','shared_concurrency_limit'}:
+            return str(error)
         return "quota_exhausted"
     if isinstance(error, InvalidPlan):
         return str(error)
     if re.fullmatch(r"provider_http_\d+", str(error)):
         return str(error)
     return "model_unavailable"
+
+
+def relevant_followups(plan, results, evidence, coverage=None):
+    """Small deterministic fallback using actual findings, not a templated title."""
+    if coverage and not coverage['approved_public_statements']:
+        return ['Which classified customer problems are most common?',
+                'Compare customer problem classifications in beauty and cleaning reviews.']
+    problems=next((r['customer_problems']['problems']for r in results if r.get('customer_problems')),[])
+    if problems:
+        leading=problems[0]['value'].replace('_',' ')
+        return [f'Show the approved evidence for {leading} complaints.',
+                'Which reported problems occur in cleaning versus beauty reviews?']
+    topic=(plan or {}).get('topic','').strip()
+    if (plan or {}).get('answer_type')=='comparison':
+        return ['Show the original evidence for each compared population.',
+                'Which customer problems differ between these service categories?']
+    if evidence and topic and topic.lower() not in ('research','reported customer problems','customer problems'):
+        return [f'What evidence contradicts the findings about {topic[:60]}?',
+                f'What booking intentions are reported in the evidence about {topic[:60]}?']
+    return ['What repeat-booking intentions do these reviews explicitly report?',
+            'Show the original evidence for this investigation.']
 
 
 def prompt_json(payload, max_bytes=PROMPT_BYTES):
@@ -471,6 +496,16 @@ def prompt_json(payload, max_bytes=PROMPT_BYTES):
 
 def select_evidence(results, db_path=None):
     from .chatbot import redact
+    from .public_release import enabled
+    if enabled():
+        # Sample within approved statements, not the first N possibly withheld IDs.
+        # Keep authoritative population counts/results unchanged.
+        with contextlib.closing(queries._connect(db_path))as c:
+            approved={r[0]for r in c.execute("SELECT review_id FROM reviews WHERE review_text!=''")}
+        results=[{**r,'matching_review_ids':[rid for rid in r.get('matching_review_ids',[])if rid in approved],
+            'customer_problems':{**r.get('customer_problems',{}),'problems':[
+                {**p,'matching_review_ids':[rid for rid in p['matching_review_ids']if rid in approved]}
+                for p in r.get('customer_problems',{}).get('problems',[])]}}for r in results]
     # Round-robin candidates across populations before local ranking avoids
     # drowning a small comparison/contradiction population in a large one.
     primary = [r for r in results if not r.get("match_basis", "").startswith("adjacent_") and r.get("matching_review_ids")]
@@ -641,7 +676,10 @@ def research_answer(bot, question, context, *, base_ids=None, plan_override=None
     from .chatbot import redact
     started = time.monotonic()
     errors, all_results, trace, plans, calls = [], [], [], [], 0
+    completed_calls=0
     db_path = bot.db_path
+    from .evidence_coverage import coverage
+    available=coverage(db_path)
     # Validate context before it can influence plans; never send raw text or
     # arbitrary frontend state to Gemini.
     previous = None
@@ -663,7 +701,12 @@ def research_answer(bot, question, context, *, base_ids=None, plan_override=None
         safe_context = {}
 
     def model(payload, system, output=1800):
-        nonlocal calls
+        nonlocal calls,completed_calls
+        if available and not available['approved_public_statements']:
+            raise GeminiQuotaError('no_approved_public_evidence')
+        # Leave room for response serialization below the Vercel 60-second cap.
+        if time.monotonic()-started+getattr(bot.client,'timeout',20)>48:
+            raise GeminiTimeout('research_deadline_exceeded')
         def scrub(value):
             if isinstance(value, dict):
                 return {k: scrub(v) for k, v in value.items()}
@@ -686,6 +729,7 @@ def research_answer(bot, question, context, *, base_ids=None, plan_override=None
             raw = bot.client.generate_json(prompt, system=system, schema=schema, max_output_tokens=output)
         else:
             raw = bot.client.generate(prompt, system=system, max_output_tokens=output)
+        completed_calls+=1
         return json_object(raw)
 
     planning = {"question": redact(question), "context": safe_context,
@@ -783,6 +827,7 @@ def research_answer(bot, question, context, *, base_ids=None, plan_override=None
                       "result_ids": [r["result_id"] for r in results]})
         evidence = select_evidence(all_results, db_path)
         incomplete = any(r.get("numerator") == 0 and r.get("match_basis") != "adjacent_text_search" for r in results)
+        if available and not available['approved_public_statements']:break
         if (evidence and not incomplete) or any("metadata" in r for r in results) or not bot.client or errors or round_number == MAX_ROUNDS:
             break
         summaries = [{"result_id": r["result_id"], "label": r["label"],
@@ -882,9 +927,22 @@ def research_answer(bot, question, context, *, base_ids=None, plan_override=None
     combined_ids = list(dict.fromkeys(i for r in all_results for i in r.get("matching_review_ids", [])))
     union = queries.research_population(base_ids=combined_ids, db_path=db_path)
     topic = (plans[0] if plans else {}).get("topic", "Research")
-    followups = (synthesis or {}).get("followups") or [
-        f"Show positive reviews about {topic[:60]}.", "Show the original evidence."]
-    return {"answer": summary, "status": "ok" if evidence or metadata else "retrieval_error" if errors else "zero",
+    if available and not evidence and not metadata:
+        summary=('Customer statement evidence is unavailable because public-release privacy approval is pending. '
+                 'Existing classification counts remain available and their denominators are unchanged. '
+                 'This is not evidence that the research topic is absent.') if not available['approved_public_statements'] else (
+                 'No approved public statement matched the searched criteria. Withheld statements were not searched; '
+                 'this is not a dataset-wide zero-match finding. Classification counts remain available.') if available['withheld_statements'] else summary
+    followups = (synthesis or {}).get('followups')or relevant_followups(plans[0]if plans else None,all_results,evidence,available)
+    if available and not available['approved_public_statements']:
+        errors=[e for e in errors if e['type']!='quota_exhausted']
+        errors.append({'stage':'privacy','type':'no_approved_public_evidence'})
+    error=errors[0]['type']if errors else None
+    diagnostics={'outcome':'gemini_success'if synthesis else error or ('insufficient_evidence'if not evidence else'deterministic_evidence'),
+                 'provider_execution_verified':completed_calls>0,'evidence_coverage':available}
+    import logging
+    logging.getLogger('uc.research').info('research outcome=%s client_calls=%s completed_calls=%s',diagnostics['outcome'],calls,completed_calls)
+    return {"answer": summary, "status": "privacy_withheld"if available and not evidence and not available['approved_public_statements'] else 'privacy_limited'if available and not evidence and available['withheld_statements']else "ok" if evidence or metadata else "retrieval_error" if errors else "zero",
             "answer_type": "dataset_summary" if metadata and not evidence else (plans[0] if plans else {}).get("answer_type", "exploration"),
             "title": topic, "numerator": None, "denominator": None, "percentage": None,
             "distribution": None, "count_unit": meta["count_unit"],
@@ -903,7 +961,8 @@ def research_answer(bot, question, context, *, base_ids=None, plan_override=None
             "response_mode": "evidence_retrieval" if evidence_request else "gemini_researched" if synthesis else "evidence_only_fallback",
             "active_filters": {"numerator": {}, "scope": {}, "research": plans[0] if plans else None},
             "research_plan": plans, "retrieval_operations": trace,
-            "gemini": {"used": calls > 0, "model": getattr(bot.client, "model", None),
+            "diagnostics":diagnostics,
+            "gemini": {"used": completed_calls>0, "attempted":calls>0,"model": getattr(bot.client, "model", None),
                        "calls": calls, "latency_ms": round((time.monotonic() - started) * 1000),
                        "error": errors[0]["type"] if errors else None, "errors": errors},
             "citation_validation": {"valid": True, "supplied_review_ids": supplied_ids}}

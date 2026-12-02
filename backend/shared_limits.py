@@ -9,8 +9,13 @@ import json
 import os
 import re
 import secrets
+import logging
+from contextvars import ContextVar
 import urllib.request
 from urllib.parse import urlsplit
+
+LAST_STATUS=ContextVar('shared_limit_status',default='not_checked')
+log=logging.getLogger('uc.limits')
 
 
 CONSUME = """
@@ -74,8 +79,12 @@ def key(bucket, identity='global'):
 
 def consume(bucket, limit, seconds, identity='global'):
     try:
-        return command('EVAL', CONSUME, 1, key(bucket, identity), int(limit), int(seconds)) == 1
+        allowed=command('EVAL', CONSUME, 1, key(bucket, identity), int(limit), int(seconds)) == 1
+        LAST_STATUS.set('ok'if allowed else'limit_reached')
+        return allowed
     except Exception:
+        LAST_STATUS.set('redis_unavailable')
+        log.warning('shared_limits status=redis_unavailable')
         return False
 
 
@@ -99,3 +108,15 @@ def cooling_down():
 
 def cooldown(seconds):
     command('SET', key('gemini_cooldown'), '1', 'EX', int(seconds))
+
+
+def status():
+    """Read-only runtime status; does not clear cooldowns or consume model budget."""
+    if not enabled():return {'mode':'durable_local','redis':'not_configured'}
+    try:
+        state=command('EVAL',"return {redis.call('TTL',KEYS[1]),tonumber(redis.call('GET',KEYS[2]) or '0')}",2,
+            key('gemini_cooldown'),key('gemini_day'))
+        return {'mode':'shared_redis','redis':'authenticated','atomic_read':'ok',
+            'provider_cooldown_active':int(state[0])>0,'provider_cooldown_seconds':max(0,int(state[0])),
+            'global_model_budget_exhausted':int(state[1])>=int(os.environ.get('UC_GEMINI_DAILY_BUDGET','80'))}
+    except Exception:return {'mode':'shared_redis','redis':'unavailable','atomic_read':'failed'}

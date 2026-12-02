@@ -45,6 +45,9 @@ async def public_boundary(request: Request, call_next):
     cookie=public_limits.session(request.cookies.get('uc_session'))
     ip=request.client.host if request.client else 'unknown'
     if not public_limits.consume('http_global',int(os.environ.get('UC_HTTP_GLOBAL_PER_MINUTE','300')),60) or not public_limits.consume('http_client',90,60,ip):
+        from . import shared_limits
+        if shared_limits.enabled()and shared_limits.LAST_STATUS.get()=='redis_unavailable':
+            return JSONResponse({'detail':'Shared request-limit service unavailable. Protections remain active.','diagnostic':'shared_budget_unavailable'},status_code=503)
         return JSONResponse({'detail':'Public request limit reached; retry later.'},status_code=429)
     if request.url.path.startswith('/api/') and request.method=='POST':
         limit=24*1024*1024 if request.url.path=='/api/operator/releases' else 65536
@@ -193,12 +196,23 @@ def health() -> dict:
         reviews, db_ok = None, False
         log.warning("health: database unreachable: %s", type(e).__name__)
     bot = get_chatbot()
-    return {
+    result={
         "status": "ok" if db_ok else "degraded",
         "database": {"reachable": db_ok, "reviews": reviews},
         "gemini": {"configured": bot.client is not None,
-                   "model": getattr(bot.client, "model", None)},
+                    "model": getattr(bot.client, "model", None),
+                    'connectivity':'not_tested_by_health','request_timeout_seconds':getattr(bot.client,'timeout',None)},
     }
+    from . import public_release
+    if public_release.enabled():
+        from .evidence_coverage import coverage
+        from . import shared_limits
+        result['evidence_coverage']=coverage()
+        result['request_limits']=shared_limits.status()
+        result['gemini']['privacy_gate']='blocked_no_approved_public_evidence'if not result['evidence_coverage']['approved_public_statements']else'approved_evidence_available'
+        result['runtime']={'sqlite_fts5':'startup_verified'if os.environ.get('UC_IMMUTABLE_RELEASE')=='1'else'not_probed',
+            'research_deadline_seconds':48,'vercel_function_limit_seconds':60 if os.environ.get('VERCEL')else None}
+    return result
 
 
 @app.get("/api/dataset")
@@ -206,6 +220,8 @@ def dataset() -> dict:
     result=queries.dataset_summary()
     from . import public_release
     if public_release.enabled():result['public_release']=public_release.manifest()
+    from .evidence_coverage import coverage
+    if public_release.enabled():result['evidence_coverage']=coverage()
     return result
 
 
@@ -262,6 +278,9 @@ def chat(req: ChatRequest) -> JSONResponse:
         from .privacy import sanitize_question
         from . import public_limits
         if not public_limits.consume('chat_global',int(os.environ.get('UC_CHAT_GLOBAL_HOURLY','60')),3600) or not public_limits.consume('chat_session',int(os.environ.get('UC_CHAT_SESSION_HOURLY','12')),3600,public_limits.SESSION.get()):
+            from . import shared_limits
+            if shared_limits.enabled()and shared_limits.LAST_STATUS.get()=='redis_unavailable':
+                raise HTTPException(503,'Shared request-budget service unavailable; privacy and limits remain enforced.')
             raise HTTPException(429,'Research request budget reached; retry later.')
         req.question=sanitize_question(req.question)
         scope=(req.context or {}).get('library_scope')
@@ -280,12 +299,18 @@ def chat(req: ChatRequest) -> JSONResponse:
     except queries.InvalidFilterError as e:
         raise HTTPException(422, str(e))
     if public_release.enabled():
+        import copy
+        result=copy.deepcopy(result)
         m=public_release.manifest()
         for field in ('supporting_reviews','contradictory_evidence'):
             result[field]=[r for r in result.get(field,[])if r.get('excerpt')or r.get('evidence_excerpt')]
         result.setdefault('important_limitations',[]).append(f"Public evidence text is available for {m['approved_text_records']} of {m['total_review_records']} records; other text is withheld pending human privacy approval. Analytical denominators are unchanged.")
         result['public_release']={'approved_text_records':m['approved_text_records'],'withheld_text_records':m['withheld_text_records']}
-        if result.get('matching_record_count',0)>0 or result.get('distribution'):result['status']='ok'
+        from .evidence_coverage import coverage
+        result['evidence_coverage']=coverage()
+        if not result.get('diagnostics'):
+            result['diagnostics']={'outcome':result.get('gemini',{}).get('error')or result.get('response_mode'),
+                'provider_execution_verified':result.get('gemini',{}).get('used',False)}
     return JSONResponse(result)
 
 

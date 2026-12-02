@@ -10,7 +10,9 @@
 !/backend/answer_quality.py
 !/backend/api.py
 !/backend/chatbot.py
+!/backend/deidentification.py
 !/backend/evaluator.py
+!/backend/evidence_coverage.py
 !/backend/explorer.py
 !/backend/gemini_client.py
 !/backend/privacy.py

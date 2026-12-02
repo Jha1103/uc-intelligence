@@ -29,6 +29,8 @@ def verify(directory):
             for statement in import_reviews.DDL:reference.execute(statement)
             reference.execute('CREATE TABLE publication_metadata(version TEXT NOT NULL)')
             reference.execute('CREATE TABLE release_approvals(review_id TEXT PRIMARY KEY,text_sha256 TEXT NOT NULL,reviewed_at TEXT NOT NULL)')
+            if m.get('privacy_status')=='automated_risk_screened_exceptions_withheld':
+                reference.execute('CREATE TABLE release_screenings(review_id TEXT PRIMARY KEY,method TEXT NOT NULL,policy_version TEXT NOT NULL,ner_model TEXT NOT NULL,text_sha256 TEXT NOT NULL,screened_at TEXT NOT NULL)')
             def schema(conn):return [(t,n,' '.join(s.lower().split()))for t,n,s in conn.execute("SELECT type,name,sql FROM sqlite_master WHERE sql IS NOT NULL ORDER BY type,name")]
             if schema(c)!=schema(reference):raise ValueError('unexpected_release_schema')
         if c.execute('PRAGMA integrity_check').fetchone()[0]!='ok':raise ValueError('invalid_release_database')
@@ -37,6 +39,15 @@ def verify(directory):
         if dict(c.execute('SELECT source,COUNT(*) FROM reviews GROUP BY source'))!=m['source_distribution']:raise ValueError('release_source_mismatch')
         if c.execute("SELECT COUNT(*) FROM reviews WHERE source_review_id!='' OR source_url IS NOT NULL OR app_version IS NOT NULL OR language IS NOT NULL").fetchone()[0]:raise ValueError('private_metadata_in_release')
         approved=dict(c.execute('SELECT review_id,text_sha256 FROM release_approvals'))
+        if m.get('privacy_status')=='automated_risk_screened_exceptions_withheld':
+            policy=m.get('screening_policy',{})
+            if (policy.get('version')!='uc-local-deid-v1'or policy.get('human_approval')is not False or
+                policy.get('guaranteed_anonymization')is not False or policy.get('second_pass_required')is not True or
+                m.get('human_approved_text_records')!=0 or m.get('automatically_released_text_records')!=len(approved)):
+                raise ValueError('invalid_automated_release_policy')
+            screened={rid:sha for rid,method,version,model,sha,at in c.execute('SELECT * FROM release_screenings')
+                if method=='automated_local_deidentification'and version==policy['version']and model==policy['ner_model']and at}
+            if screened!=approved:raise ValueError('automated_release_provenance_mismatch')
         texts=dict(c.execute('SELECT review_id,review_text FROM reviews'))
         if c.execute("SELECT COUNT(*) FROM reviews WHERE classification_reason != ? OR source_analysis_status != 'classified' OR dataset_version != ?",
                      ('Original provisional analytical classification retained; public text release is separately reviewed.',m['dataset_version'])).fetchone()[0]:raise ValueError('uncontrolled_release_metadata')

@@ -295,9 +295,17 @@ async function loadDataset() {
     state.dataset = await api('/api/dataset');
     if (state.dataset.public_release && !$('public-release-notice')) {
       const release = state.dataset.public_release;
-      document.querySelector('main').prepend(el('p', {class:'scope-banner',attrs:{id:'public-release-notice'},text:`Public release: ${int(release.approved_text_records)} approved review texts; ${int(release.withheld_text_records)} withheld pending human privacy approval. Analytical denominators retain all ${int(release.total_review_records)} classified records. IDs are public pseudonyms; dates have month precision.`}));
+      const automatic=release.privacy_status==='automated_risk_screened_exceptions_withheld';
+      document.querySelector('main').prepend(el('p', {class:'scope-banner',attrs:{id:'public-release-notice'},text:automatic?
+        `Public release: ${int(release.automatically_released_text_records)} automatically screened statements; ${int(release.withheld_text_records)} exceptions withheld. Local de-identification is not human approval or guaranteed anonymization. All ${int(release.total_review_records)} classification records remain in analytical denominators. Dates have month precision.`:
+        `Public release: ${int(release.approved_text_records)} approved review texts; ${int(release.withheld_text_records)} withheld pending privacy review. Analytical denominators retain all ${int(release.total_review_records)} classified records. IDs are public pseudonyms; dates have month precision.`}));
     }
     renderDatasetCards();
+    if(state.dataset.evidence_coverage){
+      const c=state.dataset.evidence_coverage;
+      $('stat-total').append(el('p',{class:'muted',text:`${int(c.approved_public_statements)} released public statements · ${int(c.withheld_statements)} withheld`}));
+      $('rail-total').textContent=`${int(c.classified_reviews)} classified · ${int(c.approved_public_statements)} public`;
+    }
     const n = state.dataset.total_reviews;
     $('chip-reviews').textContent = `${int(n)} reviews`;
     if (!state.dataset.human_reviewed_reviews) $('chip-provisional').hidden = false;
@@ -474,13 +482,23 @@ function answerCard(msg) {
   const badges = [];
   if (status === 'retrieval_error') badges.push(el('span', { class: 'badge badge-warn', text: 'Research service interrupted' }));
   else if (status === 'insufficient_evidence') badges.push(el('span', { class: 'badge badge-warn', text: 'Insufficient evidence' }));
+  else if (status === 'privacy_withheld') badges.push(el('span', {class:'badge badge-warn',text:'Customer statements withheld — classification counts available'}));
+  else if (status === 'privacy_limited') badges.push(el('span', {class:'badge badge-warn',text:'Search limited to released statements'}));
   else if (status === 'unavailable') badges.push(el('span', { class: 'badge badge-warn', text: 'Unavailable information' }));
   else if (status === 'zero') badges.push(el('span', { class: 'badge', text: 'Zero matching reviews' }));
   else if (status === 'empty_scope') badges.push(el('span', { class: 'badge badge-warn', text: 'Empty comparison population' }));
   else badges.push(el('span', { class: 'badge', text: ({conversation: 'Research assistant', dataset_summary: 'Dataset facts',
     qualitative: 'Evidence-grounded research', comparison: 'Population comparison', exploration: 'Evidence exploration', hypothesis: 'Research hypotheses'})[r.answer_type] || 'Structured finding' }));
   if (r.response_mode === 'evidence_only_fallback') {
-    badges.push(el('span', { class: 'badge badge-warn', text: 'Gemini fallback — deterministic evidence answer' }));
+    const reason=r.diagnostics?.outcome || r.gemini?.error;
+    const labels={no_approved_public_evidence:'Gemini not called — no privacy-cleared public evidence',
+      shared_budget_unavailable:'Shared budget service unavailable — request blocked',
+      quota_exhausted:'Gemini provider quota exhausted',provider_quota_cooldown:'Gemini provider cooldown active',
+      application_request_budget_exhausted:'Application research budget reached',shared_concurrency_limit:'Concurrent research limit reached',
+      timeout:'Gemini timed out — showing available SQL results',insufficient_evidence:'Insufficient released evidence for interpretation',
+      provider_http_403:'Gemini authorization or model access rejected',provider_http_404:'Configured Gemini model unavailable',
+      provider_http_503:'Gemini provider temporarily unavailable'};
+    badges.push(el('span', { class: 'badge badge-warn', text: labels[reason] || 'Automated interpretation unavailable — showing available research results' }));
   }
   card.append(el('div', { class: 'filter-group' }, badges));
 
@@ -848,8 +866,8 @@ function recordView(rec) {
   const tags = [].concat(rec.research_tags || []);
   const cats = [].concat(rec.service_categories || []);
   const statement = el('details', {class:'record-statement',attrs:{open:''}},[
-    el('summary',{text:state.dataset?.public_release ? (rec.review_text ? 'Approved customer statement' : 'Customer statement · text withheld') : 'Original customer statement (locally redacted)'}),
-    el('p',{class:'record-quotes',text:rec.review_text ? redact(rec.review_text) : 'Text withheld pending explicit public-release privacy approval.'}),
+    el('summary',{text:state.dataset?.public_release ? (rec.review_text ? 'Sanitized public customer statement' : 'Customer statement · text withheld') : 'Original customer statement (locally redacted)'}),
+    el('p',{class:'record-quotes',text:rec.review_text ? redact(rec.review_text) : 'Text withheld — unresolved privacy exception.'}),
   ]);
   wrap.append(statement, el('h3',{text:'Research classifications'}));
   wrap.append(el('dl', {}, [
