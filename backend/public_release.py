@@ -41,7 +41,7 @@ def verify(directory):
         approved=dict(c.execute('SELECT review_id,text_sha256 FROM release_approvals'))
         if m.get('privacy_status')=='automated_risk_screened_exceptions_withheld':
             policy=m.get('screening_policy',{})
-            if (policy.get('version')!='uc-local-deid-v1'or policy.get('human_approval')is not False or
+            if (policy.get('version')not in ('uc-local-deid-v1','uc-local-deid-v2')or policy.get('human_approval')is not False or
                 policy.get('guaranteed_anonymization')is not False or policy.get('second_pass_required')is not True or
                 m.get('human_approved_text_records')!=0 or m.get('automatically_released_text_records')!=len(approved)):
                 raise ValueError('invalid_automated_release_policy')

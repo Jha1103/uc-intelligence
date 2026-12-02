@@ -1,20 +1,29 @@
 # UC Intelligence
 
-Private deployment-only source export. **No verified public deployment yet.**
+Private deployment-only source export. Production: **https://uc-intelligence.vercel.app/**.
 This is not the private research workspace or a backup of its data.
 
 ## Privacy and dataset
 
 `release/` is a freshly constructed, verified public snapshot, not a copy of the
 private SQLite file. The current release retains 1,225 provisional classifications
-and analytical denominators, but withholds every customer statement and excerpt.
+and analytical denominators. Sanitized statements that pass the local two-pass
+risk policy are released; unresolved exceptions are withheld.
 Public IDs are opaque; dates have month precision. No raw exports, private IDs,
 credentials, reviewer forms, local screenshots or operational logs are included.
 `resources/demo_seed/` contains one **synthetic** baseline record only.
 
-Until the owner explicitly approves individual statements/excerpts for public
-release, customer-text search and quoted evidence are unavailable and research
-Gemini interpretation is withheld. Do not fabricate approvals to make a demo work.
+Owner-authorized policy `uc-local-deid-v2` replaces mandatory individual approval.
+Local regex and case-normalized spaCy NER remove identifying spans, followed by a
+second privacy check. Sensitive contexts, residual detections, unsupported scripts
+and insufficient remaining context are withheld. The builder independently replays
+screening and verifies source/text hashes, excerpt mappings, FTS and SQL counts.
+Automated screening is **not human approval or guaranteed anonymization**. Private
+screening receipts and exception records never enter this deployment export.
+`approved_text_records` and `release_approvals` are legacy compatibility names for
+integrity-authorized text, not a human-review claim; manifest `screening_policy`,
+`release_screenings` and `human_approved_text_records=0` record the actual method.
+Text search and Gemini interpretation use released sanitized statements only.
 The synthetic evaluator still uses actual AI on predefined safe fixtures.
 
 ## Research application: Vercel Hobby preparation

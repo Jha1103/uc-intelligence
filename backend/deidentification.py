@@ -8,7 +8,7 @@ import hashlib
 import re
 import unicodedata
 
-POLICY='uc-local-deid-v1'
+POLICY='uc-local-deid-v2'
 TOKEN='[REDACTED]'
 BRANDS={'urban company','urbancompany','uc','uc plus','google play','apple app store'}
 SENSITIVE=re.compile(r'\b(?:pregnan\w*|diagnos\w*|cancer|disease|disabil\w*|sexual\w*|assault|caste|religio\w*|medical|illness|salary|password|otp|aadhaar|aadhar|passport|ifsc|ssn|suicid\w*|pan card|bank account)\b',re.I)
@@ -54,12 +54,26 @@ class Engine:
 
     def detections(self,text):
         # Mask placeholders without shifting offsets or letting NER treat them as people.
-        masked=text.replace(TOKEN,' '*len(TOKEN));found=[]
+        masked=text.replace(TOKEN,'~'*len(TOKEN));found=[]
         for kind,pattern in PATTERNS.items():
             found.extend({'start':m.start(),'end':m.end(),'kind':kind}for m in re.finditer(pattern,masked,re.I))
         for entity in self.nlp(masked).ents:
             if entity.label_ in {'PERSON','ORG','GPE','LOC','FAC','DATE','TIME'}and entity.text.lower().strip()not in BRANDS:
                 found.append({'start':entity.start_char,'end':entity.end_char,'kind':'ner_'+entity.label_})
+        # App-store reviews frequently omit capitalization. Run an independent
+        # case-normalized NER pass, preserving offsets; do not trust case alone.
+        normalized=re.sub(r'\b[a-z]',lambda m:m.group().upper(),masked)
+        for entity in self.nlp(normalized).ents:
+            if entity.label_ in {'PERSON','ORG','GPE','LOC','FAC'}and entity.text.lower().strip()not in BRANDS:
+                for token in re.finditer(r'\b[A-Za-z]+\b',masked[entity.start_char:entity.end_char]):
+                    start=entity.start_char+token.start();end=entity.start_char+token.end()
+                    if token.group().lower()not in COMMON and not any(a<=start<b for a,b in brand_spans(masked)):
+                        found.append({'start':start,'end':end,'kind':'normalized_ner_'+entity.label_})
+        # Conservative role/preposition-name backstop for low-confidence lowercase
+        # entities. Some ordinary uncommon words may also be removed deliberately.
+        for match in re.finditer(r'\b(?:by|from|named|technician|professional|therapist|beautician|cleaner|name is)\s+([a-zA-Z]+)',masked,re.I):
+            if match.group(1).lower()not in COMMON and not any(a<=match.start(1)<b for a,b in brand_spans(masked)):
+                found.append({'start':match.start(1),'end':match.end(1),'kind':'role_name_backstop'})
         for m in re.finditer(r'\b[A-Z][A-Za-z]{2,}\b',masked):
             if m.group().lower()not in COMMON and not any(a<=m.start()<b for a,b in brand_spans(masked)):
                 found.append({'start':m.start(),'end':m.end(),'kind':'unresolved_proper_token'})
