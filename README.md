@@ -13,9 +13,15 @@ Public IDs are opaque; dates have month precision. No raw exports, private IDs,
 credentials, reviewer forms, local screenshots or operational logs are included.
 `resources/demo_seed/` contains one **synthetic** baseline record only.
 
-Owner-authorized policy `uc-local-deid-v2` replaces mandatory individual approval.
-Local regex and case-normalized spaCy NER remove identifying spans, followed by a
-second privacy check. Sensitive contexts, residual detections, unsupported scripts
+Owner-authorized policy `uc-local-deid-v3` replaces mandatory individual approval
+and corrects v2's excessive redaction. Local identifier-specific regex, original-case
+spaCy parsing and contextual person-name checks remove only identifying spans,
+followed by a second privacy check. Organizations, products, general locations,
+prices and dates are not PII solely because NER labels them. Full-review title-case
+NER, arbitrary capitalized-word/number removal and clause-wide address deletion
+are disabled. The optional local runtime pins wordfreq 3.1.1 for English lexical
+evidence; this is not generative rewriting and no local NER model enters Vercel.
+Sensitive contexts, ambiguous/transliterated person candidates, unsupported scripts
 and insufficient remaining context are withheld. The builder independently replays
 screening and verifies source/text hashes, excerpt mappings, FTS and SQL counts.
 Automated screening is **not human approval or guaranteed anonymization**. Private

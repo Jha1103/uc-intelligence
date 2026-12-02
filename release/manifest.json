@@ -1,15 +1,15 @@
 {
   "format": "uc-public-release-v1",
-  "dataset_version": "uc-public-20261202025119-7f85a598b1",
-  "generated_at": "2026-12-02T02:51:19.335611+00:00",
+  "dataset_version": "uc-public-20261202034849-7d01149339",
+  "generated_at": "2026-12-02T03:48:49.257358+00:00",
   "private_dataset_version": "uc-discovery-v1.0.0-2a40f6126260",
   "total_review_records": 1225,
   "source_distribution": {
     "apple_app_store": 99,
     "google_play": 1126
   },
-  "approved_text_records": 907,
-  "withheld_text_records": 318,
+  "approved_text_records": 1181,
+  "withheld_text_records": 44,
   "classification_status": "original provisional labels retained; no new human label validation",
   "privacy_status": "automated_risk_screened_exceptions_withheld",
   "public_evidence_ids": "Opaque HMAC-derived public namespace; canonical mapping is private.",
@@ -30,16 +30,21 @@
     "service_categories": true,
     "hypothesis_relationships": true
   },
-  "database_checksum": "0a7f5da96d33bf92406103f008a9daeb452b5a2440e1408b977e248fd44c580d",
-  "released_text_records": 907,
-  "automatically_released_text_records": 907,
+  "database_checksum": "957b2bddc99663d4587974a64bf7f6a0ec72269734ba88a8271a3e101b646753",
+  "released_text_records": 1181,
+  "automatically_released_text_records": 1181,
   "human_approved_text_records": 0,
   "screening_policy": {
-    "version": "uc-local-deid-v2",
+    "version": "uc-local-deid-v3",
     "method": "automated_local_deidentification",
     "ner_model": "en_core_web_sm-3.8.0",
     "human_approval": false,
     "guaranteed_anonymization": false,
-    "second_pass_required": true
+    "second_pass_required": true,
+    "lexical_model": "wordfreq-3.1.1-en",
+    "full_review_case_normalization": false,
+    "contextual_person_checks": true,
+    "sentence_context_recheck": true,
+    "statement_rewriting": false
   }
 }
