@@ -126,25 +126,32 @@ class Provider:
         with urllib.request.urlopen(req,timeout=float(os.environ.get('UC_CLASSIFIER_TIMEOUT','180')))as resp:return json.load(resp)['message']['content']
 
 
-def run(pipe,bid,provider=None):
+def run(pipe,bid,provider=None,*,skip_exceptions=False,deadline=None,microbatch=False):
     with (pipe.root/'ai-classifier.lock').open('a')as lock:
         try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         except BlockingIOError:raise Rejected('classification_already_running')
-        return _run(pipe,bid,provider)
+        return _run(pipe,bid,provider,skip_exceptions=skip_exceptions,deadline=deadline,microbatch=microbatch)
 
 
-def _run(pipe,bid,provider):
+def _run(pipe,bid,provider,*,skip_exceptions=False,deadline=None,microbatch=False):
     batch=pipe.batch(bid)
     if not pipe.demo and not approval_path(pipe,bid).exists():screen_automated(pipe,bid)
     if pipe.demo:screen(pipe,bid)
     a=approved_inputs(pipe,batch)
     statepath=pipe.root/'ai'/(bid+'.state.json')
     state=read(statepath)if statepath.exists()else{'records':{},'record_provenance':{},'exceptions':{},'model_requests_total':0}
+    previously_classified=len(state['records'])
     if state.get('input_approval_sha256')not in(None,sha256_file(approval_path(pipe,bid))):raise Rejected('approval_changed_requires_new_classification_state')
     state['input_approval_sha256']=sha256_file(approval_path(pipe,bid))
     if bid in pipe.current()['manifest'].get('imported_batches',[]):
         result={'status':'published','outcome':'already_imported','batch_id':bid,'model_requests':0,'timestamp':now(),
             'ai_classified':len(state['records']),'schema_validated':len(state['records']),'failed_classifications':0,'pending_review':0,'model_requests_total':state['model_requests_total']}
+        write(pipe.root/'last_classification.json',result)
+        return result
+    published=pipe.records()
+    if all(published.get(r['review_id'],{}).get('content_hash')==r['content_hash']for r in batch['records']):
+        result={'status':'published','outcome':'already_published_records','batch_id':bid,'model_requests':0,
+            'file':None,'timestamp':now(),'ai_classified':len(state['records'])}
         write(pipe.root/'last_classification.json',result)
         return result
     if state.get('quota_pause_until',0)>time.time():
@@ -155,7 +162,14 @@ def _run(pipe,bid,provider):
     batchsize=max(1,min(10,int(os.environ.get('UC_CLASSIFIER_BATCH_SIZE','5'))))
     maxrecords=max(1,min(100,int(os.environ.get('UC_CLASSIFIER_MAX_RECORDS','20'))))
     maxcalls=max(1,min(20,int(os.environ.get('UC_CLASSIFIER_MAX_CALLS','4'))))
-    pending=[r for r in batch['records']if r['review_id']not in state['records']and r['review_id']in a['records']][:maxrecords]
+    if microbatch:maxcalls=1;maxrecords=min(maxrecords,batchsize)
+    observed=read(pipe.root/'observed.json')
+    pending=[r for r in batch['records']if r['review_id']not in state['records']and r['review_id']in a['records']
+        and published.get(r['review_id'],{}).get('content_hash')!=r['content_hash']
+        and observed.get(r['review_id'])==r['content_hash']
+        and (not skip_exceptions or r['review_id']not in state['exceptions'])]
+    pending.sort(key=lambda r:r['review_id']in state['exceptions'])
+    pending=pending[:maxrecords]
     calls=0;status='pending_classification'
     props={k:v for k,v in extended(SCHEMA)['properties'].items()if k not in IDENTITY+SERVER}
     def provenance():return {'method':'automated_batched_ai','classified_at':now(),'human_validated':False,'test_fixture':pipe.demo,'provider':provider.kind,'model':provider.model,'prompt_version':PROMPT_VERSION,'codebook_version':CODEBOOK['codebook_version'],'input_approval_sha256':state['input_approval_sha256'],'record_provenance':state['record_provenance']}
@@ -178,6 +192,9 @@ def _run(pipe,bid,provider):
         cap=max(base,min(60,float(os.environ.get('UC_CLASSIFIER_BACKOFF_CAP','30'))))
         for attempt in range(retries+1):
             if calls>=maxcalls:break
+            timeout=float(os.environ.get('UC_CLASSIFIER_TIMEOUT','90'))
+            if deadline is not None and time.monotonic()+timeout+5>=deadline:
+                status='paused_execution_limit';break
             # Separate persistent application budget; does not consume chatbot/evaluator allowance.
             from backend.public_limits import consume
             allowed=consume('classification_day',int(os.environ.get('UC_CLASSIFIER_DAILY_CALLS','20')),86400,path=pipe.root/'ai/budget.json')
@@ -211,6 +228,7 @@ def _run(pipe,bid,provider):
             if not isinstance(items,list):raise ValueError()
         except Exception:
             for r in chunk:state['exceptions'][r['review_id']]='malformed_model_output'
+            write(statepath,state)
             continue
         expected={r['review_id']:r for r in chunk};byid={}
         for item in items:
@@ -233,14 +251,23 @@ def _run(pipe,bid,provider):
         if unknown:state['exceptions']['unexpected_model_ids']='unexpected_identity_rejected'
         write(statepath,state)
     complete=len(state['records'])==len(batch['records'])and not state['exceptions']
+    whole_batch_eligible=complete and not any(published.get(r['review_id'],{}).get('content_hash')==r['content_hash']for r in batch['records'])
     filename=bid+'.ai.classified.json'
-    if complete:
+    if whole_batch_eligible:
         payload=envelope(list(state['records'].values()));pipe.validate(batch,payload,pipe.records());write(pipe.root/'inbox'/filename,payload);status='schema_validated'
-    elif status=='pending_classification':status='failed'if state['exceptions']else'pending_privacy_or_classification'
-    result={'status':status,'batch_id':bid,'file':filename if complete else None,'ai_classified':len(state['records']),'schema_validated':len(state['records']),
+    elif complete:status='eligible_records_validated'
+    elif status=='pending_classification':
+        fresh=any(r['review_id']not in state['records']and r['review_id']not in state['exceptions']and r['review_id']in a['records']
+            and published.get(r['review_id'],{}).get('content_hash')!=r['content_hash']for r in batch['records'])
+        status=('partial_success'if len(state['records'])>previously_classified else'validation_exceptions')if fresh else'completed_with_exceptions'
+    result={'status':status,'batch_id':bid,'file':filename if whole_batch_eligible else None,'ai_classified':len(state['records']),'schema_validated':len(state['records']),
         'failed_classifications':len(state['exceptions']),'pending_review':len(batch['records'])-len(state['records']),'model_requests':calls,'model_requests_total':state['model_requests_total'],
         'model':provider.model,'provider':provider.kind,'human_reviewed':False,'public_release_approved':False,'timestamp':now()}
     result['human_qa_pending']=len(state['records'])
+    result['newly_classified']=len(state['records'])-previously_classified
+    result['previously_classified']=previously_classified
+    result['parent_cumulative']={'classified':len(state['records']),'model_requests':state['model_requests_total'],
+        'validation_exceptions':sum(r['review_id']in state['exceptions']for r in batch['records'])}
     result['privacy_withheld']=sum(r['review_id']not in a['records']for r in batch['records'])
     result['eligible_unclassified']=sum(r['review_id']in a['records']and r['review_id']not in state['records']for r in batch['records'])
     if state.get('provider_retry_until',0)>time.time():result['retry_not_before']=state['provider_retry_until']

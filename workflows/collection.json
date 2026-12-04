@@ -1,45 +1,26 @@
 {
   "id": "uc_phase6_collection",
-  "name": "UC Intelligence A — incremental review collection",
+  "name": "UC Intelligence A \u2014 incremental review collection",
+  "active": false,
   "nodes": [
     {
-      "id": "Manual",
-      "name": "Start manually",
+      "id": "manual",
+      "name": "Run Discovery Engine",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
         0,
-        0
+        100
       ],
       "parameters": {}
     },
     {
-      "id": "Weekly",
-      "name": "Monday 08:00 IST",
-      "type": "n8n-nodes-base.scheduleTrigger",
-      "typeVersion": 1.2,
-      "position": [
-        0,
-        -200
-      ],
-      "parameters": {
-        "rule": {
-          "interval": [
-            {
-              "field": "cronExpression",
-              "expression": "={{ $env.UC_COLLECTION_CRON || '0 8 * * 1' }}"
-            }
-          ]
-        }
-      }
-    },
-    {
-      "id": "collect-normalize-deduplicate-export-pending",
-      "name": "Collect normalize deduplicate export pending",
+      "id": "Collect normalize deduplicate",
+      "name": "Collect normalize deduplicate",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        300,
+        250,
         100
       ],
       "parameters": {
@@ -54,21 +35,21 @@
             }
           ]
         },
+        "options": {
+          "timeout": 300000
+        },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "{}",
-        "options": {
-          "timeout": 240000
-        }
+        "jsonBody": "={{ JSON.stringify({sources: $json.sources || null, max_reviews: $json.max_reviews || 100}) }}"
       }
     },
     {
-      "id": "read-actual-collection-result",
-      "name": "Read actual collection result",
+      "id": "Read actual collection and pending status",
+      "name": "Read actual collection and pending status",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        600,
+        500,
         100
       ],
       "parameters": {
@@ -84,54 +65,43 @@
           ]
         },
         "options": {
-          "timeout": 240000
+          "timeout": 300000
         }
       }
     },
     {
-      "id": "Notice",
-      "name": "Architecture",
+      "id": "boundaries",
+      "name": "Operating boundaries",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        470,
-        -160
+        250,
+        -200
       ],
       "parameters": {
-        "content": "## Workflow A — automated ingestion only\nExisting bounded Google Play + Apple public collectors → exact text preservation → NFKC/casefold/whitespace hash dedup → published identity/hash comparison → private pending batch.\nHTTP call completes collection (not just acknowledgement).\nMANUAL GATE: privacy review + ChatGPT-assisted classification. NO Gemini calls. Schedule remains INACTIVE until tested.",
-        "height": 320,
-        "width": 380
+        "width": 680,
+        "height": 220,
+        "content": "Automatic eligible pending selection; no batch IDs or filenames required. Existing uc-local-deid-v3 screening; exceptions withheld. Bounded existing free-model allowance; inspect returned status for quota/budget/provider pauses, not just n8n green status. One action processes multiple fresh eligible micro-batches until the unchanged daily budget, provider pause, no-progress or 180-second safe limit. Permanent exceptions are not retried. Completed records pass the original validation/provenance gates before private publication. Already published records skipped. No collection schedule or public deployment is activated."
       }
     }
   ],
   "connections": {
-    "Start manually": {
+    "Run Discovery Engine": {
       "main": [
         [
           {
-            "node": "Collect normalize deduplicate export pending",
+            "node": "Collect normalize deduplicate",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Monday 08:00 IST": {
+    "Collect normalize deduplicate": {
       "main": [
         [
           {
-            "node": "Collect normalize deduplicate export pending",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Collect normalize deduplicate export pending": {
-      "main": [
-        [
-          {
-            "node": "Read actual collection result",
+            "node": "Read actual collection and pending status",
             "type": "main",
             "index": 0
           }
@@ -139,11 +109,13 @@
       ]
     }
   },
-  "active": false,
+  "pinData": {},
   "settings": {
     "executionOrder": "v1",
-    "timezone": "Asia/Kolkata"
-  },
-  "pinData": {},
-  "tags": []
+    "timezone": "Asia/Kolkata",
+    "saveManualExecutions": true,
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all",
+    "executionTimeout": 600
+  }
 }

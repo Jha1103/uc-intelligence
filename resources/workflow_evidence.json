@@ -1,23 +1,81 @@
 {
-  "status": "success",
-  "historical": true,
-  "timestamp": "2026-12-01T00:00:00+00:00",
-  "counts": {
-    "received": 50,
-    "new": 41,
-    "duplicates": 9
+  "format": "uc-pipeline-summary-v1",
+  "environment": "public",
+  "status_scope": "public_snapshot",
+  "metadata_as_of": "2026-12-04T04:12:49.783889+00:00",
+  "dataset_version": "uc-public-20261204041249-73b1d041f5",
+  "classified_record_count": 1377,
+  "source_private_version": "uc-p6-20261204040100-c45867c2c6",
+  "public_snapshot_published_at": "2026-12-04T04:12:49.734145+00:00",
+  "privacy_policy": "uc-local-deid-v3",
+  "privacy_method": "automated_local_deidentification",
+  "human_approval_claimed": false,
+  "classification": {
+    "status": "completed_with_exceptions",
+    "outcome": "partial_success",
+    "timestamp": "2026-12-04T04:01:01.309521+00:00",
+    "newly_classified": 27,
+    "previously_classified": 1350,
+    "published_this_execution": 27,
+    "model_requests": 6,
+    "microbatches": 6,
+    "human_validated": false
   },
-  "source_outcomes": [
-    {
-      "source": "google_play",
-      "status": "success",
-      "received": 50
+  "last_collection": {
+    "status": "success",
+    "outcome": "no_change",
+    "timestamp": "2026-12-04T04:12:17.765231+00:00",
+    "counts": {
+      "received": 20,
+      "new": 0,
+      "updated": 0,
+      "duplicates": 4,
+      "unchanged": 14,
+      "already_pending": 2,
+      "conflicts": 0,
+      "rejected": 0
     },
-    {
-      "source": "apple_app_store",
-      "status": "success",
-      "received": 0
-    }
-  ],
-  "note": "Actual local n8n collection; not current cloud scraping. Apple returned zero reviews."
+    "source_outcomes": [
+      {
+        "source": "google_play",
+        "status": "success",
+        "received": 10
+      },
+      {
+        "source": "apple_app_store",
+        "status": "success",
+        "received": 10
+      }
+    ]
+  },
+  "last_publication_attempt": {
+    "status": "success",
+    "outcome": "published",
+    "timestamp": "2026-12-04T04:01:01.213356+00:00",
+    "new_records": 4,
+    "updated_records": 0,
+    "scope": "private_snapshot"
+  },
+  "outstanding_at_snapshot": {
+    "published": 1377,
+    "awaiting_classification": 17,
+    "eligible_records": 0,
+    "validation_exceptions": 11,
+    "privacy_exceptions": 5,
+    "awaiting_screening": 1,
+    "awaiting_publication": 0,
+    "human_semantic_qa_pending": 1377
+  },
+  "new_review_count": 0,
+  "duplicate_count": 4,
+  "pending_classification_count": 17,
+  "pending_batches": [],
+  "last_successful_publication": "2026-12-04T04:12:49.734145+00:00",
+  "validation_outcome": "sanitized_release_integrity_checked",
+  "test_data": false,
+  "schedule": "Local owner-triggered collection; no cloud collection",
+  "sources": [
+    "google_play",
+    "apple_app_store"
+  ]
 }

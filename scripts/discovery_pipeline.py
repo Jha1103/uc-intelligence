@@ -483,6 +483,7 @@ class Pipeline:
         publication = read(self.root / 'last_publication.json') if (self.root / 'last_publication.json').exists() else None
         validation = read(self.root / 'last_validation.json') if (self.root / 'last_validation.json').exists() else None
         pending = []
+        published = self.records()
         observed = read(self.root / 'observed.json') if (self.root / 'observed.json').exists() else {}
         superseded = 0
         retired = read(self.root / 'retired_batches.json') if (self.root / 'retired_batches.json').exists() else []
@@ -490,9 +491,15 @@ class Pipeline:
             if path.name.endswith('.privacy.json'): continue
             b = read(path)
             if b['batch_id'] not in base.get('imported_batches', []) and b['batch_id'] not in retired:
-                current_count = sum(observed.get(r['review_id']) == r['content_hash'] for r in b['records'])
-                superseded += len(b['records']) - current_count
-                pending.append({'batch_id': b['batch_id'], 'records': current_count, 'superseded_records': len(b['records']) - current_count, 'test_data': b['test_data'],
+                current_records = [r for r in b['records'] if observed.get(r['review_id']) == r['content_hash']]
+                superseded_count = len(b['records']) - len(current_records)
+                remaining = [r for r in current_records if published.get(r['review_id'],{}).get('content_hash') != r['content_hash']]
+                state_path = self.root/'ai'/(b['batch_id']+'.state.json')
+                classified = read(state_path).get('records',{}) if state_path.exists() else {}
+                unclassified = sum(r['review_id'] not in classified for r in remaining)
+                superseded += superseded_count
+                pending.append({'batch_id': b['batch_id'], 'records': len(remaining), 'unclassified_records': unclassified,
+                                'ready_to_publish': len(remaining)-unclassified, 'superseded_records': superseded_count, 'test_data': b['test_data'],
                                 'privacy_review': (path.parent / (b['batch_id'] + '.privacy.json')).exists()})
         classification=read(self.root/'last_classification.json')if(self.root/'last_classification.json').exists()else None
         return {'dataset_version': base['dataset_version'], 'last_collection': collection,
@@ -502,7 +509,8 @@ class Pipeline:
             'last_validation': validation,
             'new_review_count': (collection or {}).get('counts', {}).get('new'),
             'duplicate_count': (collection or {}).get('counts', {}).get('duplicates'),
-            'pending_classification_count': sum(b['records'] for b in pending), 'pending_batches': pending,
+            'pending_classification_count': sum(b['unclassified_records'] for b in pending),
+            'pending_publication_count': sum(b['ready_to_publish'] for b in pending), 'pending_batches': pending,
             'superseded_pending_records': superseded,
             'validation_outcome': max([e for e in (publication, validation) if e], key=lambda e:e['timestamp'], default={}).get('validation', 'not_yet_executed'),
             'test_data': base.get('test_data', False), 'schedule': 'inactive; opt-in after acceptance',

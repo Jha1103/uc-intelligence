@@ -178,11 +178,11 @@
       </section>
       <section id="view-pipeline" class="view research-page" hidden>
         <header class="page-heading"><div><h1>Discovery Pipeline</h1><p class="muted">From public review collection to a validated research snapshot.</p></div><button type="button" class="btn-light" id="pipeline-refresh">Refresh execution metadata</button></header>
-         <div class="scope-banner">Collection is automated. AI classification runs in micro-batches after explicit privacy approval. Human quality assurance and public-release approval remain separate.</div>
+         <div class="scope-banner">uc-local-deid-v3 automatically screens AI inputs; unresolved exceptions are withheld. Human semantic QA and owner-triggered sanitized public publication remain separate.</div>
          <div id="pipeline-metrics" class="coverage-strip"></div>
          <section class="workflow-section"><div class="section-head"><div><h2>From feedback to research</h2><p class="muted">Recorded execution states, never simulated progress.</p></div><span id="pipeline-environment" class="pill">Research dataset</span></div><div id="pipeline-stages" class="pipeline-stages"></div></section>
          <div class="pipeline-bottom"><section><h2>Execution history</h2><div id="pipeline-history"></div><details class="run-details"><summary>Run details &amp; diagnostics</summary><div id="pipeline-journal"></div></details></section>
-           <section class="pipeline-safety"><h2>Approval boundaries</h2><p><strong>Before external AI</strong><br>Review and explicitly approve safe inputs. Automated privacy screening is not comprehensive anonymization.</p><p><strong>Before public release</strong><br>Approve individual excerpts separately. Structural validation does not establish semantic accuracy.</p><p>Daily discovery is configured but inactive. The hosted research application serves its approved snapshot independently of collection jobs.</p><div id="pipeline-demo-link"></div></section></div>
+            <section class="pipeline-safety"><h2>Privacy and publication boundaries</h2><p><strong>Before external AI</strong><br>Current local uc-local-deid-v3 screening releases eligible sanitized inputs and withholds unresolved exceptions. Automated screening is not human approval or guaranteed anonymization.</p><p><strong>Before public release</strong><br>The owner builds and validates a sanitized snapshot, then publishes it explicitly. Structural validation does not establish semantic accuracy.</p><p>The hosted application serves its release-time public snapshot independently of private live processing. Collection schedules remain inactive.</p><div id="pipeline-demo-link"></div></section></div>
         <p id="pipeline-error" role="status"></p>
       </section>
     </main>

@@ -64,14 +64,15 @@ def run(root):
         raise RuntimeError('n8n_execution_not_verified')
     try:
         version=cli(['--version']).strip()
-        for name in ('collection.json','publication.json','classification.json','discovery.json'):cli(['import:workflow','--input='+str(ROOT/'workflows'/name)])
-        nodes_a=execute('uc_phase6_collection');collection=pipe.status()['last_collection'];bid=collection['batch_id']
+        workflow_ids={name:json.loads((ROOT/'workflows'/name).read_text())['id']for name in ('collection.json','publication.json','classification.json','discovery.json')}
+        for name in workflow_ids:cli(['import:workflow','--input='+str(ROOT/'workflows'/name)])
+        nodes_a=execute(workflow_ids['collection.json']);collection=pipe.status()['last_collection'];bid=collection['batch_id']
         batch=pipe.batch(bid)
         entries=[{'review_id':r['review_id'],'content_hash':r['content_hash'],'approved_text':r['review_text'],
             'sensitive_review_completed':True,'unresolved_findings':[],'resolutions':{'possible_name':'false_positive'}}for r in batch['records']]
         approve_inputs(pipe,bid,entries,'Predefined synthetic fixture only; NOT customer privacy or label validation',synthetic=True)
         extra={'UC_BATCH_ID':bid}
-        nodes_b=execute('uc_phase6b_classification',extra);publication=pipe.status()['last_publication_attempt']
+        nodes_b=execute(workflow_ids['classification.json'],extra);publication=pipe.status()['last_publication_attempt']
         classification=json.loads((pipe.root/'last_classification.json').read_text())
         if classification['status']!='schema_validated':
             write(root/'result.json',{'status':'blocked','actual_n8n_execution':True,'actual_model_requests':classification.get('model_requests',0),
@@ -81,9 +82,9 @@ def run(root):
         before=queries.dataset_version(os.environ['UC_BASE_DB']);after=queries.dataset_version(pipe.current()['db'])
         ids=queries.full_text_search('"Pipeline canary"',db_path=pipe.current()['db'])['review_ids']
         records=[queries.get_review(rid,pipe.current()['db'])for rid in ids]
-        execute('uc_phase6b_classification',extra)
+        execute(workflow_ids['classification.json'],extra)
         repeated=json.loads((pipe.root/'last_classification.json').read_text()).get('model_requests')==0
-        execute('uc_phase6_collection');no_change=pipe.status()['last_collection']['outcome']=='no_change'
+        execute(workflow_ids['collection.json']);no_change=pipe.status()['last_collection']['outcome']=='no_change'
         if len(records)!=2 or not repeated or not no_change or before==after:raise RuntimeError('demo_acceptance_failed')
         result={'status':'success','synthetic_test_data':True,'actual_n8n_execution':True,'n8n_version':version,
             'input_records':rows+[rows[0]],'collection_counts':collection['counts'],'executed_nodes':{'collection':nodes_a,'publication':nodes_b},

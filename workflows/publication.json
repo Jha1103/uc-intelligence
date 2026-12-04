@@ -1,31 +1,31 @@
 {
   "id": "uc_phase6_publication",
-  "name": "UC Intelligence B — validate and publish classified batch",
+  "name": "UC Intelligence B \u2014 validate and publish classified batch",
   "active": false,
   "nodes": [
     {
-      "id": "Manual",
-      "name": "Start manually",
+      "id": "manual",
+      "name": "Run Discovery Engine",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
         0,
-        0
+        100
       ],
       "parameters": {}
     },
     {
-      "id": "validate-manual-classified-handoff",
-      "name": "Validate manual classified handoff",
+      "id": "Validate and publish eligible completed records",
+      "name": "Validate and publish eligible completed records",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        300,
+        250,
         100
       ],
       "parameters": {
         "method": "POST",
-        "url": "={{ ($env.UC_PIPELINE_URL || 'http://127.0.0.1:8787') + '/publication/validate' }}",
+        "url": "={{ ($env.UC_PIPELINE_URL || 'http://127.0.0.1:8787') + '/discovery/publish' }}",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -35,50 +35,21 @@
             }
           ]
         },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({batch_id: $env.UC_BATCH_ID, file: $env.UC_CLASSIFIED_FILE}) }}",
         "options": {
-          "timeout": 240000
-        }
-      }
-    },
-    {
-      "id": "revalidate-merge-build-snapshot-atomic-publish",
-      "name": "Revalidate merge build snapshot atomic publish",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        600,
-        100
-      ],
-      "parameters": {
-        "method": "POST",
-        "url": "={{ ($env.UC_PIPELINE_URL || 'http://127.0.0.1:8787') + '/publication/import' }}",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "Authorization",
-              "value": "={{ 'Bearer ' + $env.UC_PIPELINE_TOKEN }}"
-            }
-          ]
+          "timeout": 300000
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({batch_id: $env.UC_BATCH_ID, file: $env.UC_CLASSIFIED_FILE}) }}",
-        "options": {
-          "timeout": 240000
-        }
+        "jsonBody": "{}"
       }
     },
     {
-      "id": "read-active-dataset-version",
-      "name": "Read active dataset version",
+      "id": "Read active dataset and pending status",
+      "name": "Read active dataset and pending status",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        900,
+        500,
         100
       ],
       "parameters": {
@@ -94,54 +65,43 @@
           ]
         },
         "options": {
-          "timeout": 240000
+          "timeout": 300000
         }
       }
     },
     {
-      "id": "publication-note",
-      "name": "Manual boundary and safety",
+      "id": "boundaries",
+      "name": "Operating boundaries",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        260,
-        350
+        250,
+        -200
       ],
       "parameters": {
-        "width": 650,
-        "height": 280,
-        "content": "## Workflow B — manual input, automated checks/publication\nSet UC_BATCH_ID and UC_CLASSIFIED_FILE (basename in private inbox).\nManual privacy attestation is mandatory. Validate identity/hash/text/schema/codebook/excerpts/complete coverage; revalidate inside exclusive publication lock. Reuse import_reviews.py for staged SQLite + FTS. Publish immutable snapshot with atomic pointer; keep previous snapshot for rollback. No public webhooks, admin API or synthetic production records."
+        "width": 680,
+        "height": 220,
+        "content": "Automatic eligible pending selection; no batch IDs or filenames required. Existing uc-local-deid-v3 screening; exceptions withheld. Bounded existing free-model allowance; inspect returned status for quota/budget/provider pauses, not just n8n green status. One action processes multiple fresh eligible micro-batches until the unchanged daily budget, provider pause, no-progress or 180-second safe limit. Permanent exceptions are not retried. Completed records pass the original validation/provenance gates before private publication. Already published records skipped. No collection schedule or public deployment is activated."
       }
     }
   ],
   "connections": {
-    "Start manually": {
+    "Run Discovery Engine": {
       "main": [
         [
           {
-            "node": "Validate manual classified handoff",
+            "node": "Validate and publish eligible completed records",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Validate manual classified handoff": {
+    "Validate and publish eligible completed records": {
       "main": [
         [
           {
-            "node": "Revalidate merge build snapshot atomic publish",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Revalidate merge build snapshot atomic publish": {
-      "main": [
-        [
-          {
-            "node": "Read active dataset version",
+            "node": "Read active dataset and pending status",
             "type": "main",
             "index": 0
           }
@@ -149,10 +109,13 @@
       ]
     }
   },
+  "pinData": {},
   "settings": {
     "executionOrder": "v1",
-    "timezone": "Asia/Kolkata"
-  },
-  "pinData": {},
-  "tags": []
+    "timezone": "Asia/Kolkata",
+    "saveManualExecutions": true,
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all",
+    "executionTimeout": 600
+  }
 }

@@ -15,6 +15,7 @@
 !/backend/evidence_coverage.py
 !/backend/explorer.py
 !/backend/gemini_client.py
+!/backend/pipeline_metadata.py
 !/backend/privacy.py
 !/backend/public_limits.py
 !/backend/public_release.py
@@ -51,8 +52,10 @@
 !/scripts/discovery_pipeline.py
 !/scripts/evaluator_worker.py
 !/scripts/import_reviews.py
+!/scripts/pending_operations.py
 !/scripts/pipeline_demo.py
 !/scripts/pipeline_service.py
+!/scripts/publish_eligible.py
 !/uv.lock
 !/vercel.json
 !/workflows/classification.json

@@ -67,7 +67,8 @@ def create_app(root, token, *, demo=False):
             except PackageNotFoundError:packages[name]=None
         try:engine=Engine();ready=True;model=engine.model
         except RuntimeError:ready=False;model=None
-        return {'python':sys.version.split()[0],'executable':sys.executable,'packages':packages,
+        return {'control_revision':'final-pipeline-v5','pipeline_root':str(pipe.root),
+            'python':sys.version.split()[0],'executable':sys.executable,'packages':packages,
             'privacy_ready':ready,'policy':POLICY,'model':model}
 
     @app.post('/publication/validate')
@@ -97,29 +98,26 @@ def create_app(root, token, *, demo=False):
         except Exception as e: raise HTTPException(422, str(e) if isinstance(e, Rejected) else 'publication_failed')
 
     @app.post('/classification/start')
-    def classify(body: ClassificationRequest):
-        from scripts.ai_classifier import run
-        bid=body.batch_id
-        if not bid:
-            pending=pipe.status()['pending_batches']
-            if not pending:return {'status':'no_pending_records','model_requests':0,'file':None}
-            bid=pending[0]['batch_id']
-        try:return run(pipe,bid)
+    def classify(body: ClassificationRequest=ClassificationRequest()):
+        from scripts.pending_operations import classify_pending
+        try:result=classify_pending(pipe,body.batch_id)
         except Rejected as error:
-            from scripts.discovery_pipeline import write,now
-            result={'status':'pending_privacy_review','batch_id':bid,'file':None,'model_requests':0,'error':str(error),'timestamp':now()}
-            write(pipe.root/'last_classification.json',result)
-            return result
+            result={'status':'blocked','batch_id':body.batch_id,'file':None,'model_requests':0,'reason':str(error)}
+        # Even no-op and paused runs need a fresh accurate operational receipt.
+        # This never rewrites parent classifications, approval bindings or budgets.
+        from scripts.discovery_pipeline import now
+        return pipe.receipt('classification',{**result,'timestamp':now()})
 
     @app.post('/discovery/publish')
-    def publish_automated(body: ClassificationRequest):
-        path=pipe.root/'last_classification.json'
-        if not path.exists():return {'status':'not_executed'}
-        result=read(path)
-        if body.batch_id and body.batch_id!=result.get('batch_id'):raise HTTPException(409,'Classification run changed')
-        if result['status']!='schema_validated':return {'status':'withheld','reason':result['status'],'public_release':'requires_separate_explicit_approval'}
-        try:return {**pipe.publish(result['batch_id'],result['file']),'public_release':'not_approved_private_publication_only'}
-        except Rejected as error:raise HTTPException(422,str(error))from None
+    def publish_automated(body: ClassificationRequest=ClassificationRequest()):
+        from scripts.pending_operations import publish_pending
+        try:return publish_pending(pipe,body.batch_id)
+        except Rejected as error:return {'status':'blocked','reason':str(error),'new_records':0,'updated_records':0}
+
+    @app.get('/pipeline/pending')
+    def pending():
+        from scripts.pending_operations import inventory
+        return {'pending_batches':inventory(pipe)}
 
     return app
 

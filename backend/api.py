@@ -104,17 +104,19 @@ def pipeline_status():
     from . import public_release
     if public_release.enabled():
         m=public_release.manifest()
-        historical=json.loads((Path(os.environ['UC_CONTRACTS_DIR'])/'workflow_evidence.json').read_text())
-        return {'environment':'public','dataset_version':m['dataset_version'],'privacy':m,
-            'last_collection':historical,'last_execution':{'status':'historical_local_execution'},
-            'last_publication_attempt':{'status':'success','validation':'approved_release_only','outcome':m['privacy_status']},
-            'last_successful_publication':m['generated_at'],'new_review_count':41,'duplicate_count':9,
-            'pending_classification_count':41,'pending_batches':[],'validation_outcome':'public_release_integrity_checked',
-            'test_data':False,'schedule':'Local collection only; no unattended cloud collection',
-            'evaluator_url':os.environ.get('UC_EVALUATOR_URL',''),
-            'sources':['google_play','apple_app_store']}
+        summary=json.loads((Path(os.environ['UC_CONTRACTS_DIR'])/'workflow_evidence.json').read_text())
+        if summary.get('format')!='uc-pipeline-summary-v1'or summary.get('dataset_version')!=m['dataset_version']:
+            summary={'metadata_available':False}
+        return {**summary,'environment':'public','status_scope':'public_snapshot',
+            'dataset_version':m['dataset_version'],'classified_record_count':m['total_review_records'],
+            'public_snapshot_published_at':m['generated_at'],'privacy':m,
+            'evaluator_url':os.environ.get('UC_EVALUATOR_URL','')}
     from scripts.discovery_pipeline import Pipeline
-    return Pipeline(snapshots.pipeline_root()).status()
+    from scripts.pending_operations import processing_counts
+    pipe=Pipeline(snapshots.pipeline_root())
+    return {**pipe.status(),'environment':'private','status_scope':'private_live',
+        'classified_record_count':pipe.current()['manifest']['total_review_records'],
+        'privacy_policy':'uc-local-deid-v3','outstanding_at_snapshot':processing_counts(pipe)}
 
 REVIEW_QUERY_PARAMS = set(queries.ALLOWED_FILTERS) | {"limit", "offset"}
 
