@@ -1,14 +1,14 @@
 {
   "format": "uc-public-release-v1",
-  "dataset_version": "uc-public-20261204041249-73b1d041f5",
-  "generated_at": "2026-12-04T04:12:49.734145+00:00",
+  "dataset_version": "uc-public-20261204041531-53130d0dc1",
+  "generated_at": "2026-12-04T04:15:31.382999+00:00",
   "private_dataset_version": "uc-discovery-v1.0.0-2a40f6126260",
-  "total_review_records": 1377,
+  "total_review_records": 1378,
   "source_distribution": {
     "apple_app_store": 150,
-    "google_play": 1227
+    "google_play": 1228
   },
-  "approved_text_records": 1333,
+  "approved_text_records": 1334,
   "withheld_text_records": 44,
   "classification_status": "original provisional labels retained; no new human label validation",
   "privacy_status": "automated_risk_screened_exceptions_withheld",
@@ -30,9 +30,9 @@
     "service_categories": true,
     "hypothesis_relationships": true
   },
-  "database_checksum": "8191fca8a6f8440333047162b0628408f5776fec471625bb576d3f3bf68e7058",
-  "released_text_records": 1333,
-  "automatically_released_text_records": 1333,
+  "database_checksum": "ea8efe17d051d260b7a2b31614e9b06fc1f367326940323cb7f3a6bf28d26d1c",
+  "released_text_records": 1334,
+  "automatically_released_text_records": 1334,
   "human_approved_text_records": 0,
   "screening_policy": {
     "version": "uc-local-deid-v3",
