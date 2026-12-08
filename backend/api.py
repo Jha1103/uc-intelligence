@@ -99,6 +99,15 @@ async def dataset_snapshot(request: Request, call_next):
         snapshots.PINNED.reset(token)
 
 
+@app.get('/api/classification-evaluation')
+def classification_evaluation():
+    from . import reference_evaluation
+    try:
+        return reference_evaluation.load()
+    except FileNotFoundError:
+        raise HTTPException(404,'Classification evaluation has not been published for this build')
+
+
 @app.get('/api/pipeline')
 def pipeline_status():
     from . import public_release

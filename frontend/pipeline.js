@@ -79,4 +79,52 @@ async function loadPipeline() {
 document.addEventListener('DOMContentLoaded',()=>{
   $('nav-pipeline').addEventListener('click',()=>{showView('pipeline');loadPipeline();});
   $('pipeline-refresh').addEventListener('click',loadPipeline);
+  $('nav-evaluation').addEventListener('click',()=>{showView('evaluation');loadClassificationEvaluation();});
 });
+
+function evaluationLabel(value){return ({app_pricing:'App pricing sample',trustpilot:'Trustpilot sample',service_category:'Service category',primary_pricing_issue:'Primary pricing issue'})[value]||value;}
+function evaluationTable(headers,rows){
+  const table=el('table',{class:'comparison-table'}),head=el('thead'),body=el('tbody');
+  head.append(el('tr',{},headers.map(text=>el('th',{text,attrs:{scope:'col'}}))));
+  for(const row of rows)body.append(el('tr',{},row.map(text=>el('td',{text:String(text)}))));
+  table.append(head,body);return el('div',{class:'table-scroll'},[table]);
+}
+async function loadClassificationEvaluation(){
+  $('evaluation-error').textContent='';
+  try{
+    const data=await api('/api/classification-evaluation'),overall=data.overall_agreement,grounding=data.evidence_grounding;
+    const pct=rate=>new Intl.NumberFormat(undefined,{style:'percent',maximumFractionDigits:1}).format(rate);
+    const metrics=$('evaluation-metrics');metrics.replaceChildren();
+    for(const [label,value,note]of [
+      ['Evaluation sample',String(data.reference_records),'20 app pricing · 10 Trustpilot cases'],
+      ['Classification agreement',pct(overall.agreement),`${overall.agreed}/${overall.compared} comparable field classifications`],
+      ['Evidence grounding',pct(grounding.exact_match_rate),`${grounding.exact_matches}/${grounding.references} reference excerpts match exactly`],
+      ['Classification discrepancies',String(data.discrepancy_count),`${data.cases_with_discrepancies} cases with comparable-field differences`],
+    ])metrics.append(el('section',{class:'card'},[el('p',{class:'section-label',text:label}),el('p',{class:'pipeline-value',text:value}),el('p',{class:'muted',text:note})]));
+    $('evaluation-overall-definition').textContent=overall.definition;
+    const fields=$('evaluation-fields');fields.replaceChildren();
+    for(const item of data.field_agreement)fields.append(el('article',{},[el('h3',{text:evaluationLabel(item.field)+' · comparable references'}),el('p',{text:`${item.agreed}/${item.compared} · ${pct(item.agreement)} classification agreement`})]));
+    for(const item of data.frame_field_agreement)fields.append(el('article',{},[el('h3',{text:evaluationLabel(item.frame)+' · '+evaluationLabel(item.field)}),el('p',{text:`${item.agreed}/${item.compared} · ${pct(item.agreement)} classification agreement`})]));
+    fields.append(el('article',{},[el('h3',{text:'Provider action & Trustpilot primary pricing'}),el('p',{text:'Not scored as exact agreement: original labels and reference classifications represent different tasks. Provider identity or mention does not establish actual use.'})]));
+    $('evaluation-grounding').textContent=grounding.definition+' Original-classification evidence grounding is unavailable: the sealed results contain no excerpts.';
+    $('evaluation-discrepancy-count').textContent=`${data.discrepancy_count} comparable-field differences across ${data.cases_with_discrepancies} cases. These are discrepancies against supplied references, not confirmed classifier errors.`;
+    $('evaluation-discrepancies').replaceChildren(evaluationTable(['Evaluation sample','Field','Original classification','Reference classification','Count'],data.discrepancy_summary.map(x=>[evaluationLabel(x.frame),evaluationLabel(x.field),x.original,x.reference,x.count])));
+    const improvements=$('evaluation-improvements');improvements.replaceChildren();
+    for(const item of data.improvements)improvements.append(el('article',{},[el('h3',{text:item.area}),el('p',{text:item.action}),el('p',{class:'muted',text:item.basis})]));
+    const matrices=$('evaluation-confusion');matrices.replaceChildren();
+    for(const group of data.frame_field_agreement){
+      const cells=data.confusion_matrix.filter(x=>x.frame===group.frame&&x.field===group.field),labels=[...new Set(cells.flatMap(x=>[x.reference,x.original]))].sort();
+      matrices.append(el('h3',{text:evaluationLabel(group.frame)+' · '+evaluationLabel(group.field)}),evaluationTable(['Reference ↓ / Original →',...labels],labels.map(label=>[label,...labels.map(original=>cells.find(x=>x.reference===label&&x.original===original)?.count||0)])));
+    }
+    $('evaluation-classes').replaceChildren(el('h3',{text:'Per-class counts · comparable fields'}),evaluationTable(['Field','Class','Reference classifications','Original classifications','Agreed'],data.per_class_counts.map(x=>[evaluationLabel(x.field),x.class,x.reference_count,x.original_count,x.agreed])));
+    const details=$('evaluation-methodology'),d=data.research_details;details.replaceChildren();
+    for(const text of [
+      `Reference-set methodology: ${d.reference_method}. Workbook annotation method: ${d.annotation_methods.join(', ')}. Original review status: ${d.review_statuses.join(', ')}. Reviewer recorded for ${d.reviewer_present_records}/30 cases. No manual confirmation or independent human approval was inferred.`,
+      `${d.identity_reconciled_records}/30 references reconciled on golden ID, evidence ID, source, frame, source locator and exact review text. ${d.codebook_values_validated_records}/30 classification values validated against the annotation guide and category codebook crosswalk.`,
+      `References frozen at ${d.reference_frozen_at}; sealed comparison started at ${d.comparison_started_at}. Freeze checksum: ${d.reference_freeze_sha256}. Historical blinding during workbook preparation is unverified.`,
+      d.numerical_method,`Additional model requests: ${d.model_requests}.`,...data.limitations,
+      'Category codebook crosswalk: '+Object.entries(d.category_crosswalk).map(([a,b])=>a+' → '+b).join('; '),
+      'Supplementary diagnostic only: '+data.trustpilot_price_signal_diagnostic.definition+` Concordance ${data.trustpilot_price_signal_diagnostic.concordant}/${data.trustpilot_price_signal_diagnostic.compared}; excluded from classification agreement.`,
+    ])details.append(el('p',{text}));
+  }catch(error){$('evaluation-error').textContent='Classification evaluation unavailable: '+error.message;}
+}

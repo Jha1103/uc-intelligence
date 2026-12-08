@@ -1,0 +1,623 @@
+{
+  "format": "uc-reference-evaluation-v1",
+  "reference_records": 30,
+  "frames": {
+    "app_pricing": 20,
+    "trustpilot": 10
+  },
+  "field_agreement": [
+    {
+      "field": "primary_pricing_issue",
+      "compared": 20,
+      "agreed": 13,
+      "agreement": 0.65
+    },
+    {
+      "field": "service_category",
+      "compared": 30,
+      "agreed": 22,
+      "agreement": 0.7333333333333333
+    }
+  ],
+  "frame_field_agreement": [
+    {
+      "frame": "app_pricing",
+      "field": "primary_pricing_issue",
+      "compared": 20,
+      "agreed": 13,
+      "agreement": 0.65
+    },
+    {
+      "frame": "app_pricing",
+      "field": "service_category",
+      "compared": 20,
+      "agreed": 16,
+      "agreement": 0.8
+    },
+    {
+      "frame": "trustpilot",
+      "field": "service_category",
+      "compared": 10,
+      "agreed": 6,
+      "agreement": 0.6
+    }
+  ],
+  "overall_agreement": {
+    "compared": 50,
+    "agreed": 35,
+    "agreement": 0.7,
+    "definition": "Micro-average of 30 service-category comparisons and 20 app primary-pricing comparisons; provider and Trustpilot pricing are excluded as non-equivalent tasks."
+  },
+  "case_agreement": [
+    {
+      "frame": "app_pricing",
+      "compared": 20,
+      "all_comparable_fields_agreed": 10,
+      "agreement": 0.5
+    },
+    {
+      "frame": "trustpilot",
+      "compared": 10,
+      "all_comparable_fields_agreed": 6,
+      "agreement": 0.6
+    }
+  ],
+  "confusion_matrix": [
+    {
+      "frame": "app_pricing",
+      "field": "primary_pricing_issue",
+      "reference": "Changed after booking",
+      "original": "Changed after booking",
+      "count": 2
+    },
+    {
+      "frame": "app_pricing",
+      "field": "primary_pricing_issue",
+      "reference": "Fees and surge",
+      "original": "Changed after booking",
+      "count": 1
+    },
+    {
+      "frame": "app_pricing",
+      "field": "primary_pricing_issue",
+      "reference": "Fees and surge",
+      "original": "Fees and surge",
+      "count": 2
+    },
+    {
+      "frame": "app_pricing",
+      "field": "primary_pricing_issue",
+      "reference": "Fees and surge",
+      "original": "Unclear",
+      "count": 1
+    },
+    {
+      "frame": "app_pricing",
+      "field": "primary_pricing_issue",
+      "reference": "Other",
+      "original": "Other",
+      "count": 1
+    },
+    {
+      "frame": "app_pricing",
+      "field": "primary_pricing_issue",
+      "reference": "Scope or package",
+      "original": "Changed after booking",
+      "count": 1
+    },
+    {
+      "frame": "app_pricing",
+      "field": "primary_pricing_issue",
+      "reference": "Scope or package",
+      "original": "Scope or package",
+      "count": 1
+    },
+    {
+      "frame": "app_pricing",
+      "field": "primary_pricing_issue",
+      "reference": "Too high",
+      "original": "Changed after booking",
+      "count": 3
+    },
+    {
+      "frame": "app_pricing",
+      "field": "primary_pricing_issue",
+      "reference": "Too high",
+      "original": "Fees and surge",
+      "count": 1
+    },
+    {
+      "frame": "app_pricing",
+      "field": "primary_pricing_issue",
+      "reference": "Too high",
+      "original": "Too high",
+      "count": 7
+    },
+    {
+      "frame": "app_pricing",
+      "field": "service_category",
+      "reference": "AC",
+      "original": "AC",
+      "count": 1
+    },
+    {
+      "frame": "app_pricing",
+      "field": "service_category",
+      "reference": "Appliance repair",
+      "original": "Appliance repair",
+      "count": 4
+    },
+    {
+      "frame": "app_pricing",
+      "field": "service_category",
+      "reference": "Cleaning",
+      "original": "Cleaning",
+      "count": 1
+    },
+    {
+      "frame": "app_pricing",
+      "field": "service_category",
+      "reference": "Multiple categories",
+      "original": "Electrical",
+      "count": 1
+    },
+    {
+      "frame": "app_pricing",
+      "field": "service_category",
+      "reference": "Multiple categories",
+      "original": "Unknown",
+      "count": 2
+    },
+    {
+      "frame": "app_pricing",
+      "field": "service_category",
+      "reference": "Plumbing",
+      "original": "Plumbing",
+      "count": 1
+    },
+    {
+      "frame": "app_pricing",
+      "field": "service_category",
+      "reference": "Unknown",
+      "original": "Appliance repair",
+      "count": 1
+    },
+    {
+      "frame": "app_pricing",
+      "field": "service_category",
+      "reference": "Unknown",
+      "original": "Unknown",
+      "count": 9
+    },
+    {
+      "frame": "trustpilot",
+      "field": "service_category",
+      "reference": "AC",
+      "original": "AC",
+      "count": 3
+    },
+    {
+      "frame": "trustpilot",
+      "field": "service_category",
+      "reference": "Cleaning",
+      "original": "Cleaning",
+      "count": 1
+    },
+    {
+      "frame": "trustpilot",
+      "field": "service_category",
+      "reference": "Cleaning",
+      "original": "InstaHelp",
+      "count": 1
+    },
+    {
+      "frame": "trustpilot",
+      "field": "service_category",
+      "reference": "Multiple categories",
+      "original": "Appliance repair",
+      "count": 1
+    },
+    {
+      "frame": "trustpilot",
+      "field": "service_category",
+      "reference": "Unknown",
+      "original": "InstaHelp",
+      "count": 1
+    },
+    {
+      "frame": "trustpilot",
+      "field": "service_category",
+      "reference": "Unknown",
+      "original": "Massage",
+      "count": 1
+    },
+    {
+      "frame": "trustpilot",
+      "field": "service_category",
+      "reference": "Unknown",
+      "original": "Unknown",
+      "count": 2
+    }
+  ],
+  "per_class_counts": [
+    {
+      "field": "primary_pricing_issue",
+      "class": "Changed after booking",
+      "reference_count": 2,
+      "original_count": 7,
+      "agreed": 2
+    },
+    {
+      "field": "primary_pricing_issue",
+      "class": "Fees and surge",
+      "reference_count": 4,
+      "original_count": 3,
+      "agreed": 2
+    },
+    {
+      "field": "primary_pricing_issue",
+      "class": "Other",
+      "reference_count": 1,
+      "original_count": 1,
+      "agreed": 1
+    },
+    {
+      "field": "primary_pricing_issue",
+      "class": "Scope or package",
+      "reference_count": 2,
+      "original_count": 1,
+      "agreed": 1
+    },
+    {
+      "field": "primary_pricing_issue",
+      "class": "Too high",
+      "reference_count": 11,
+      "original_count": 7,
+      "agreed": 7
+    },
+    {
+      "field": "primary_pricing_issue",
+      "class": "Unclear",
+      "reference_count": 0,
+      "original_count": 1,
+      "agreed": 0
+    },
+    {
+      "field": "service_category",
+      "class": "AC",
+      "reference_count": 4,
+      "original_count": 4,
+      "agreed": 4
+    },
+    {
+      "field": "service_category",
+      "class": "Appliance repair",
+      "reference_count": 4,
+      "original_count": 6,
+      "agreed": 4
+    },
+    {
+      "field": "service_category",
+      "class": "Cleaning",
+      "reference_count": 3,
+      "original_count": 2,
+      "agreed": 2
+    },
+    {
+      "field": "service_category",
+      "class": "Electrical",
+      "reference_count": 0,
+      "original_count": 1,
+      "agreed": 0
+    },
+    {
+      "field": "service_category",
+      "class": "InstaHelp",
+      "reference_count": 0,
+      "original_count": 2,
+      "agreed": 0
+    },
+    {
+      "field": "service_category",
+      "class": "Massage",
+      "reference_count": 0,
+      "original_count": 1,
+      "agreed": 0
+    },
+    {
+      "field": "service_category",
+      "class": "Multiple categories",
+      "reference_count": 4,
+      "original_count": 0,
+      "agreed": 0
+    },
+    {
+      "field": "service_category",
+      "class": "Plumbing",
+      "reference_count": 1,
+      "original_count": 1,
+      "agreed": 1
+    },
+    {
+      "field": "service_category",
+      "class": "Unknown",
+      "reference_count": 14,
+      "original_count": 13,
+      "agreed": 11
+    }
+  ],
+  "evidence_grounding": {
+    "references": 30,
+    "exact_matches": 30,
+    "supported_matches": 30,
+    "exact_match_rate": 1.0,
+    "definition": "Literal presence of the supplied reference excerpt in the unchanged candidate text; not semantic correctness or original-prediction evidence validation.",
+    "by_frame": [
+      {
+        "frame": "app_pricing",
+        "references": 20,
+        "exact_matches": 20
+      },
+      {
+        "frame": "trustpilot",
+        "references": 10,
+        "exact_matches": 10
+      }
+    ]
+  },
+  "trustpilot_price_signal_diagnostic": {
+    "compared": 10,
+    "concordant": 7,
+    "concordance": 0.7,
+    "confusion_matrix": [
+      {
+        "reference": "Unknown",
+        "original": "Unknown",
+        "count": 6
+      },
+      {
+        "reference": "Unknown",
+        "original": "Yes",
+        "count": 3
+      },
+      {
+        "reference": "Yes",
+        "original": "Yes",
+        "count": 1
+      }
+    ],
+    "definition": "Derived affirmative price-change mention only: Changed after booking \u2192 Yes; other workbook issues \u2192 Unknown, never No. Not a direct reference yes/no label; excluded from overall agreement."
+  },
+  "discrepancy_count": 15,
+  "cases_with_discrepancies": 14,
+  "discrepancy_summary": [
+    {
+      "frame": "app_pricing",
+      "field": "primary_pricing_issue",
+      "reference": "Too high",
+      "original": "Changed after booking",
+      "count": 3
+    },
+    {
+      "frame": "app_pricing",
+      "field": "service_category",
+      "reference": "Multiple categories",
+      "original": "Unknown",
+      "count": 2
+    },
+    {
+      "frame": "app_pricing",
+      "field": "primary_pricing_issue",
+      "reference": "Fees and surge",
+      "original": "Changed after booking",
+      "count": 1
+    },
+    {
+      "frame": "app_pricing",
+      "field": "primary_pricing_issue",
+      "reference": "Fees and surge",
+      "original": "Unclear",
+      "count": 1
+    },
+    {
+      "frame": "app_pricing",
+      "field": "primary_pricing_issue",
+      "reference": "Scope or package",
+      "original": "Changed after booking",
+      "count": 1
+    },
+    {
+      "frame": "app_pricing",
+      "field": "primary_pricing_issue",
+      "reference": "Too high",
+      "original": "Fees and surge",
+      "count": 1
+    },
+    {
+      "frame": "app_pricing",
+      "field": "service_category",
+      "reference": "Multiple categories",
+      "original": "Electrical",
+      "count": 1
+    },
+    {
+      "frame": "app_pricing",
+      "field": "service_category",
+      "reference": "Unknown",
+      "original": "Appliance repair",
+      "count": 1
+    },
+    {
+      "frame": "trustpilot",
+      "field": "service_category",
+      "reference": "Cleaning",
+      "original": "InstaHelp",
+      "count": 1
+    },
+    {
+      "frame": "trustpilot",
+      "field": "service_category",
+      "reference": "Multiple categories",
+      "original": "Appliance repair",
+      "count": 1
+    },
+    {
+      "frame": "trustpilot",
+      "field": "service_category",
+      "reference": "Unknown",
+      "original": "InstaHelp",
+      "count": 1
+    },
+    {
+      "frame": "trustpilot",
+      "field": "service_category",
+      "reference": "Unknown",
+      "original": "Massage",
+      "count": 1
+    }
+  ],
+  "provider_comparability": {
+    "status": "not_equivalent_no_exact_agreement",
+    "records": 30,
+    "pairs": [
+      {
+        "frame": "app_pricing",
+        "reference": "Actual alternative used",
+        "original": "Missing",
+        "count": 6
+      },
+      {
+        "frame": "app_pricing",
+        "reference": "Alternative intended",
+        "original": "Missing",
+        "count": 1
+      },
+      {
+        "frame": "app_pricing",
+        "reference": "Alternative recommended",
+        "original": "Missing",
+        "count": 6
+      },
+      {
+        "frame": "app_pricing",
+        "reference": "Comparison only",
+        "original": "Missing",
+        "count": 4
+      },
+      {
+        "frame": "app_pricing",
+        "reference": "Unknown",
+        "original": "Missing",
+        "count": 3
+      },
+      {
+        "frame": "trustpilot",
+        "reference": "Actual alternative used",
+        "original": "Local person",
+        "count": 2
+      },
+      {
+        "frame": "trustpilot",
+        "reference": "Actual alternative used",
+        "original": "Not said",
+        "count": 1
+      },
+      {
+        "frame": "trustpilot",
+        "reference": "Actual alternative used",
+        "original": "Other app",
+        "count": 2
+      },
+      {
+        "frame": "trustpilot",
+        "reference": "Alternative recommended",
+        "original": "Local person",
+        "count": 2
+      },
+      {
+        "frame": "trustpilot",
+        "reference": "UC used",
+        "original": "Urban Company",
+        "count": 1
+      },
+      {
+        "frame": "trustpilot",
+        "reference": "Unknown",
+        "original": "Not said",
+        "count": 2
+      }
+    ]
+  },
+  "improvements": [
+    {
+      "area": "Service category",
+      "action": "Use only explicitly stated service information; keep Unknown for unstated services and Multiple categories for genuine multi-service text. Preserve AC versus general appliance granularity in source comparisons.",
+      "basis": "Observed differences: 4 references use Multiple categories, 3 use Unknown, and 1 use a different named service. These are reference discrepancies, not adjudicated truth."
+    },
+    {
+      "area": "Primary pricing issue",
+      "action": "Require an explicit initial agreed amount and subsequent increase for Changed after booking. Separate price level, fees/surge and package scope; use uncertainty when no prior agreement is evidenced.",
+      "basis": "5 original Changed after booking labels differ from the references: 3 Too high, 1 Fees and surge, 1 Scope or package. Review the claimed initial agreement rather than treating a later fee alone as a price change. Do not silently reclassify."
+    },
+    {
+      "area": "Provider action",
+      "action": "Separate mention/comparison, recommendation, intention and completed use; distinguish requester from commenter and name provider identity in a separate field.",
+      "basis": "Original provider labels are not semantically equivalent to behavioral reference classes."
+    },
+    {
+      "area": "Evidence grounding",
+      "action": "Retain exact excerpt checks, then test whether the excerpt supports the specific field rather than treating literal presence as semantic validation.",
+      "basis": "Literal match rate is measurable; semantic accuracy and independent validation are not."
+    },
+    {
+      "area": "Evaluation coverage",
+      "action": "Use a representative held-out sample with documented provenance for any future accuracy claim; retain source-specific tasks and uncertainty labels.",
+      "basis": "Current purposive sample and assisted reference provenance limit generalization."
+    }
+  ],
+  "limitations": [
+    "Supplied workbook contains Assisted draft / Pending review classifications and no reviewer names. Reference provenance is assisted, not independently human validated; independence from original predictions is unverified.",
+    "Thirty purposive diagnostic cases: 20 pricing-selected app reviews and 10 Trustpilot challenges. Results do not estimate population accuracy or customer prevalence.",
+    "Reference classifications were frozen before this evaluation accessed sealed results; this does not establish historical blinding during workbook preparation.",
+    "Category agreement preserves source taxonomy granularity (including AC vs Appliance repair); Not said maps to Unknown. The crosswalk to the original codebook is documented.",
+    "Trustpilot original price labels are yes/no/unknown, not the workbook primary-pricing taxonomy. Provider originals conflate identity, mention and behavior. Neither is forced into exact agreement.",
+    "Evidence grounding measures literal source support, not semantic validity. Sealed predictions contain no evidence excerpts, so their evidence-grounding rate is unavailable.",
+    "Classification discrepancies are not adjudicated errors. Original labels remain unchanged; no model requests or new human approvals were made.",
+    "No measured 90-day booking outcomes, causal retention finding or confirmed Reddit requester choice is established by this evaluation."
+  ],
+  "research_details": {
+    "reference_method": "Supplied workbook reference classifications",
+    "annotation_methods": [
+      "Assisted draft"
+    ],
+    "review_statuses": [
+      "Pending review"
+    ],
+    "reviewer_present_records": 0,
+    "independent_human_validation": false,
+    "reference_freeze_sha256": "cd484067fec73f35bfc60c028e76ada2c9c79feec5d3cb443633d6c56b3eeb1b",
+    "reference_frozen_at": "2026-12-08T07:39:19.238647+00:00",
+    "comparison_started_at": "2026-12-08T07:46:05.816617+00:00",
+    "identity_reconciled_records": 30,
+    "codebook_values_validated_records": 30,
+    "historical_blinding_verified": false,
+    "model_requests": 0,
+    "category_crosswalk": {
+      "Unknown": "unknown",
+      "AC": "appliance_repair",
+      "Appliance repair": "appliance_repair",
+      "Cleaning": "cleaning",
+      "Salon": "beauty_grooming",
+      "Massage": "wellness_massage",
+      "Plumbing": "plumbing",
+      "Electrical": "electrical",
+      "Carpentry": "carpentry",
+      "Painting": "painting",
+      "Pest control": "pest_control",
+      "InstaHelp": "instahelp",
+      "Native": "native_product",
+      "Multiple categories": "multiple_categories_mentioned"
+    },
+    "numerical_method": "SQLite; frozen supplied references compared with sealed source labels; no classification changes."
+  }
+}

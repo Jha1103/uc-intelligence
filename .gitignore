@@ -20,6 +20,7 @@
 !/backend/public_limits.py
 !/backend/public_release.py
 !/backend/queries.py
+!/backend/reference_evaluation.py
 !/backend/research.py
 !/backend/shared_limits.py
 !/backend/snapshots.py
@@ -43,6 +44,7 @@
 !/release/reviews.sqlite
 !/release/supplement.sqlite
 !/release/supplement_manifest.json
+!/resources/classification_evaluation.json
 !/resources/classification_schema.json
 !/resources/codebook.json
 !/resources/demo_seed/classification_schema.json

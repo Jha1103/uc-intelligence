@@ -151,13 +151,15 @@ function showView(view) {
   $('view-evidence').hidden = view !== 'evidence';
   $('view-insights').hidden = view !== 'insights';
   $('view-pipeline').hidden = view !== 'pipeline';
+  $('view-evaluation').hidden = view !== 'evaluation';
   $('btn-reset').hidden = view !== 'chat';
   $('nav-home').classList.toggle('is-active', view === 'home' || view === 'chat');
   $('nav-chat').classList.remove('is-active');
   $('nav-evidence').classList.toggle('is-active', view === 'evidence');
   $('nav-insights').classList.toggle('is-active', view === 'insights');
   $('nav-pipeline').classList.toggle('is-active', view === 'pipeline');
-  $('topbar-title').textContent = ({home: 'Research Assistant', chat: 'Research conversation', evidence: 'Evidence Library', insights: 'Research Insights', pipeline: 'Discovery Pipeline'})[view];
+  $('nav-evaluation').classList.toggle('is-active', view === 'evaluation');
+  $('topbar-title').textContent = ({home: 'Research Assistant', chat: 'Research conversation', evidence: 'Evidence Library', insights: 'Research Insights', pipeline: 'Discovery Pipeline', evaluation: 'Classification Evaluation'})[view];
   document.body.classList.remove('rail-open');
   if(view!=='chat'){$('evidence-toggle').hidden=true;document.body.classList.remove('evidence-open');}
   $('nav-scrim').hidden = true;

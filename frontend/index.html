@@ -42,6 +42,10 @@
           <svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M6 4a2 2 0 100 4 2 2 0 000-4zm12 0a2 2 0 100 4 2 2 0 000-4zM6 16a2 2 0 100 4 2 2 0 000-4zm6-6a2 2 0 100 4 2 2 0 000-4zm-5 2.2c1.6 0 2.9 1.1 3.3 2.6h6.4c.4-1.5 1.7-2.6 3.3-2.6M12 8.2c1.3 0 2.4-.8 2.9-2H9.1c.5 1.2 1.6 2 2.9 2z"/></svg>
           <span>Discovery Pipeline</span>
         </button>
+        <button type="button" class="nav-item" data-nav="evaluation" id="nav-evaluation">
+          <svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M4 3h16v18H4V3zm3 4v2h10V7H7zm0 5v2h4v-2H7zm7 0v2h3v-2h-3zm-7 5v1h10v-1H7z"/></svg>
+          <span>Classification Evaluation</span>
+        </button>
       </nav>
       <button type="button" class="btn-dark btn-block" id="btn-new-conversation">
         <svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5z"/></svg>
@@ -184,6 +188,18 @@
           <div class="pipeline-bottom"><section><h2>Processing history</h2><div id="pipeline-history"></div><details class="run-details"><summary>Research Details</summary><div id="pipeline-journal"></div></details></section>
              <section class="pipeline-safety"><h2>Privacy and publication</h2><p>Unresolved privacy exceptions remain withheld. Public research uses a separately validated, sanitized snapshot.</p><details><summary>Methodology &amp; verification boundaries</summary><p>Local uc-local-deid-v3 screening checks inputs before external processing. Automated screening is not human approval or guaranteed anonymization. Schema, source and excerpt checks do not establish semantic accuracy.</p><p>The hosted application serves a release-time snapshot, not private live processing. Collection schedules remain inactive.</p></details><div id="pipeline-demo-link"></div></section></div>
         <p id="pipeline-error" role="status"></p>
+      </section>
+      <section id="view-evaluation" class="view research-page" hidden>
+        <header class="page-heading"><div><h1>Classification Evaluation</h1><p class="muted">Reference classifications, classification agreement and evidence grounding.</p></div></header>
+        <div class="scope-banner">Evaluation sample: supplied reference classifications, not independent human validation. Classification discrepancies are not adjudicated errors.</div>
+        <div id="evaluation-metrics" class="coverage-strip"></div>
+        <section class="card"><h2>Classification agreement</h2><p id="evaluation-overall-definition" class="muted"></p><div id="evaluation-fields" class="insights-grid"></div></section>
+        <section class="card"><h2>Evidence grounding</h2><p id="evaluation-grounding"></p></section>
+        <section class="card"><h2>Classification discrepancies</h2><p id="evaluation-discrepancy-count" class="muted"></p><div id="evaluation-discrepancies"></div></section>
+        <section class="card"><h2>Classification improvements</h2><div id="evaluation-improvements"></div></section>
+        <details class="methodology" id="evaluation-matrices"><summary>Confusion matrices &amp; class counts</summary><p class="muted">Rows are reference classifications; columns are original classifications. Counts are field comparisons, not customers.</p><div id="evaluation-confusion"></div><div id="evaluation-classes"></div></details>
+        <details class="methodology" id="evaluation-details"><summary>Research Details</summary><div id="evaluation-methodology"></div></details>
+        <p id="evaluation-error" role="status"></p>
       </section>
     </main>
   </div>
