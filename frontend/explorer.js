@@ -10,6 +10,12 @@ const LIBRARY_FIELDS = {
   human_reviewed: 'Human validation', requires_human_review: 'Requires human review', service_scope: 'Service scope',
 };
 
+function sourceControls() {
+  const active=!!$('lib-evidence-frame')?.value;
+  for(const key of Object.keys(LIBRARY_FIELDS)) if($(`lib-${key}`))$(`lib-${key}`).disabled=active;
+  for(const id of ['library-search','library-from','library-to','library-sort','lib-relationship'])if($(id))$(id).disabled=active;
+}
+
 function selectControl(id, label, values, onChange) {
   const select = el('select', {attrs: {id, 'aria-label': label}});
   select.append(el('option', {text: 'All', attrs: {value: ''}}));
@@ -23,6 +29,19 @@ function selectControl(id, label, values, onChange) {
 async function ensureExplorer() {
   if (!explorerState.ready) explorerState.ready = api('/api/library/filters').then(values => {
     explorerState.values = values;
+    const sourceFields=el('div',{attrs:{id:'supplement-source-fields'}});
+    const frameControl=selectControl('lib-evidence-frame','Evidence frame',values.evidence_frame,()=>{
+      sourceFields.replaceChildren();
+      const frame=$('lib-evidence-frame').value;
+      for(const [key,options] of Object.entries(values.source_filters?.[frame] || {})) sourceFields.append(selectControl(`sup-${key}`,humanize(key),options.filter(v=>v!==null)));
+      explorerState.page=0;explorerState.selection={};explorerState.selectedIds.clear();
+      sourceControls();
+    });
+    $('library-filters').append(frameControl,sourceFields);
+    $('insights-filters').append(selectControl('ins-evidence-frame','Evidence frame',values.evidence_frame,()=>{
+      const active=!!$('ins-evidence-frame').value;
+      for(const id of ['ins-source','ins-rating','ins-service_categories_contains','compare-0','compare-1'])if($(id))$(id).disabled=active;
+    }));
     const primary=['source','service_categories_contains','rating','research_tags_contains'];
     for (const [key, label] of Object.entries(LIBRARY_FIELDS)) $(primary.includes(key) ? 'library-filters' : 'library-advanced').append(selectControl(`lib-${key}`, label, values[key]));
     $('library-advanced').append(selectControl('lib-relationship', 'Hypothesis relationship', values.hypothesis_relationship));
@@ -49,6 +68,13 @@ async function openLibrary(selection, label) {
     explorerState.selection = structuredClone(selection || {});
     explorerState.selectedIds.clear();
     explorerState.label = label || '';
+    $('lib-evidence-frame').value=selection?.evidence_frame || '';
+    sourceControls();
+    $('supplement-source-fields').replaceChildren();
+    for(const [key,options] of Object.entries(explorerState.values.source_filters?.[selection?.evidence_frame] || {})) {
+      $('supplement-source-fields').append(selectControl(`sup-${key}`,humanize(key),options.filter(v=>v!==null)));
+      $(`sup-${key}`).value=selection?.filters?.[key] ?? '';
+    }
     $('library-search').value = selection?.query || '';
     for (const key of Object.keys(LIBRARY_FIELDS)) $(`lib-${key}`).value = selection?.filters?.[key] ?? '';
     if (selection?.hypothesis_id) $('lib-hypothesis').value = selection.hypothesis_id;
@@ -62,6 +88,16 @@ async function openLibrary(selection, label) {
 }
 
 function librarySelection() {
+  const frame=$('lib-evidence-frame').value;
+  if(frame){
+    const selection={evidence_frame:frame,filters:{}};
+    for(const [key,options] of Object.entries(explorerState.values.source_filters[frame])){
+      const raw=$(`sup-${key}`).value;
+      if(raw!=='')selection.filters[key]=options.find(v=>String(v)===raw) ?? raw;
+    }
+    if(explorerState.selection.review_ids)selection.review_ids=explorerState.selection.review_ids;
+    return selection;
+  }
   const selection = {filters: {}, query: $('library-search').value.trim()};
   if ('review_ids' in explorerState.selection) selection.review_ids = explorerState.selection.review_ids;
   for (const key of Object.keys(LIBRARY_FIELDS)) {
@@ -95,7 +131,7 @@ async function loadLibrary() {
     $('library-rows').replaceChildren();
     const allowed=new Set(result.review_ids);
     explorerState.selectedIds=new Set([...explorerState.selectedIds].filter(id=>allowed.has(id)));
-    $('library-count').textContent = `${int(result.count)} matching ${result.search_status==='privacy_limited'?'released statements':'review records'}`;
+    $('library-count').textContent = `${int(result.count)} matching ${result.provenance ? result.provenance.frame+' source records · derived evidence only' : result.search_status==='privacy_limited'?'released statements':'review records'}`;
     const banner = $('library-scope');
     banner.textContent = '';
     banner.hidden = !('review_ids' in explorerState.selection) && !explorerState.label;
@@ -103,7 +139,7 @@ async function loadLibrary() {
       el('button', {class: 'btn-ghost', text: 'Search entire dataset', attrs: {type: 'button'}, on: {click: () => openLibrary({})}}));
     const active=$('library-active');active.replaceChildren();
     for(const [key,value]of Object.entries(librarySelection().filters || {}))active.append(el('span',{class:'tag active-filter',text:`${LIBRARY_FIELDS[key] || humanize(key)}: ${humanize(value)}`}));
-    if($('library-search').value.trim())active.append(el('span',{class:'tag active-filter',text:`Search: ${$('library-search').value.trim()}`}));
+    if(!$('lib-evidence-frame').value && $('library-search').value.trim())active.append(el('span',{class:'tag active-filter',text:`Search: ${$('library-search').value.trim()}`}));
     if(result.evidence_coverage){const c=result.evidence_coverage;active.append(el('span',{class:'muted',text:`${int(c.classified_reviews)} classified · ${int(c.released_public_statements)} released public statements · ${int(c.withheld_statements)} withheld. Text search covers released statements only.`}));}
     for (const record of result.records) {
       const tags = el('div', {class: 'tags'});
@@ -169,7 +205,7 @@ async function openInsights() {
     $('insights-summary').textContent = '';
     $('insights-summary').append(metricCard('Review records', int(summary.total_reviews), 'Distinct exported records, not unique customers', true),
       metricCard('Human-validation coverage', `${int(summary.human_reviewed_reviews)} · ${pct(method.human_validation_percentage)}`, 'Existing classification labels remain provisional'),
-      metricCard('Review dates', `${dateLabel(summary.review_date_range[0])} – ${dateLabel(summary.review_date_range[1])}`, summary.dataset_version));
+       metricCard('Review dates', `${dateLabel(summary.review_date_range[0])} – ${dateLabel(summary.review_date_range[1])}`, 'Dates reflect the selected research snapshot'));
     $('insights-summary').lastElementChild.querySelector('.insight-metric').classList.add('date-metric');
     $('insights-coverage').replaceChildren();
     for (const [field, group] of Object.entries(method.distributions)) $('insights-coverage').append(el('article', {class: 'card'}, [el('h2', {text: humanize(field)}), sqlBars(group)]));
@@ -190,6 +226,15 @@ async function loadInsights() {
   $('insights-error').textContent = 'Updating SQL summaries…';
   try {
     const filters = {};
+    if($('ins-evidence-frame').value){
+      const frame=$('ins-evidence-frame').value;
+      const result=await api('/api/insights',{method:'POST',body:{filters:{evidence_frame:frame}}});
+      if(request!==explorerState.insightsRequest)return;
+      const fact=result.source_evidence;
+      $('insights-problems').replaceChildren(metricCard(humanize(frame),`${int(fact.numerator)} / ${int(fact.denominator)}`,fact.limitations),inspectButton({evidence_frame:frame},'Separate source frame'));
+      $('insights-comparison').replaceChildren();$('insights-repeat').replaceChildren();$('insights-error').textContent='Separate source denominator; not pooled with app reviews. No measured 90-day booking outcomes.';
+      return;
+    }
     for (const key of ['source', 'rating', 'service_categories_contains']) if ($(`ins-${key}`).value !== '') filters[key] = fieldValue(key, $(`ins-${key}`).value);
     const result = await api('/api/insights', {method: 'POST', body: {filters, categories: [$('compare-0').value, $('compare-1').value]}});
     if (request !== explorerState.insightsRequest) return;
@@ -249,7 +294,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('library-ask').addEventListener('click', () => {
     if (!explorerState.result?.count) return;
     const selected=explorerState.selectedIds.size ? [...explorerState.selectedIds] : explorerState.result.review_ids;
-    state.librarySelection = {review_ids: selected};
+    state.librarySelection = {review_ids: selected, ...(librarySelection().evidence_frame ? {evidence_frame:librarySelection().evidence_frame,filters:librarySelection().filters} : {})};
     showView('chat');
     $('topbar-context').hidden = false;
     $('topbar-context').textContent = `Investigating ${int(selected.length)} selected evidence records`;

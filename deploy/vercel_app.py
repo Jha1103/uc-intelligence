@@ -22,6 +22,9 @@ if len(os.environ.get('UC_SESSION_SECRET', '')) < 32:
 from backend import public_release, shared_limits
 shared_limits.configuration()  # No file-counter fallback, even during cold starts.
 public_release.verify(ROOT / 'release')
+if (ROOT / 'release/supplement.sqlite').exists():
+    from scripts.release_source_research import verify as verify_supplement
+    verify_supplement(ROOT / 'release')
 with closing(sqlite3.connect(':memory:')) as connection:
     connection.execute('CREATE VIRTUAL TABLE runtime_fts_check USING fts5(text)')
     connection.execute("INSERT INTO runtime_fts_check VALUES ('runtime check')")

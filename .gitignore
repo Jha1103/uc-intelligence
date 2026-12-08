@@ -23,6 +23,7 @@
 !/backend/research.py
 !/backend/shared_limits.py
 !/backend/snapshots.py
+!/backend/source_research.py
 !/deploy/Dockerfile
 !/deploy/demo.css
 !/deploy/demo.html
@@ -40,6 +41,8 @@
 !/pyproject.toml
 !/release/manifest.json
 !/release/reviews.sqlite
+!/release/supplement.sqlite
+!/release/supplement_manifest.json
 !/resources/classification_schema.json
 !/resources/codebook.json
 !/resources/demo_seed/classification_schema.json
@@ -56,6 +59,7 @@
 !/scripts/pipeline_demo.py
 !/scripts/pipeline_service.py
 !/scripts/publish_eligible.py
+!/scripts/release_source_research.py
 !/uv.lock
 !/vercel.json
 !/workflows/classification.json

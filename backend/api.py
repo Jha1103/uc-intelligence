@@ -142,21 +142,34 @@ class InsightsRequest(BaseModel):
 
 @app.get("/api/library/filters")
 def library_filters():
-    return explorer.filter_values()
+    from . import source_research
+    return {**explorer.filter_values(), 'evidence_frame': list(source_research.filter_values()),
+            'source_filters': source_research.filter_values()}
 
 
 @app.post("/api/library/search")
 def library_search(req: LibraryRequest):
     try:
+        if req.selection.get('evidence_frame'):
+            from . import source_research
+            return source_research.library(req.selection, req.limit, req.offset)
         return explorer.library(req.selection, sort=req.sort, limit=req.limit, offset=req.offset)
     except queries.InvalidFilterError:
         raise HTTPException(422, "Invalid evidence selection, filters or paging")
 
 
 @app.get("/api/library/records/{review_id}")
-def library_record(review_id: str):
+def library_record(review_id: str, evidence_frame: str | None = None):
     try:
+        if evidence_frame:
+            from . import source_research
+            rows = source_research.records(evidence_frame, [review_id])
+            if not rows:
+                raise queries.ReviewNotFoundError(review_id)
+            return rows[0]
         return explorer.display_review(review_id)
+    except queries.InvalidFilterError:
+        raise HTTPException(422, 'Invalid evidence frame')
     except queries.ReviewNotFoundError:
         raise HTTPException(404, "Review not found")
 
@@ -169,6 +182,12 @@ def insights_methodology():
 @app.post("/api/insights")
 def insights_data(req: InsightsRequest):
     try:
+        if req.filters.get('evidence_frame'):
+            from . import source_research
+            frame = req.filters['evidence_frame']
+            filters = {k: v for k, v in req.filters.items() if k != 'evidence_frame'}
+            return {'source_evidence': source_research.count(frame, filters),
+                    'records': source_research.records(frame, source_research.count(frame, filters)['evidence_ids'][:5])}
         return explorer.insights(req.filters, req.categories)
     except queries.InvalidFilterError:
         raise HTTPException(422, "Invalid analytical scope")
@@ -286,9 +305,15 @@ def chat(req: ChatRequest) -> JSONResponse:
             raise HTTPException(429,'Research request budget reached; retry later.')
         req.question=sanitize_question(req.question)
         scope=(req.context or {}).get('library_scope')
-        req.context={'library_scope':{'review_ids':explorer.validate_ids(scope.get('review_ids'))}}if isinstance(scope,dict)and scope.get('review_ids')is not None else None
+        source_scope=(req.context or {}).get('source_scope')
+        if isinstance(scope, dict) and scope.get('evidence_frame'):
+            req.context={'source_scope':scope}
+        elif isinstance(source_scope, dict):
+            req.context={'source_scope':source_scope}
+        else:
+            req.context={'library_scope':{'review_ids':explorer.validate_ids(scope.get('review_ids'))}}if isinstance(scope,dict)and scope.get('review_ids')is not None else None
     try:
-        if req.context and "library_scope" in req.context:
+        if req.context and "library_scope" in req.context and not req.context['library_scope'].get('evidence_frame'):
             from .research import research_answer, clearly_unrelated, scope_response
             scope = explorer.population(req.context["library_scope"])
             bot = get_chatbot()
@@ -305,7 +330,7 @@ def chat(req: ChatRequest) -> JSONResponse:
         result=copy.deepcopy(result)
         m=public_release.manifest()
         for field in ('supporting_reviews','contradictory_evidence'):
-            result[field]=[r for r in result.get(field,[])if r.get('excerpt')or r.get('evidence_excerpt')]
+            result[field]=[r for r in result.get(field,[])if r.get('excerpt')or r.get('evidence_excerpt') or (r.get('frame') and r.get('text_release_status')=='derived_only_no_customer_text')]
         result.setdefault('important_limitations',[]).append(f"Public evidence text is available for {m['approved_text_records']} of {m['total_review_records']} records; other text is withheld pending human privacy approval. Analytical denominators are unchanged.")
         result['public_release']={'approved_text_records':m['approved_text_records'],'withheld_text_records':m['withheld_text_records']}
         from .evidence_coverage import coverage

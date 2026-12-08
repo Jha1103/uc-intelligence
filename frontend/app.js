@@ -296,9 +296,9 @@ async function loadDataset() {
     if (state.dataset.public_release && !$('public-release-notice')) {
       const release = state.dataset.public_release;
       const automatic=release.privacy_status==='automated_risk_screened_exceptions_withheld';
-      document.querySelector('main').prepend(el('p', {class:'scope-banner',attrs:{id:'public-release-notice'},text:automatic?
+      document.querySelector('main').prepend(el('details', {class:'scope-banner',attrs:{id:'public-release-notice'}}, [el('summary',{text:'Research coverage & dataset limitations'}),el('p',{text:automatic?
         `Public release: ${int(release.automatically_released_text_records)} automatically screened statements; ${int(release.withheld_text_records)} exceptions withheld. Local de-identification is not human approval or guaranteed anonymization. All ${int(release.total_review_records)} classification records remain in analytical denominators. Dates have month precision.`:
-        `Public release: ${int(release.approved_text_records)} approved review texts; ${int(release.withheld_text_records)} withheld pending privacy review. Analytical denominators retain all ${int(release.total_review_records)} classified records. IDs are public pseudonyms; dates have month precision.`}));
+        `Public release: ${int(release.approved_text_records)} approved review texts; ${int(release.withheld_text_records)} withheld pending privacy review. Analytical denominators retain all ${int(release.total_review_records)} classified records. IDs are public pseudonyms; dates have month precision.`})]));
     }
     renderDatasetCards();
     if(state.dataset.evidence_coverage){
@@ -491,14 +491,9 @@ function answerCard(msg) {
     qualitative: 'Evidence-grounded research', comparison: 'Population comparison', exploration: 'Evidence exploration', hypothesis: 'Research hypotheses'})[r.answer_type] || 'Structured finding' }));
   if (r.response_mode === 'evidence_only_fallback') {
     const reason=r.diagnostics?.outcome || r.gemini?.error;
-    const labels={no_approved_public_evidence:'Gemini not called — no privacy-cleared public evidence',
-      shared_budget_unavailable:'Shared budget service unavailable — request blocked',
-      quota_exhausted:'Gemini provider quota exhausted',provider_quota_cooldown:'Gemini provider cooldown active',
-      application_request_budget_exhausted:'Application research budget reached',shared_concurrency_limit:'Concurrent research limit reached',
-      timeout:'Gemini timed out — showing available SQL results',insufficient_evidence:'Insufficient released evidence for interpretation',
-      provider_http_403:'Gemini authorization or model access rejected',provider_http_404:'Configured Gemini model unavailable',
-      provider_http_503:'Gemini provider temporarily unavailable'};
-    badges.push(el('span', { class: 'badge badge-warn', text: labels[reason] || 'Automated interpretation unavailable — showing available research results' }));
+    const labels={no_approved_public_evidence:'No released supporting statements available',
+      insufficient_evidence:'Insufficient supporting evidence for synthesis'};
+    badges.push(el('span', { class: 'badge badge-warn', text: labels[reason] || 'Research synthesis unavailable — available evidence shown' }));
   }
   card.append(el('div', { class: 'filter-group' }, badges));
 
@@ -626,6 +621,7 @@ function answerCard(msg) {
   if (g.model) gem.push(g.model);
   if (typeof g.latency_ms === 'number') gem.push(`${int(g.latency_ms)} ms`);
   if (g.error) gem.push(`fallback after: ${g.error}`);
+  if (r.diagnostics?.outcome) gem.push(`processing status: ${r.diagnostics.outcome}`);
   foot.append(el('div', { class: 'foot-line', text: gem.join(' · ') }));
   if (r.answer_type !== 'conversation') {
     technical.append(foot);
@@ -746,10 +742,10 @@ function evidenceCard(item, kind, index = 0) {
       .filter(Boolean).join(' · '),
   }));
   card.append(meta);
-  card.append(el('p', { class: 'ev-excerpt', text: `“${redact(item.excerpt, 300)}”` }));
+  card.append(el('p', { class: 'ev-excerpt', text: item.frame ? `Derived evidence: ${item.review_text}` : `“${redact(item.excerpt, 300)}”` }));
   const tags = el('div', { class: 'tags' });
   card.append(tags);
-  if (id) {
+  if (id && !item.frame) {
     getReview(id).then((rec) => {
       meta.querySelector('.ev-src').textContent = [sourceLabel(rec.source),
         dateLabel(rec.review_date), rec.rating ? `${rec.rating}★` : null]
@@ -819,6 +815,7 @@ function renderTopbar() {
     const parts = [];
     const research = (latest.response.active_filters || {}).research;
     if ((latest.response.active_filters || {}).library_scope) parts.push('Selected Evidence Library records');
+    if ((latest.response.active_filters || {}).source_scope) parts.push(`Separate ${latest.response.active_filters.source_scope.evidence_frame} evidence frame`);
     if (research) parts.push(research.topic);
     for (const k of Object.keys(ds)) parts.push(humanize(ds[k]));
     for (const k of Object.keys(nf)) if (!ds[k]) parts.push(humanize(nf[k]));
@@ -863,6 +860,20 @@ function kvRow(k, v, mono) {
 
 function recordView(rec) {
   const wrap = el('div', { class: 'record' });
+  if(rec.frame){
+    wrap.append(el('h3',{text:'Research findings'}),el('p',{text:rec.review_text}));
+    const details=el('details',{class:'record-technical'},[el('summary',{text:'Research Details'}),el('p',{text:'Derived classifications, not a customer quotation. Labels are provisional; unknown is not no. Original customer text is not redistributed.'}),el('p',{text:JSON.stringify(rec.source_attributes)})]);
+    if(rec.source_verification){
+      wrap.append(el('p',{text:'Source verification: '+(rec.source_verification.retrieval_mode==='direct_page_visible_comments'?'direct page and visible comments':'indexed post and visible comments')+' · independent human verification pending.'}));
+      if(rec.source_verification.reconciliation_status==='requester_choice_not_confirmed_by_source_check')wrap.append(el('p',{class:'scope-banner',text:'Source check does not confirm the saved provider-choice classification. Independent adjudication pending; the original classification is retained.'}));
+      details.append(el('p',{text:JSON.stringify(rec.source_verification)}));
+    }
+    for(const link of String(rec.source_reference || '').match(/https?:\/\/[^\s"\]<>]+/g) || []){
+      try{const url=new URL(link);if(['http:','https:'].includes(url.protocol))wrap.append(el('a',{text:'Open source reference',attrs:{href:url.href,target:'_blank',rel:'noopener noreferrer'}}));}catch(_error){}
+    }
+    wrap.append(el('p',{class:'muted',text:'Separate source denominator. Classifications are provisional.'}),details);
+    return wrap;
+  }
   const tags = [].concat(rec.research_tags || []);
   const cats = [].concat(rec.service_categories || []);
   const statement = el('details', {class:'record-statement',attrs:{open:''}},[
@@ -878,7 +889,6 @@ function recordView(rec) {
     kvRow('Service categories', cats.filter((c) => c && c !== 'unknown').map(humanize).join(', ') || '—'),
     kvRow('Classification status', `${humanize(rec.classification_status)} · ${humanize(rec.classification_uncertainty)} uncertainty`),
     kvRow('Human validated', rec.human_reviewed ? 'Yes' : 'No — provisional'),
-    kvRow('Classification method', humanize(rec.classification_method) || 'Not recorded'),
     kvRow('Service subcategories', (rec.service_subcategories || []).map(humanize).join(', ') || 'Not recorded'),
   ]));
   const excerpt = rec.evidence_excerpt || (rec.evidence && rec.evidence[0] && rec.evidence[0].excerpt) || '';
@@ -898,11 +908,7 @@ function recordView(rec) {
   ]));
   if (rec.hypotheses) for (const item of rec.hypotheses) supporting.append(el('p', {class: 'muted', text:
     `${humanize(item.hypothesis_id)} · ${item.relationship} classification (provisional)`}));
-  wrap.append(supporting,el('details',{class:'record-technical'},[el('summary',{text:'Technical details'}),el('p',{class:'mono',text:`Review ID: ${rec.review_id}`}),el('p',{class:'mono',text:`Dataset version: ${rec.dataset_version || state.datasetVersion}`})]));
-  wrap.append(el('p', {
-    class: 'muted',
-    text: 'Review text and classifications are untrusted and provisional. Emails, phone-like and long numeric runs are redacted; counts are review records, never unique customers.',
-  }));
+  wrap.append(supporting,el('details',{class:'record-technical'},[el('summary',{text:'Research Details'}),el('p',{text:`Classification method: ${humanize(rec.classification_method) || 'Not recorded'}`}),el('p',{class:'mono',text:`Review ID: ${rec.review_id}`}),el('p',{class:'mono',text:`Dataset version: ${rec.dataset_version || state.datasetVersion}`}),el('p',{text:'Classifications are provisional. Privacy screening is not independent human verification. Counts are review records, never unique customers.'})]));
   return wrap;
 }
 
@@ -911,7 +917,8 @@ async function openRecord(id) {
   $('modal-sub').dataset.reviewId=id;
   body.append(el('div', { class: 'sk', style: 'height:180px' }));
   try {
-    const rec = state.view === 'evidence' ? await api(`/api/library/records/${encodeURIComponent(id)}`) : await getReview(id);
+    const frame=state.view==='evidence' ? librarySelection().evidence_frame : threadMessages().filter(m=>m.response?.source_provenance).at(-1)?.response?.source_provenance?.frame;
+    const rec = frame ? await api(`/api/library/records/${encodeURIComponent(id)}?evidence_frame=${encodeURIComponent(frame)}`) : state.view === 'evidence' ? await api(`/api/library/records/${encodeURIComponent(id)}`) : await getReview(id);
     body.textContent = '';
     body.append(recordView(rec));
     state.highlightId = id;
@@ -926,7 +933,8 @@ async function openRecord(id) {
 }
 
 async function openMatching(ids) {
-  return openLibrary({review_ids: ids}, 'Exact chatbot finding population');
+  const latest=threadMessages().filter(m=>m.response).at(-1)?.response;
+  return openLibrary({review_ids: ids,...(latest?.source_provenance ? {evidence_frame:latest.source_provenance.frame} : {})}, 'Exact chatbot finding population');
 }
 
 async function legacyMatchingModal(ids) {

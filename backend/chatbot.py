@@ -432,6 +432,10 @@ class Chatbot:
         """Main entry point. Returns the full response contract."""
         if not isinstance(question, str) or not question.strip():
             return self._base_response()
+        from . import source_research
+        supplementary = source_research.answer(self, question, context)
+        if supplementary is not None:
+            return supplementary
         version = queries.dataset_version(self.db_path)
         key = json.dumps([version, question.strip().lower(),
                           json.dumps(context or {}, sort_keys=True)])

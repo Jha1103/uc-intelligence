@@ -1,0 +1,16 @@
+{
+  "format": "uc-supplement-derived-v1",
+  "policy": "derived_only_no_customer_text_v1",
+  "sha256": "2e6062cfdc47b487470eed5510a1aa81a0e7596820b02abacce2863fb92c2c31",
+  "owner_publication_confirmed": true,
+  "limitations": "No original documents, customer statements, identity maps, annotation queues or model receipts. Labels provisional; partial sources and unknown outcomes retained. Separate denominators; no 90-day outcomes.",
+  "counts": {
+    "trustpilot": 140,
+    "pricing": 131,
+    "reddit": 17,
+    "benchmark": 46,
+    "ir_metrics": 92,
+    "ir_cohorts": 162,
+    "ir_categories": 76
+  }
+}

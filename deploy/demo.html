@@ -1,21 +1,21 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>UC Intelligence — Discovery demonstration</title><link rel="stylesheet" href="/demo.css"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>UC Intelligence — Classification evaluation</title><link rel="stylesheet" href="/demo.css"></head>
 <body>
   <header class="demo-header"><div class="brand"><span class="brand-mark">UC</span><span>UC Intelligence <span class="brand-sub">/ Discovery Engine</span></span></div><span class="environment">Isolated evaluator</span></header>
   <main>
-    <div class="page-heading"><p class="eyebrow">A working discovery engine</p><h1>See feedback become research.</h1><p class="lede">Run a controlled discovery cycle with real n8n orchestration and real AI classification. Every result below comes from the execution.</p></div>
+    <div class="page-heading"><p class="eyebrow">Classification evaluation</p><h1>See feedback become research.</h1><p class="lede">Review a controlled processing cycle, classification results and supporting evidence.</p></div>
     <div class="notice"><strong>Synthetic inputs. Real execution.</strong> This demonstration never modifies the research dataset. No production publication controls or n8n administration are exposed.</div>
     <div class="demo-grid">
       <section class="input-section"><div class="section-head"><h2>What goes in</h2><span class="muted">2 unique inputs + 1 duplicate</span></div><p>Clearly labelled fixtures, separate from customer research.</p>
         <ol class="input-list"><li><span class="input-source">Google Play · synthetic</span><p>A single-bathroom cleaning option is missing.</p></li><li><span class="input-source">Apple App Store · synthetic</span><p>A bathroom-cleaning booking was cancelled.</p></li><li><span class="input-source">Exact duplicate</span><p>The first Google Play fixture, submitted again.</p></li></ol>
-        <p class="muted">A separate, one-record synthetic baseline is already classified. New inputs are classified by the actual model, not a preclassified substitute.</p>
+        <p class="muted">A separate, one-record synthetic baseline is already classified. New inputs are processed during each run.</p>
       </section>
-      <section class="execution-section"><h2>Run the workflow</h2><ol class="workflow"><li>Collect &amp; deduplicate</li><li>Classify safe synthetic inputs with AI</li><li>Validate labels &amp; exact excerpts</li><li>Publish &amp; retrieve isolated evidence</li></ol>
-        <button id="run" type="button">Run Discovery Engine <span aria-hidden="true">→</span></button><p id="status" role="status">Ready to execute. No model request starts on page load.</p>
-        <p class="muted">One bounded model request per run. Global budgets, a publication lock and isolated run storage protect against repeated execution abuse.</p>
+      <section class="execution-section"><h2>Run the workflow</h2><ol class="workflow"><li>Collect &amp; deduplicate</li><li>Classify synthetic inputs</li><li>Check labels &amp; supporting excerpts</li><li>Retrieve isolated evidence</li></ol>
+        <button id="run" type="button">Run Discovery Engine <span aria-hidden="true">→</span></button><p id="status" role="status">Ready. Classification starts only when you run the evaluation.</p>
+        <details><summary>Methodology</summary><p class="muted">Classification uses one bounded model request per run. Global budgets, a publication lock and isolated storage limit execution. Automated checks are not independent human verification.</p></details>
       </section>
     </div>
-    <section id="result" hidden><div class="section-head"><h2>Execution results</h2><span id="execution-state" class="environment"></span></div><div id="result-summary" class="result-summary"></div><div id="result-evidence"></div><details><summary>Recorded execution details</summary><pre id="output"></pre></details></section>
-    <details class="boundaries"><summary>What remains manual? What was collected previously?</summary><p>Production: local collection → explicit AI-input privacy approval → batched AI classification → validation → private publication → separate human public-release approval. Structural validation is not human semantic validation. Privacy approval is never inferred from regex screening.</p><p>Historical local Google Play collection returned 50 reviews: 41 new and 9 duplicates. Apple returned zero reviews; populated Apple extraction was not demonstrated. The 41 new real reviews remain pending privacy review and classification.</p><p>Each repeat starts a fresh isolated run. There is no workflow picker, arbitrary prompt input or live external scraping control. When hosted, this service is independent of the MacBook; a localhost instance still requires the MacBook.</p></details>
+    <section id="result" hidden><div class="section-head"><h2>Classification results</h2><span id="execution-state" class="environment"></span></div><div id="result-summary" class="result-summary"></div><div id="result-evidence"></div><details><summary>Research Details</summary><pre id="output"></pre></details></section>
+    <details class="boundaries"><summary>Dataset limitations &amp; publication boundaries</summary><p>This evaluation uses synthetic inputs only, separate from customer research. Automated schema and excerpt checks do not establish semantic accuracy or independent human verification.</p><p>Production inputs pass local privacy screening; unresolved exceptions are withheld. The public application serves a separately validated sanitized snapshot, published with owner authorization. Each evaluation starts a fresh isolated run, not production collection.</p></details>
   </main><footer>UC Intelligence · Customer evidence to product decisions</footer><script src="/demo.js"></script>
 </body></html>

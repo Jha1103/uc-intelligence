@@ -32,6 +32,7 @@ def sanitize_question(text):
     """
     from .explorer import codebook
     words = set('what are the biggest top largest most common reported customer problems complaints issues about compare how many reviews have been collected actual repeat rate ninety day evidence exists anything do customers report pricing beauty cleaning uc plus membership detan de tan facial support booking bookings cancelled increase should investigate service services why using alternatives positive negative only google play apple app store show original contradictory supports hypothesis coordination selection household category professional quality cleaning problems salon'.split())
+    words.update('trustpilot reddit competitor benchmarks benchmark investor disclosures disclosure earnings annotations considered consideration recommendations recommended recommendation intention intended choice chosen actually chose cohorts cohort categories scope clarity unclear unexpected charges behaviour'.split())
     from . import queries
     for key, values in queries.available_filter_values().items():
         if isinstance(values, list):
