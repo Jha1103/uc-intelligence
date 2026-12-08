@@ -280,6 +280,14 @@ def answer(bot, question, context=None):
             operation['base_ids']=literal_ids[operation['frame']]
     if frames==['reddit'] and re.search(r'consider',q):
         operations=[{'frame':'reddit','filters':{'uc_considered':1},'base_ids':sources.count('reddit',{'frame':'demand_request'})['evidence_ids'],'group_by':'semantic_consideration'}]
+    elif frames==['reddit'] and re.search(r'local|technician|choos',q):
+        operations=[{'frame':'reddit','filters':{'semantic_recommendation':'alternative_recommended'},'group_by':'semantic_recommendation','label':'Reddit · alternative-provider recommendations'},
+                    {'frame':'reddit','filters':{'semantic_actual_choice':'alternative_chosen'},'group_by':'semantic_actual_choice','label':'Reddit · saved actual-choice labels'}]
+    for operation in operations:
+        base=literal_ids.get(operation['frame'])
+        if base is None and not explicit:base=inherited.get('review_ids')
+        if base is not None:
+            operation['base_ids']=[rid for rid in base if rid in operation['base_ids']] if operation.get('base_ids') is not None else base
     # Optional model interpretation only for topics the vocabulary cannot map.
     # It receives schema/enum metadata, never customer text or raw questions.
     topic=q
@@ -300,7 +308,7 @@ def answer(bot, question, context=None):
         except (GeminiError,ValueError,KeyError,TypeError,queries.InvalidFilterError):pass
     results=[execute(operation,bot.db_path) for operation in operations]
     prose=[];support=[]
-    for result in results:
+    for result_index,result in enumerate(results):
         frame=result['frame']; n=result['numerator'];d=result['denominator']
         label=NAMES[frame]
         if 'pric' in q or 'charg' in q:
@@ -311,7 +319,11 @@ def answer(bot, question, context=None):
                 prose.append(f"Only {classified}/{known[frame]['record_count']} Trustpilot records have supplementary classifications. Missing or unknown labels are not evidence of no pricing problem; supplied price-change labels are a different field.")
         elif frame=='benchmark':prose.append(f"Collected {n} competitor benchmark records. They document company interventions and reported outcomes, not Urban Company customer effects.")
         elif frame=='ir_categories':prose.append(f"Investor disclosures include {n}/{d} category records reporting super-categories per retained consumer. This is lifetime adoption among retained users, not a 90-day transition or an all-customer rate.")
-        elif frame=='reddit' and re.search(r'local|technician|choos',q):prose.append(f"The {n} Reddit conversations distinguish recommendations from actual provider choice. Advice and consideration do not establish a completed booking; unknown choices remain unknown.")
+        elif frame=='reddit' and re.search(r'local|technician|choos',q):
+            if 'semantic_recommendation' in operations[result_index].get('filters',{}):
+                prose.append(f"{n}/{d} Reddit conversations carry alternative-provider recommendation labels. This captures advice, not a completed booking.")
+            else:
+                prose.append(f"{n}/{d} carry saved alternative-provider actual-choice labels. These labels have an unresolved source-check discrepancy and are not verified booking outcomes. Unknown choices remain unknown; the derived public layer does not establish detailed reasons for choosing a local technician.")
         else:prose.append(f"{label}: {n}/{d} source records in the retrieved population.")
         meaningful=[r for r in result['rows'] if not r['is_missing_classification']]
         if meaningful:prose.append('Observed labels: '+', '.join(f"{r['value']} ({r['count']})" for r in meaningful[:5])+'.')
@@ -319,9 +331,9 @@ def answer(bot, question, context=None):
             prose.extend(r['review_text'] for r in result['records'][:2])
         support.extend(result['records'])
     if len(frames)>1:prose.append('These definitions and sampling frames differ. Counts are compared side by side, not pooled into a rate or ranked as equivalent prevalence.')
-    for i,r in enumerate(results):r.update(result_id=f'C{i+1}',label=NAMES[r['frame']])
+    for i,r in enumerate(results):r.update(result_id=f'C{i+1}',label=operations[i].get('label',NAMES[r['frame']]))
     result=respond(' '.join(prose),selected_frames=frames,corpus_results=results,quantitative_results=results,
-        matching_review_ids=[i for r in results for i in r['evidence_ids']],supporting_reviews=support[:12],
+        matching_review_ids=list(dict.fromkeys(i for r in results for i in r['evidence_ids'])),supporting_reviews=support[:12],
         active_filters={'source_scope':inherited if not explicit and inherited else {'evidence_frame':frames[-1]}} if len(frames)==1 else {},
         limitations=[known[f]['limitations'][0] for f in frames],research_plan=operations)
     if len(results)==1:

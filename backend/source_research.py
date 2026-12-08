@@ -91,7 +91,7 @@ def count(frame, filters=None, denominator_filters=None, db_path=None, base_ids=
                 'unknown_date_or_period': coverage[0] - coverage[1],
                 'status': 'unavailable' if d == 0 else 'observed' if n else 'zero',
                 'unit': 'annotations of existing reviews' if frame == 'pricing' else 'source records, not unique customers',
-                'limitations': meta['limitations'].get(frame, 'Identified available letters, earnings transcripts, DRHP and RHP only; supporting releases are not additional core documents. Two statutory documents remain unavailable.')}
+                'limitations': meta['limitations'].get(frame, 'Identified available letters, earnings transcripts, DRHP and RHP only; supporting releases are not additional core documents. Unavailable inventory entries are excluded.')}
     finally:
         c.close()
 
