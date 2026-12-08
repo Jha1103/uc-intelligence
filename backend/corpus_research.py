@@ -260,6 +260,8 @@ def answer(bot, question, context=None):
         return respond(f"The corpus contains {c['customer_review_records']:,} customer review records, including {c['app_review_records']:,} app reviews. {text}. Pricing annotations link to existing app reviews; conversations, benchmarks and investor records are separate evidence types.",research_catalog=c,selected_frames=[f['id'] for f in c['frames'] if f['available']])
     literal_ids=referenced_ids(question)
     frames=explicit or list(literal_ids) or ([inherited['evidence_frame']] if inherited.get('evidence_frame') else [])
+    if frames==['customer_reviews']:
+        frames=['app_reviews','trustpilot']
     if re.search(r'\bthose\b',q) and not inherited and not any(f in sources.FRAMES for f in explicit):
         return None  # Existing app-review population follow-ups retain their IDs.
     if not frames:return None
@@ -334,7 +336,7 @@ def answer(bot, question, context=None):
     for i,r in enumerate(results):r.update(result_id=f'C{i+1}',label=operations[i].get('label',NAMES[r['frame']]))
     result=respond(' '.join(prose),selected_frames=frames,corpus_results=results,quantitative_results=results,
         matching_review_ids=list(dict.fromkeys(i for r in results for i in r['evidence_ids'])),supporting_reviews=support[:12],
-        active_filters={'source_scope':inherited if not explicit and inherited else {'evidence_frame':frames[-1]}} if len(frames)==1 else {},
+        active_filters={'source_scope':inherited if not explicit and inherited else {'evidence_frame':frames[-1]}} if len(frames)==1 or (not explicit and inherited.get('evidence_frame')=='customer_reviews') else {},
         limitations=[known[f]['limitations'][0] for f in frames],research_plan=operations)
     if len(results)==1:
         result.update({k:results[0][k] for k in ('numerator','denominator','percentage')})

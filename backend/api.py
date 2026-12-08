@@ -284,6 +284,8 @@ def health() -> dict:
 @app.get("/api/dataset")
 def dataset() -> dict:
     result=queries.dataset_summary()
+    result['application_revision']=hashlib.sha256(Path(__file__).read_bytes()+(Path(__file__).parent/'corpus_research.py').read_bytes()).hexdigest()
+    result['deployment_commit']=os.environ.get('VERCEL_GIT_COMMIT_SHA')
     from .research_catalog import catalog
     result['research_catalog']=catalog()
     result['classification_evaluation']=result['research_catalog']['classification_evaluation']
