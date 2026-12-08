@@ -89,8 +89,8 @@
         <div class="home-grid">
           <div class="home-main">
             <span class="eyebrow">Evidence, not assumptions</span>
-            <h1 class="display">Customer evidence. Clearer decisions.</h1>
-            <p class="lede">Explore what customers report, understand the patterns, and trace every finding back to its evidence.</p>
+            <h1 class="display">A clearer view of<br>the customer.</h1>
+            <p class="lede">One research workspace. Every source in context. Explore customer signals, compare the evidence, and trace a finding to its origin.</p>
 
             <form class="composer-card" id="home-form" autocomplete="off">
               <textarea id="home-input" rows="3" aria-label="Research question input"
@@ -119,6 +119,8 @@
             <details class="dataset-details"><summary>Methodology &amp; dataset details</summary><article id="stat-dataset"><div class="sk" style="height:150px"></div></article></details>
           </aside>
         </div>
+        <section class="corpus-overview" aria-label="Integrated research sources"><div class="section-head"><div><span class="eyebrow">The research collection</span><h2>Different sources. A fuller picture.</h2></div><span class="muted">Separate evidence frames · never pooled rates</span></div><div id="home-source-grid" class="source-grid"></div></section>
+        <section id="home-evaluation" class="evaluation-feature" aria-label="Classification Evaluation"></section>
       </section>
 
       <!-- ===== Conversational research workspace ===== -->
@@ -153,6 +155,7 @@
       <section id="view-evidence" class="view research-page" hidden>
         <header class="page-heading"><div><h1>Evidence Library</h1><p class="muted">Original statements and existing research classifications, kept distinct.</p></div>
           <button class="btn-dark" id="library-ask" type="button">Investigate matching evidence</button></header>
+        <nav id="library-source-nav" class="source-nav" aria-label="Evidence sources"></nav>
         <div class="library-grid"><div class="library-main">
           <form class="explorer-filters" id="library-form">
             <label class="search-label">Search feedback<input id="library-search" type="search" placeholder="Search customer statements…"></label>
@@ -171,7 +174,9 @@
       </section>
       <section id="view-insights" class="view research-page" hidden>
         <header class="page-heading"><div><h1>Research Insights</h1><p class="muted">Research findings and coverage, with links to supporting evidence. Not a measure of retention.</p></div><button class="btn-dark" id="insights-ask" type="button">Ask Intelligence</button></header>
-         <div id="insights-summary" class="coverage-strip"></div>
+          <div id="insights-summary" class="coverage-strip"></div>
+          <nav id="insights-source-nav" class="source-nav" aria-label="Insight sources"></nav>
+          <section id="insights-evaluation" class="evaluation-feature" aria-label="Classification Evaluation"></section>
          <form id="insights-form" class="insight-scope"><div><span class="section-label">Analytical scope</span><div id="insights-filters" class="filter-controls"></div></div><button type="submit" class="btn-ghost">Update scope</button></form>
         <div id="insights-problems" class="insights-grid"></div>
         <section class="card"><div class="section-head"><h2>Category comparison</h2><span class="muted">Complete classified populations by default</span></div><div id="comparison-controls" class="filter-controls"></div><div id="insights-comparison" class="insights-grid"></div><p class="muted">Source and rating filters apply to both categories. InstaHelp and Native remain separate categories/scopes; none is treated as a qualifying core-service anchor.</p></section>

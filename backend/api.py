@@ -159,6 +159,9 @@ def library_filters():
 @app.post("/api/library/search")
 def library_search(req: LibraryRequest):
     try:
+        if req.selection.get('evidence_frame') == 'customer_reviews':
+            from .corpus_research import customer_library
+            return customer_library(req.selection, req.limit, req.offset)
         if req.selection.get('evidence_frame'):
             from . import source_research
             return source_research.library(req.selection, req.limit, req.offset)
@@ -171,6 +174,13 @@ def library_search(req: LibraryRequest):
 def library_record(review_id: str, evidence_frame: str | None = None):
     try:
         if evidence_frame:
+            if evidence_frame in ('app_reviews','google_play','apple_app_store'):
+                return explorer.display_review(review_id)
+            if evidence_frame == 'customer_reviews':
+                from . import source_research
+                if review_id not in source_research.count('trustpilot')['evidence_ids']:
+                    return explorer.display_review(review_id)
+                evidence_frame = 'trustpilot'
             from . import source_research
             rows = source_research.records(evidence_frame, [review_id])
             if not rows:
@@ -185,18 +195,44 @@ def library_record(review_id: str, evidence_frame: str | None = None):
 
 @app.get("/api/insights/methodology")
 def insights_methodology():
-    return explorer.methodology()
+    from .research_catalog import catalog
+    return {**explorer.methodology(), 'research_catalog': catalog()}
+
+
+@app.get('/api/research/catalog')
+def research_catalog():
+    from .research_catalog import catalog
+    return catalog()
+
+
+class ResearchQueryRequest(BaseModel):
+    model_config = {'extra': 'forbid'}
+    operations: list[dict] = Field(min_length=1, max_length=4)
+
+
+@app.post('/api/research/query')
+def structured_research(req: ResearchQueryRequest):
+    from .corpus_research import execute
+    try:
+        return {'results': [execute(operation) for operation in req.operations]}
+    except queries.InvalidFilterError as error:
+        raise HTTPException(422, str(error))
 
 
 @app.post("/api/insights")
 def insights_data(req: InsightsRequest):
     try:
         if req.filters.get('evidence_frame'):
-            from . import source_research
+            from . import source_research, corpus_research
             frame = req.filters['evidence_frame']
             filters = {k: v for k, v in req.filters.items() if k != 'evidence_frame'}
-            return {'source_evidence': source_research.count(frame, filters),
-                    'records': source_research.records(frame, source_research.count(frame, filters)['evidence_ids'][:5])}
+            if frame == 'overview':
+                from .research_catalog import catalog
+                return {'research_catalog': catalog()}
+            result = corpus_research.insights(frame, filters)
+            if frame in source_research.FRAMES:
+                result.update(source_evidence=source_research.count(frame, filters), records=result['population']['records'])
+            return result
         return explorer.insights(req.filters, req.categories)
     except queries.InvalidFilterError:
         raise HTTPException(422, "Invalid analytical scope")
@@ -248,6 +284,13 @@ def health() -> dict:
 @app.get("/api/dataset")
 def dataset() -> dict:
     result=queries.dataset_summary()
+    from .research_catalog import catalog
+    result['research_catalog']=catalog()
+    result['classification_evaluation']=result['research_catalog']['classification_evaluation']
+    from .source_research import database as supplementary_database
+    supplement_manifest=supplementary_database().parent/'supplement_manifest.json'
+    if supplement_manifest.is_file():
+        result['supplementary_sources']=json.loads(supplement_manifest.read_text())
     from . import public_release
     if public_release.enabled():result['public_release']=public_release.manifest()
     from .evidence_coverage import coverage
@@ -312,7 +355,8 @@ def chat(req: ChatRequest) -> JSONResponse:
             if shared_limits.enabled()and shared_limits.LAST_STATUS.get()=='redis_unavailable':
                 raise HTTPException(503,'Shared request-budget service unavailable; privacy and limits remain enforced.')
             raise HTTPException(429,'Research request budget reached; retry later.')
-        req.question=sanitize_question(req.question)
+        # Routing/SQL stay local and retain the current question. Sanitization is
+        # applied at the model boundary, not before local source recognition.
         scope=(req.context or {}).get('library_scope')
         source_scope=(req.context or {}).get('source_scope')
         if isinstance(scope, dict) and scope.get('evidence_frame'):
@@ -322,7 +366,11 @@ def chat(req: ChatRequest) -> JSONResponse:
         else:
             req.context={'library_scope':{'review_ids':explorer.validate_ids(scope.get('review_ids'))}}if isinstance(scope,dict)and scope.get('review_ids')is not None else None
     try:
-        if req.context and "library_scope" in req.context and not req.context['library_scope'].get('evidence_frame'):
+        from .corpus_research import answer as corpus_answer
+        corpus = corpus_answer(get_chatbot(), req.question, req.context)
+        if corpus is not None:
+            result = corpus
+        elif req.context and "library_scope" in req.context and not req.context['library_scope'].get('evidence_frame'):
             from .research import research_answer, clearly_unrelated, scope_response
             scope = explorer.population(req.context["library_scope"])
             bot = get_chatbot()
@@ -340,7 +388,8 @@ def chat(req: ChatRequest) -> JSONResponse:
         m=public_release.manifest()
         for field in ('supporting_reviews','contradictory_evidence'):
             result[field]=[r for r in result.get(field,[])if r.get('excerpt')or r.get('evidence_excerpt') or (r.get('frame') and r.get('text_release_status')=='derived_only_no_customer_text')]
-        result.setdefault('important_limitations',[]).append(f"Public evidence text is available for {m['approved_text_records']} of {m['total_review_records']} records; other text is withheld pending human privacy approval. Analytical denominators are unchanged.")
+        if not result.get('corpus_results') and not result.get('research_catalog') and not result.get('evaluation'):
+            result.setdefault('important_limitations',[]).append(f"Privacy-screened app-review statements are available for {m['approved_text_records']} of {m['total_review_records']} records. Unresolved text exceptions are withheld; analytical denominators are unchanged.")
         result['public_release']={'approved_text_records':m['approved_text_records'],'withheld_text_records':m['withheld_text_records']}
         from .evidence_coverage import coverage
         result['evidence_coverage']=coverage()

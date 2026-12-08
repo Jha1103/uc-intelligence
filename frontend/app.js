@@ -238,12 +238,46 @@ function buildSuggested() {
   }
 }
 
+function sourceTiles(c, action) {
+  return c.frames.filter(f=>f.id!=='app_reviews').map(f=>el('button',{class:'source-tile',attrs:{type:'button','data-source':f.id},disabled:!f.available,on:{click:()=>action ? action(f) : openLibrary(f.selection,f.display_name)}},[
+    el('div',{class:'tile-type',text:humanize(f.evidence_type)}),el('div',{class:'tile-head'},[el('span',{class:'tile-title',text:f.display_name}),el('strong',{class:'tile-count',text:f.available?int(f.record_count):'—'})]),
+    el('p',{class:'tile-note',text:!f.available?'Unavailable in this build':f.classification.classified!==null?`${int(f.classification.classified)} classified · ${int(f.record_count)} records`:'Structured evidence · separate source frame'}),
+  ]));
+}
+
+function renderEvaluationFeature(target,e){
+  target.replaceChildren();
+  if(!e?.available){target.append(el('p',{text:'Classification Evaluation is unavailable in this build.'}));return;}
+  const open=()=>{showView('evaluation');loadClassificationEvaluation();};
+  target.append(el('div',{class:'section-head'},[el('h2',{text:'Classification Evaluation'}),el('button',{class:'link',text:'Explore evaluation →',attrs:{type:'button'},on:{click:open}})]));
+  const kpis=el('div',{class:'evaluation-kpis'});
+  for(const [label,value,note] of [
+    ['Evaluation Sample',int(e.reference_records),'reference records'],
+    ['Classification Agreement',pct(e.overall_agreement.agreement*100),`${e.overall_agreement.agreed}/${e.overall_agreement.compared} comparable fields`],
+    ['Evidence Matching',`${e.evidence_grounding.exact_matches}/${e.evidence_grounding.references}`,'literal reference excerpt matches'],
+  ])kpis.append(el('button',{attrs:{type:'button'},on:{click:open}},[el('span',{text:label}),el('strong',{text:value}),el('span',{text:note})]));
+  target.append(kpis,el('p',{text:'AI-assisted supplied references · not independently validated accuracy. Literal matching is not semantic correctness.'}));
+}
+
 function renderDatasetCards() {
   const d = state.dataset;
   const total = $('stat-total');
   const sources = $('stat-sources');
   const meta = $('stat-dataset');
   if (!d) return;
+  if(d.research_catalog){
+    const c=d.research_catalog;
+    total.replaceChildren(el('div',{class:'rail-label',text:'Customer review records'}),el('button',{class:'metric-lg',text:int(c.customer_review_records),attrs:{type:'button','aria-label':'Browse all customer review records'},on:{click:()=>openLibrary({evidence_frame:'customer_reviews'},'Customer reviews · app stores and Trustpilot')}}),el('p',{class:'muted',text:'App stores + Trustpilot. Records, not unique customers.'}));
+    sources.replaceChildren(el('div',{class:'headline-sm',text:'Review platforms'}));
+    for(const f of c.frames.filter(f=>['google_play','apple_app_store','trustpilot'].includes(f.id)))sources.append(el('button',{class:'stat-row',attrs:{type:'button'},on:{click:()=>openLibrary(f.selection,f.display_name)}},[el('span',{text:f.display_name}),el('strong',{text:int(f.record_count)})]));
+    $('home-source-grid').replaceChildren(...sourceTiles(c));
+    renderEvaluationFeature($('home-evaluation'),c.classification_evaluation);
+    meta.replaceChildren(el('p',{class:'muted',text:c.review_total_definition}),el('p',{class:'muted',text:'Independent human-validation coverage is separate from assisted reference agreement. Classifications remain provisional.'}));
+    $('rail-total').textContent=`${int(c.customer_review_records)} customer reviews`;
+    $('rail-last-review').textContent=`${c.frames.filter(f=>f.id!=='app_reviews'&&f.available).length} source collections · reference evaluation available`;
+    $('rail-version').textContent=d.dataset_version;
+    return;
+  }
 
   total.textContent = '';
   total.append(
@@ -303,13 +337,13 @@ async function loadDataset() {
         `Public release: ${int(release.approved_text_records)} approved review texts; ${int(release.withheld_text_records)} withheld pending privacy review. Analytical denominators retain all ${int(release.total_review_records)} classified records. IDs are public pseudonyms; dates have month precision.`})]));
     }
     renderDatasetCards();
-    if(state.dataset.evidence_coverage){
+    if(state.dataset.evidence_coverage && !state.dataset.research_catalog){
       const c=state.dataset.evidence_coverage;
       $('stat-total').append(el('p',{class:'muted',text:`${int(c.approved_public_statements)} released public statements · ${int(c.withheld_statements)} withheld`}));
       $('rail-total').textContent=`${int(c.classified_reviews)} classified · ${int(c.approved_public_statements)} public`;
     }
-    const n = state.dataset.total_reviews;
-    $('chip-reviews').textContent = `${int(n)} reviews`;
+    const n = state.dataset.research_catalog?.customer_review_records ?? state.dataset.total_reviews;
+    $('chip-reviews').textContent = `${int(n)} customer reviews`;
     if (!state.dataset.human_reviewed_reviews) $('chip-provisional').hidden = false;
   } catch (err) {
     for (const id of ['stat-total', 'stat-sources', 'stat-dataset']) {
@@ -458,7 +492,41 @@ function citationList(items, className) {
   return block;
 }
 
+function corpusAnswerCard(r){
+  const card=el('article',{class:'answer corpus-answer',attrs:{'data-answer-mode':'corpus'}});
+  card.append(el('p',{class:'prose',text:r.answer}));
+  if(r.source_summary)card.append(inspectButton(r.source_summary.selection,r.source_summary.display_name,'Browse source records →'));
+  if(r.research_catalog){
+    const grid=el('div',{class:'source-grid'});grid.append(...sourceTiles(r.research_catalog));card.append(grid);
+  }
+  if(r.evaluation)renderEvaluationFeature(card.appendChild(el('section',{class:'evaluation-feature'})),r.evaluation);
+  const citations=el('div',{class:'inline-citations'});
+  const citeRecords=[...(r.corpus_results || []).flatMap(result=>result.records.slice(0,1)),...(r.supporting_reviews || [])].filter((record,index,all)=>all.findIndex(x=>x.review_id===record.review_id)===index).slice(0,6);
+  for(const [i,record] of citeRecords.entries())citations.append(el('button',{class:'cite-id',text:`${i+1} · ${humanize(record.source)}`,attrs:{type:'button','data-citation-frame':record.frame,'data-citation-id':record.review_id},on:{click:()=>openRecord(record.review_id,record.frame)}}));
+  if(citations.childNodes.length)card.append(citations);
+  for(const result of r.corpus_results || []){
+    const section=el('section',{class:'source-result'},[el('div',{class:'section-head'},[el('h3',{text:result.label}),inspectButton(result.selection,result.label,`${int(result.numerator)} records →`)]),el('p',{class:'muted',text:`${int(result.numerator)} matching records / ${int(result.denominator)} source records. ${result.definition}`})]);
+    if(result.rows?.length)section.append(sqlBars({rows:result.rows.slice(0,10)},row=>{
+      const selection={...result.selection,review_ids:row.evidence_ids || result.evidence_ids};
+      if(!row.evidence_ids && result.group_by)selection.filters={...selection.filters,[result.group_by]:row.value};
+      openLibrary(selection,`${result.label} · ${humanize(row.value)}`);
+    }));
+    if(['benchmark','ir_metrics','ir_categories','ir_cohorts','ir_documents'].includes(result.frame)){
+      const records=el('details',{class:'source-records'},[el('summary',{text:'Reported findings and source references'})]);
+      for(const record of result.records || [])records.append(el('article',{class:'source-record-preview'},[el('p',{text:record.review_text}),el('button',{class:'link',text:'Inspect source record →',attrs:{type:'button'},on:{click:()=>openRecord(record.review_id,record.frame)}})]));
+      section.append(records);
+    }
+    card.append(section);
+  }
+  if((r.supporting_reviews || []).length)card.append(el('button',{class:'link',text:'Open evidence drawer →',attrs:{type:'button'},on:{click:()=>{state.evidenceOpen=true;renderEvidence();}}}));
+  const details=el('details',{class:'research-details limitations'},[el('summary',{text:'Methodology, query details & limitations'})]);
+  for(const text of r.limitations || [])if(typeof text==='string'&&text.trim())details.append(el('p',{class:'muted',text}));
+  details.append(el('pre',{class:'research-trace',text:JSON.stringify((r.corpus_results || []).map(x=>({frame:x.frame,provenance:x.sql_provenance})),null,2)}));card.append(details);
+  return card;
+}
+
 function answerCard(msg) {
+  if(msg.response?.answer_type==='corpus')return corpusAnswerCard(msg.response);
   const card = el('article', { class: 'answer' });
 
   if (msg.error) {
@@ -735,7 +803,7 @@ function evidenceCard(item, kind, index = 0) {
   if (id) {
     meta.append(el('button', {
       class: 'ev-id', text: `${kind === 'contra' ? 'Contradictory source' : 'Source'} ${index + 1}`, attrs: { type: 'button', 'aria-label': `Open review ${id}`, title:id },
-      on: { click: () => openRecord(id) },
+      on: { click: () => openRecord(id,item.frame) },
     }));
   }
   meta.append(el('span', {
@@ -744,7 +812,7 @@ function evidenceCard(item, kind, index = 0) {
       .filter(Boolean).join(' · '),
   }));
   card.append(meta);
-  card.append(el('p', { class: 'ev-excerpt', text: item.frame ? `Derived evidence: ${item.review_text}` : `“${redact(item.excerpt, 300)}”` }));
+  card.append(el('p', { class: 'ev-excerpt', text: item.text_release_status==='derived_only_no_customer_text' ? `Derived evidence: ${item.review_text}` : `“${redact(item.excerpt, 300)}”` }));
   const tags = el('div', { class: 'tags' });
   card.append(tags);
   if (id && !item.frame) {
@@ -864,6 +932,9 @@ function recordView(rec) {
   const wrap = el('div', { class: 'record' });
   if(rec.frame){
     wrap.append(el('h3',{text:'Research findings'}),el('p',{text:rec.review_text}));
+    const attributes=el('dl');
+    for(const [key,value] of Object.entries(rec.source_attributes || {}))if(value!==null && value!==undefined && value!=='')attributes.append(kvRow(humanize(key),String(value)));
+    wrap.append(attributes);
     const details=el('details',{class:'record-technical'},[el('summary',{text:'Research Details'}),el('p',{text:'Derived classifications, not a customer quotation. Labels are provisional; unknown is not no. Original customer text is not redistributed.'}),el('p',{text:JSON.stringify(rec.source_attributes)})]);
     if(rec.source_verification){
       wrap.append(el('p',{text:'Source verification: '+(rec.source_verification.retrieval_mode==='direct_page_visible_comments'?'direct page and visible comments':'indexed post and visible comments')+' · independent human verification pending.'}));
@@ -914,12 +985,12 @@ function recordView(rec) {
   return wrap;
 }
 
-async function openRecord(id) {
+async function openRecord(id, explicitFrame) {
   const body = openModal('Evidence record', 'Customer statement · classifications · provenance');
   $('modal-sub').dataset.reviewId=id;
   body.append(el('div', { class: 'sk', style: 'height:180px' }));
   try {
-    const frame=state.view==='evidence' ? librarySelection().evidence_frame : threadMessages().filter(m=>m.response?.source_provenance).at(-1)?.response?.source_provenance?.frame;
+    const frame=explicitFrame || (state.view==='evidence' ? librarySelection().evidence_frame : threadMessages().filter(m=>m.response?.source_provenance).at(-1)?.response?.source_provenance?.frame);
     const rec = frame ? await api(`/api/library/records/${encodeURIComponent(id)}?evidence_frame=${encodeURIComponent(frame)}`) : state.view === 'evidence' ? await api(`/api/library/records/${encodeURIComponent(id)}`) : await getReview(id);
     body.textContent = '';
     body.append(recordView(rec));

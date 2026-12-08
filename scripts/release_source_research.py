@@ -14,15 +14,16 @@ import shutil
 import sqlite3
 from urllib.parse import urlsplit, urlunsplit
 
-from backend.source_research import DEFAULT_DB, FRAMES, count, semantic_fields
+from backend.source_research import DEFAULT_DB, FRAMES, count, semantic_fields, relation
 
 VERSION = 'uc-supplementary-semantic-v1'
 VERIFICATION_FIELDS = ('thread_id', 'source_url', 'retrieval_mode', 'verification_date', 'reviewer_type', 'human_review_status', 'reconciliation_status')
 EXTRA = {'trustpilot': ('source_url',), 'reddit': ('source_url',),
-         'benchmark': ('source_urls', 'observed'),
+         'benchmark': ('source_urls', 'title', 'observed'),
          'ir_metrics': ('value', 'metric_definition', 'pdf_page', 'page_url', 'source_url'),
          'ir_cohorts': ('value', 'metric_definition', 'pdf_page', 'page_url', 'source_url'),
-         'ir_categories': ('value', 'metric_definition', 'pdf_page', 'page_url', 'source_url'), 'pricing': ()}
+         'ir_categories': ('value', 'metric_definition', 'pdf_page', 'page_url', 'source_url'), 'pricing': (),
+         'ir_documents': ('document_name', 'url', 'pages')}
 
 
 def source_link(value):
@@ -46,15 +47,16 @@ def build(output, db=DEFAULT_DB):
     for frame, (table, identity, allowed, date) in FRAMES.items():
         fields = list(dict.fromkeys((identity, *allowed, date, *EXTRA[frame])))
         dst.execute(f'CREATE TABLE {table} (' + ','.join(f'"{field}"' for field in fields) + ')')
-        for row in src.execute(f'SELECT * FROM {table}'):
+        source_table = relation(frame, src)[0] if frame == 'ir_documents' else table
+        for row in src.execute(f'SELECT * FROM {source_table}'):
             values = []
             for key in fields:
                 val = row[key]
-                if key in ('source_url', 'page_url', 'source_urls'):
+                if key in ('source_url', 'page_url', 'source_urls', 'url'):
                     val = source_link(val)
                 if key == 'metric_definition' and val:
                     val = val[:240]
-                if key == 'observed' and val:
+                if key in ('observed', 'title') and val:
                     val = val[:240]
                 values.append(val)
             dst.execute(f'INSERT INTO {table} VALUES (' + ','.join('?' for _ in fields) + ')', values)
@@ -97,8 +99,8 @@ def verify(output):
         raise ValueError('supplement_checksum')
     c = sqlite3.connect(f'file:{db}?mode=ro', uri=True)
     tables = {r[0] for r in c.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-    expected = {v[0] for v in FRAMES.values()} | {'semantic_labels', 'integration_metadata'}
-    if tables - {'source_verifications'} != expected:
+    expected = {v[0] for f,v in FRAMES.items() if f != 'ir_documents'} | {'semantic_labels', 'integration_metadata'}
+    if tables - {'source_verifications', 'ir_documents'} != expected:
         raise ValueError('supplement_table_allowlist')
     if 'source_verifications' in tables:
         if {r[1] for r in c.execute('PRAGMA table_info(source_verifications)')} != set(VERIFICATION_FIELDS):
@@ -111,9 +113,18 @@ def verify(output):
             raise ValueError('source_verification_reconciliation_status')
     forbidden = {'review_text', 'title', 'source_review_id', 'canonical_id', 'text_as_supplied', 'receipt_json', 'post_evidence_summary', 'comment_evidence_summary', 'input_sha256', 'model'}
     for frame, (table, identity, allowed, date) in FRAMES.items():
+        if frame == 'ir_documents' and table not in tables:
+            continue  # Existing verified seven-frame releases remain valid.
         columns = {r[1] for r in c.execute(f'PRAGMA table_info({table})')}
-        if columns & forbidden or columns != {identity, *allowed, date, *EXTRA[frame]}:
+        expected_columns={identity, *allowed, date, *EXTRA[frame]}
+        # A research-authored experiment name is not a customer review title.
+        # Older verified supplements did not project this optional derived field.
+        frame_forbidden=forbidden-{'title'} if frame=='benchmark' else forbidden
+        if frame=='benchmark' and 'title' not in columns:expected_columns.discard('title')
+        if columns & frame_forbidden or columns != expected_columns:
             raise ValueError('supplement_column_allowlist')
+        if frame=='benchmark' and 'title' in columns and c.execute('SELECT COUNT(*) FROM competitor_experiments WHERE LENGTH(title)>240').fetchone()[0]:
+            raise ValueError('benchmark_title_too_long')
         if count(frame, db_path=db)['denominator'] != manifest['counts'][frame]:
             raise ValueError('supplement_count')
     for labels, in c.execute('SELECT labels_json FROM semantic_labels'):

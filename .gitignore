@@ -10,6 +10,7 @@
 !/backend/answer_quality.py
 !/backend/api.py
 !/backend/chatbot.py
+!/backend/corpus_research.py
 !/backend/deidentification.py
 !/backend/evaluator.py
 !/backend/evidence_coverage.py
@@ -22,6 +23,7 @@
 !/backend/queries.py
 !/backend/reference_evaluation.py
 !/backend/research.py
+!/backend/research_catalog.py
 !/backend/shared_limits.py
 !/backend/snapshots.py
 !/backend/source_research.py

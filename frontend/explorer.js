@@ -12,8 +12,10 @@ const LIBRARY_FIELDS = {
 
 function sourceControls() {
   const active=!!$('lib-evidence-frame')?.value;
-  for(const key of Object.keys(LIBRARY_FIELDS)) if($(`lib-${key}`))$(`lib-${key}`).disabled=active;
+  for(const key of Object.keys(LIBRARY_FIELDS)) if($(`lib-${key}`)){$(`lib-${key}`).disabled=active;$(`lib-${key}`).closest('label').hidden=active;}
   for(const id of ['library-search','library-from','library-to','library-sort','lib-relationship'])if($(id))$(id).disabled=active;
+  $('library-search').closest('label').hidden=active;
+  document.querySelector('.advanced-filters').hidden=active;
 }
 
 function selectControl(id, label, values, onChange) {
@@ -30,17 +32,19 @@ async function ensureExplorer() {
   if (!explorerState.ready) explorerState.ready = api('/api/library/filters').then(values => {
     explorerState.values = values;
     const sourceFields=el('div',{attrs:{id:'supplement-source-fields'}});
-    const frameControl=selectControl('lib-evidence-frame','Evidence frame',values.evidence_frame,()=>{
+    const frameControl=selectControl('lib-evidence-frame','Evidence frame',['customer_reviews',...values.evidence_frame],()=>{
       sourceFields.replaceChildren();
       const frame=$('lib-evidence-frame').value;
       for(const [key,options] of Object.entries(values.source_filters?.[frame] || {})) sourceFields.append(selectControl(`sup-${key}`,humanize(key),options.filter(v=>v!==null)));
       explorerState.page=0;explorerState.selection={};explorerState.selectedIds.clear();
       sourceControls();
+      loadLibrary();
     });
     $('library-filters').append(frameControl,sourceFields);
-    $('insights-filters').append(selectControl('ins-evidence-frame','Evidence frame',values.evidence_frame,()=>{
+    $('insights-filters').append(selectControl('ins-evidence-frame','Evidence frame',['overview','app_reviews','google_play','apple_app_store',...values.evidence_frame],()=>{
       const active=!!$('ins-evidence-frame').value;
       for(const id of ['ins-source','ins-rating','ins-service_categories_contains','compare-0','compare-1'])if($(id))$(id).disabled=active;
+      configureInsightFilters();loadInsights();
     }));
     const primary=['source','service_categories_contains','rating','research_tags_contains'];
     for (const [key, label] of Object.entries(LIBRARY_FIELDS)) $(primary.includes(key) ? 'library-filters' : 'library-advanced').append(selectControl(`lib-${key}`, label, values[key]));
@@ -66,6 +70,7 @@ async function openLibrary(selection, label) {
   try {
     await ensureExplorer();
     explorerState.selection = structuredClone(selection || {});
+    renderSourceNavigation('library-source-nav',selection?.evidence_frame || selection?.filters?.source || 'app_reviews');
     explorerState.selectedIds.clear();
     explorerState.label = label || '';
     $('lib-evidence-frame').value=selection?.evidence_frame || '';
@@ -91,7 +96,7 @@ function librarySelection() {
   const frame=$('lib-evidence-frame').value;
   if(frame){
     const selection={evidence_frame:frame,filters:{}};
-    for(const [key,options] of Object.entries(explorerState.values.source_filters[frame])){
+    for(const [key,options] of Object.entries(explorerState.values.source_filters[frame] || {})){
       const raw=$(`sup-${key}`).value;
       if(raw!=='')selection.filters[key]=options.find(v=>String(v)===raw) ?? raw;
     }
@@ -188,14 +193,14 @@ function metricCard(title, value, note, dark) {
 function sqlBars(group, onRow) {
   const wrap = el('div', {class: 'sql-bars'});
   for (const row of group.rows) {
-    const label = row.is_missing_classification ? 'Unknown / missing classification' : humanize(row.value);
+    const label = row.value===null ? 'Unclassified / unavailable' : humanize(row.value);
     const line = analyticalRow(label,row,onRow ? ()=>onRow(row) : null);
     wrap.append(line);
   }
   return wrap;
 }
 
-async function openInsights() {
+async function openLegacyInsights() {
   showView('insights');
   try {
     await ensureExplorer();
@@ -221,7 +226,7 @@ async function openInsights() {
   } catch (error) { $('insights-error').textContent = error.message; }
 }
 
-async function loadInsights() {
+async function loadLegacyInsights() {
   const request = ++explorerState.insightsRequest;
   $('insights-error').textContent = 'Updating SQL summaries…';
   try {
@@ -258,6 +263,94 @@ async function loadInsights() {
     ]));
     $('insights-error').textContent = '';
   } catch (error) { if (request === explorerState.insightsRequest) $('insights-error').textContent = error.message; }
+}
+
+function renderSourceNavigation(id,selected){
+  const target=$(id),c=state.dataset?.research_catalog;if(!target||!c)return;
+  target.replaceChildren();
+  const options=id==='library-source-nav' ? [{id:'customer_reviews',display_name:'All customer reviews',record_count:c.customer_review_records,selection:{evidence_frame:'customer_reviews'}},...c.frames] : [{id:'overview',display_name:'All-source overview',record_count:null},...c.frames];
+  for(const f of options){
+    const button=el('button',{class:`source-tab${selected===f.id?' is-active':''}`,attrs:{type:'button','data-frame':f.id},on:{click:()=>{
+      if(id==='library-source-nav')openLibrary(f.selection || {},f.display_name);
+      else{$('ins-evidence-frame').value=f.id;configureInsightFilters();loadInsights();}
+    }}},[document.createTextNode(f.display_name),...(f.record_count!==null?[el('span',{text:int(f.record_count)})]:[])]);
+    target.append(button);
+  }
+}
+
+function configureInsightFilters(){
+  const frame=$('ins-evidence-frame').value || 'overview';
+  const app=['app_reviews','google_play','apple_app_store'].includes(frame);
+  for(const key of ['source','rating','service_categories_contains']){
+    $(`ins-${key}`).closest('label').hidden=!app;
+    $(`ins-${key}`).disabled=!app || (key==='source' && frame!=='app_reviews');
+    $(`ins-${key}`).value='';
+  }
+  document.querySelectorAll('.source-filter-field').forEach(node=>node.remove());
+  for(const [field,choices] of Object.entries(explorerState.values.source_filters[frame] || {})){
+    const control=selectControl(`ins-sup-${field}`,humanize(field),choices.filter(x=>x!==null),loadInsights);control.classList.add('source-filter-field');$('insights-filters').append(control);
+  }
+}
+
+async function openInsights(){
+  showView('insights');
+  try{
+    await ensureExplorer();
+    if(!$('ins-evidence-frame').value)$('ins-evidence-frame').value='overview';
+    configureInsightFilters();
+    const method=await api('/api/insights/methodology');
+    const body=$('insights-methodology');body.replaceChildren();
+    for(const text of [method.classification_methodology,`Independent human validation: ${int(method.summary.human_reviewed_reviews)} app-review records. This is distinct from assisted reference evaluation.`,method.unavailable,...method.summary.limitations])body.append(el('p',{text}));
+    renderEvaluationFeature($('insights-evaluation'),state.dataset.research_catalog.classification_evaluation);
+    await loadInsights();
+  }catch(error){$('insights-error').textContent=error.message;}
+}
+
+async function loadInsights(){
+  const request=++explorerState.insightsRequest;
+  const frame=$('ins-evidence-frame').value || 'overview';
+  renderSourceNavigation('insights-source-nav',frame);
+  $('insights-error').textContent='Updating source-specific analysis…';
+  for(const id of ['insights-summary','insights-problems','insights-comparison','insights-repeat'])$(id).replaceChildren();
+  $('hypothesis-explorer').hidden=true;
+  $('comparison-controls').closest('section').hidden=true;$('insights-repeat').closest('section').hidden=true;
+  $('insights-problems').classList.add('corpus-groups');
+  try{
+    const filters={evidence_frame:frame};
+    if(['app_reviews','google_play','apple_app_store'].includes(frame)){
+      for(const field of ['source','rating','service_categories_contains'])if(!$(`ins-${field}`).disabled && $(`ins-${field}`).value!=='')filters[field]=fieldValue(field,$(`ins-${field}`).value);
+    }else for(const [field,choices] of Object.entries(explorerState.values.source_filters[frame] || {})){
+      const raw=$(`ins-sup-${field}`)?.value;if(raw)filters[field]=choices.find(x=>String(x)===raw) ?? raw;
+    }
+    const result=await api('/api/insights',{method:'POST',body:{filters}});
+    if(request!==explorerState.insightsRequest)return;
+    const c=state.dataset.research_catalog;
+    if(frame==='overview'){
+      $('insights-summary').append(metricCard('Customer review records',int(c.customer_review_records),c.review_total_definition),metricCard('App-store reviews',int(c.app_review_records),'Google Play and Apple; Trustpilot remains a separate frame'),metricCard('Classification Agreement',pct(c.classification_evaluation.overall_agreement.agreement*100),'Assisted reference comparison, not independent accuracy'));
+      $('insights-problems').replaceChildren(...sourceTiles(c,f=>{$('ins-evidence-frame').value=f.id;configureInsightFilters();loadInsights();}));
+      $('insights-error').textContent='Choose a source to explore its distributions. Source counts are not pooled into a review or retention rate.';
+      return;
+    }
+    const meta=c.frames.find(f=>f.id===frame),n=result.population.numerator;
+    $('insights-summary').append(metricCard(meta.display_name,int(n),'Records in the selected source/filter population'),metricCard('Classification coverage',meta.classification.classified===null?'Structured evidence':`${int(meta.classification.classified)} / ${int(meta.record_count)}`,meta.classification.method),metricCard('Source coverage',`${meta.date_coverage.from || 'Unknown'} – ${meta.date_coverage.to || 'Unknown'}`,`${int(meta.date_coverage.unknown)} records have unknown dates/periods`));
+    for(const group of result.groups){
+      const article=el('article',{class:'card'},[el('h2',{text:humanize(group.field)}),el('p',{class:'muted',text:`Denominator: ${int(group.numerator)} records in ${meta.display_name}. Click a value for exact evidence.`})]);
+      const rows=group.rows.map(row=>({...row,value:row.value===null?'Unclassified / unavailable':row.value}));
+      article.append(sqlBars({rows},row=>{
+        const ids=group.rows.find(r=>(r.value===null?'Unclassified / unavailable':r.value)===row.value)?.evidence_ids;
+        const selection={...group.selection,review_ids:ids || group.evidence_ids};
+        if(!ids && group.group_by)selection.filters={...selection.filters,[group.group_by]:row.value};
+        openLibrary(selection,`${meta.display_name} · ${humanize(row.value)}`);
+      }));
+      $('insights-problems').append(article);
+    }
+    if(['benchmark','ir_metrics','ir_categories','ir_cohorts','ir_documents'].includes(frame)){
+      const article=el('article',{class:'card'},[el('h2',{text:'Source-reported evidence'})]);
+      for(const record of result.population.records)article.append(el('p',{text:record.review_text}),el('button',{class:'link',text:'Inspect source →',attrs:{type:'button'},on:{click:()=>openRecord(record.review_id,frame)}}));
+      $('insights-problems').append(article);
+    }
+    $('insights-error').textContent=meta.limitations.join(' ');
+  }catch(error){if(request===explorerState.insightsRequest)$('insights-error').textContent=error.message;}
 }
 
 function renderHypothesis() {

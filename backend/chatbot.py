@@ -436,6 +436,10 @@ class Chatbot:
         supplementary = source_research.answer(self, question, context)
         if supplementary is not None:
             return supplementary
+        from .public_release import enabled
+        if enabled():
+            from .privacy import sanitize_question
+            question = sanitize_question(question)
         version = queries.dataset_version(self.db_path)
         key = json.dumps([version, question.strip().lower(),
                           json.dumps(context or {}, sort_keys=True)])

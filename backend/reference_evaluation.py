@@ -60,5 +60,9 @@ def validate(data):
 
 
 def load(path=None):
-    path=Path(path or os.environ.get('UC_CLASSIFICATION_EVALUATION',Path(__file__).resolve().parents[1]/'resources/classification_evaluation.json'))
+    root=Path(__file__).resolve().parents[1]
+    default=root/'resources/classification_evaluation.json'
+    if not default.exists() and os.environ.get('UC_PUBLIC_MODE')!='1':
+        default=root/'dist/github/uc-intelligence/resources/classification_evaluation.json'
+    path=Path(path or os.environ.get('UC_CLASSIFICATION_EVALUATION',default))
     return validate(json.loads(path.read_text()))
