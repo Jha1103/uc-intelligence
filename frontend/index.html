@@ -197,6 +197,12 @@
       <section id="view-evaluation" class="view research-page" hidden>
         <header class="page-heading"><div><h1>Classification Evaluation</h1><p class="muted">Reference classifications, classification agreement and evidence grounding.</p></div></header>
         <div class="scope-banner">Evaluation sample: supplied reference classifications, not independent human validation. Classification discrepancies are not adjudicated errors.</div>
+        <div class="golden-tabs" role="tablist" aria-label="Evaluation tabs">
+          <button id="evaluation-tab-overview" role="tab" aria-selected="true" aria-controls="evaluation-overview" data-evaluation-tab="overview">Overview</button>
+          <button id="evaluation-tab-golden" role="tab" aria-selected="false" aria-controls="evaluation-golden" data-evaluation-tab="golden">Golden Set</button>
+          <button id="evaluation-tab-discrepancies" role="tab" aria-selected="false" aria-controls="evaluation-discrepancy-panel" data-evaluation-tab="discrepancies">Discrepancies</button>
+        </div>
+        <div id="evaluation-overview" role="tabpanel" aria-labelledby="evaluation-tab-overview">
         <div id="evaluation-metrics" class="coverage-strip"></div>
         <section class="card"><h2>Classification agreement</h2><p id="evaluation-overall-definition" class="muted"></p><div id="evaluation-fields" class="insights-grid"></div></section>
         <section class="card"><h2>Evidence grounding</h2><p id="evaluation-grounding"></p></section>
@@ -204,6 +210,19 @@
         <section class="card"><h2>Classification improvements</h2><div id="evaluation-improvements"></div></section>
         <details class="methodology" id="evaluation-matrices"><summary>Confusion matrices &amp; class counts</summary><p class="muted">Rows are reference classifications; columns are original classifications. Counts are field comparisons, not customers.</p><div id="evaluation-confusion"></div><div id="evaluation-classes"></div></details>
         <details class="methodology" id="evaluation-details"><summary>Research Details</summary><div id="evaluation-methodology"></div></details>
+        </div>
+        <section id="evaluation-golden" role="tabpanel" aria-labelledby="evaluation-tab-golden" hidden>
+          <div class="section-head"><div><h2>Golden Set Explorer</h2><p class="muted">30 frozen cases · assisted references · field-level comparisons</p></div><a class="btn-ghost" href="/api/golden-set.csv" download>Download sanitized CSV</a></div>
+          <div class="golden-filters">
+            <label>Search cases<input id="golden-search" type="search" placeholder="Case ID, text or classification"></label>
+            <label>Source<select id="golden-source"><option value="">All sources</option></select></label>
+            <label>Category<select id="golden-category"><option value="">All categories</option></select></label>
+            <label class="golden-check"><input id="golden-only-disagreements" type="checkbox">Only disagreements</label>
+          </div>
+          <p id="golden-count" role="status"></p><p class="muted">Text, evidence or reasoning may be withheld by the privacy gate. Trustpilot remains derived-only. Non-comparable fields never enter the 35/50 agreement denominator.</p>
+          <div id="golden-cases"></div><p id="golden-error" role="status"></p>
+        </section>
+        <section id="evaluation-discrepancy-panel" role="tabpanel" aria-labelledby="evaluation-tab-discrepancies" hidden><h2>Case-level discrepancies</h2><p>15 comparable-field differences across 14 cases, not adjudicated classifier errors.</p><div id="golden-discrepancy-cases"></div></section>
         <p id="evaluation-error" role="status"></p>
       </section>
     </main>
@@ -229,4 +248,5 @@
 <script src="/app.js"></script>
 <script src="/explorer.js"></script>
 <script src="/pipeline.js"></script>
+<script src="/golden.js"></script>
 </body></html>

@@ -16,6 +16,7 @@
 !/backend/evidence_coverage.py
 !/backend/explorer.py
 !/backend/gemini_client.py
+!/backend/golden_explorer.py
 !/backend/pipeline_metadata.py
 !/backend/privacy.py
 !/backend/public_limits.py
@@ -35,6 +36,7 @@
 !/deploy/vercel_app.py
 !/frontend/app.js
 !/frontend/explorer.js
+!/frontend/golden.js
 !/frontend/index.html
 !/frontend/pipeline.js
 !/frontend/styles.css
@@ -52,6 +54,7 @@
 !/resources/demo_seed/classification_schema.json
 !/resources/demo_seed/classified_reviews.jsonl
 !/resources/demo_seed/reviews.sqlite
+!/resources/golden_set.json
 !/resources/metadata.json
 !/resources/workflow_evidence.json
 !/scripts/ai_classifier.py

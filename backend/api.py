@@ -108,6 +108,22 @@ def classification_evaluation():
         raise HTTPException(404,'Classification evaluation has not been published for this build')
 
 
+@app.get('/api/golden-set')
+def golden_set():
+    from . import golden_explorer
+    try:
+        return golden_explorer.load()
+    except FileNotFoundError:
+        raise HTTPException(404,'Golden Set Explorer has not been published for this build')
+
+
+@app.get('/api/golden-set.csv')
+def golden_set_csv():
+    from . import golden_explorer
+    from fastapi.responses import Response
+    return Response(golden_explorer.csv_export(golden_set()),media_type='text/csv',headers={'Content-Disposition':'attachment; filename="UC_Golden_Set_Sanitized.csv"'})
+
+
 @app.get('/api/pipeline')
 def pipeline_status():
     from . import public_release

@@ -1,0 +1,1873 @@
+{
+  "format": "uc-golden-explorer-v1",
+  "policy": "uc-local-deid-v3_existing_release_derived_supplement_v1",
+  "methodology": "AI-assisted supplied references; no independent human validation; discrepancies are not adjudicated errors.",
+  "cases": [
+    {
+      "golden_id": "G-P01",
+      "source": "google_play",
+      "frame": "app_pricing",
+      "service_category": "AC",
+      "original": {
+        "service_category": "AC",
+        "primary_pricing_issue": "Changed after booking",
+        "provider_action": null,
+        "alternative_mention": "Yes"
+      },
+      "reference": {
+        "service_category": "AC",
+        "primary_pricing_issue": "Fees and surge",
+        "provider_action": "Actual alternative used",
+        "alternative_mention": null
+      },
+      "comparisons": [
+        {
+          "field": "service_category",
+          "original": "AC",
+          "reference": "AC",
+          "status": "agreed",
+          "reason": "Saved completed evaluation comparison"
+        },
+        {
+          "field": "primary_pricing_issue",
+          "original": "Changed after booking",
+          "reference": "Fees and surge",
+          "status": "disagreed",
+          "reason": "Saved completed evaluation comparison"
+        },
+        {
+          "field": "provider_action",
+          "original": null,
+          "reference": "Actual alternative used",
+          "status": "non_comparable",
+          "reason": "Missing original or provider identity/mention is not a behavior label"
+        }
+      ],
+      "review_text": "Do not call them for AC service. They will say they want to check gas and they will purposefully tell gas is low. gas is leaking and all sort of things to mint money. I asked them to leave without cleaning for this these scammere charged 350 and called a nearby technician who just cleaned the AC and it is working well.",
+      "supporting_evidence": "I asked them to leave without cleaning for this these scammere charged 350 and called a nearby technician who just cleaned the AC and it is working well.",
+      "reference_reasoning": "Suspected unnecessary gas-related upsell; disputed ₹350 charge without cleaning. No initial agreed price is stated.",
+      "privacy": {
+        "review_text": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "11b02f1f7614eb4d2a710e342ff127bfde5c5c2fac94022ade32883f6598774e"
+        },
+        "supporting_evidence": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "d9382103754877c05807ff48b9b9bf65a4a90b2471993f6db4cf7f4372cb604d"
+        },
+        "reference_reasoning": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "ae6546c724ff137907d85da4398046d69a36b8b48e2ced9ad241419c9395b796"
+        }
+      },
+      "has_disagreement": true
+    },
+    {
+      "golden_id": "G-P02",
+      "source": "google_play",
+      "frame": "app_pricing",
+      "service_category": "Appliance repair",
+      "original": {
+        "service_category": "Appliance repair",
+        "primary_pricing_issue": "Changed after booking",
+        "provider_action": null,
+        "alternative_mention": "Yes"
+      },
+      "reference": {
+        "service_category": "Appliance repair",
+        "primary_pricing_issue": "Too high",
+        "provider_action": "Actual alternative used",
+        "alternative_mention": null
+      },
+      "comparisons": [
+        {
+          "field": "service_category",
+          "original": "Appliance repair",
+          "reference": "Appliance repair",
+          "status": "agreed",
+          "reason": "Saved completed evaluation comparison"
+        },
+        {
+          "field": "primary_pricing_issue",
+          "original": "Changed after booking",
+          "reference": "Too high",
+          "status": "disagreed",
+          "reason": "Saved completed evaluation comparison"
+        },
+        {
+          "field": "provider_action",
+          "original": null,
+          "reference": "Actual alternative used",
+          "status": "non_comparable",
+          "reason": "Missing original or provider identity/mention is not a behavior label"
+        }
+      ],
+      "review_text": "booked urban clap for Washing machine repair, [REDACTED] came and quoted 4500-5000. I had to go back to my hometown so I rejected. When we came back a local repairer did it for 1500. And being honest it was 1000 Rs or less of a work but since urban clap Mr [REDACTED] had hyped the price we agreed for 1500, we realised it once the repairer did it in 20 mins without any additional equipment. Crazy thing he has very good rating since he somehow ensures ones who refuse cannot rate saying he made quote",
+      "supporting_evidence": "came and quoted 4500-5000. I had to go back to my hometown so I rejected. When we came back a local repairer did it for 1500.",
+      "reference_reasoning": "Local repair completed for ₹1,500 versus quoted ₹4,500–5,000. Rating restriction alleged; initial agreed price unavailable.",
+      "privacy": {
+        "review_text": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "2cf2fffb746a286916b286e58d1033df6489ae024b3264558b7c0f01a73d0b40"
+        },
+        "supporting_evidence": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "195085991ddc9386e98f9ee2480c9faa38d88389dd7f2a1414667e5d05ea5c3c"
+        },
+        "reference_reasoning": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "9afbaf5833971a7b463045a5a1c6f103e35d56c63e3487cb4c816170218b0d15"
+        }
+      },
+      "has_disagreement": true
+    },
+    {
+      "golden_id": "G-P03",
+      "source": "google_play",
+      "frame": "app_pricing",
+      "service_category": "Appliance repair",
+      "original": {
+        "service_category": "Appliance repair",
+        "primary_pricing_issue": "Changed after booking",
+        "provider_action": null,
+        "alternative_mention": "Yes"
+      },
+      "reference": {
+        "service_category": "Appliance repair",
+        "primary_pricing_issue": "Too high",
+        "provider_action": "Actual alternative used",
+        "alternative_mention": null
+      },
+      "comparisons": [
+        {
+          "field": "service_category",
+          "original": "Appliance repair",
+          "reference": "Appliance repair",
+          "status": "agreed",
+          "reason": "Saved completed evaluation comparison"
+        },
+        {
+          "field": "primary_pricing_issue",
+          "original": "Changed after booking",
+          "reference": "Too high",
+          "status": "disagreed",
+          "reason": "Saved completed evaluation comparison"
+        },
+        {
+          "field": "provider_action",
+          "original": null,
+          "reference": "Actual alternative used",
+          "status": "non_comparable",
+          "reason": "Missing original or provider identity/mention is not a behavior label"
+        }
+      ],
+      "review_text": "Urban Company is established for looting customer. I booked for changing the valve of gas stove from LPG to PNG. it was charged Rs. 998/- for three valves while cost of valve is only 70 per valve means Rs. 210/-. Further, I booked washing machine servicing, it was estimated Rs. 2224/- I cancelled it and visited market and mechanic done work by taking only Rs. 500/- while professional had asked that inlet valve is also required to change but local mechanic didn't change the valve. Loot Company.",
+      "supporting_evidence": "Further, I booked washing machine servicing, it was estimated Rs. 2224/- I cancelled it and visited market and mechanic done work by taking only Rs. 500/- while professional had asked that inlet valve is also required to change but local mechanic didn't change the valve.",
+      "reference_reasoning": "Gas-stove conversion and washing-machine servicing are both appliance work. ₹998 for three valves versus stated ₹210 parts cost; no initial agreed price or later increase established.",
+      "privacy": {
+        "review_text": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "041896cf3042df6580f26eda494fc00a65d53237ffde1b750a6ef9b53aa7fa27"
+        },
+        "supporting_evidence": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "feb249a977dd3280fc958f8df1f9e424c8bfd8f50901399f704610b13c9672b4"
+        },
+        "reference_reasoning": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "1df2a291eef0755d54be48e08f9ee49a8512a02353f836266c76d930cbd493a7"
+        }
+      },
+      "has_disagreement": true
+    },
+    {
+      "golden_id": "G-P04",
+      "source": "google_play",
+      "frame": "app_pricing",
+      "service_category": "Plumbing",
+      "original": {
+        "service_category": "Plumbing",
+        "primary_pricing_issue": "Changed after booking",
+        "provider_action": null,
+        "alternative_mention": "Yes"
+      },
+      "reference": {
+        "service_category": "Plumbing",
+        "primary_pricing_issue": "Scope or package",
+        "provider_action": "Actual alternative used",
+        "alternative_mention": null
+      },
+      "comparisons": [
+        {
+          "field": "service_category",
+          "original": "Plumbing",
+          "reference": "Plumbing",
+          "status": "agreed",
+          "reason": "Saved completed evaluation comparison"
+        },
+        {
+          "field": "primary_pricing_issue",
+          "original": "Changed after booking",
+          "reference": "Scope or package",
+          "status": "disagreed",
+          "reason": "Saved completed evaluation comparison"
+        },
+        {
+          "field": "provider_action",
+          "original": null,
+          "reference": "Actual alternative used",
+          "status": "non_comparable",
+          "reason": "Missing original or provider identity/mention is not a behavior label"
+        }
+      ],
+      "review_text": "I ordered Plumber from their site and he asked me to remove Basin and asked for Rs.624/- then I bring another Plumber he did all work without removing Basin.. unsatisfied service",
+      "supporting_evidence": "he asked me to remove Basin and asked for Rs.624/- then I bring another Plumber he did all work without removing Basin",
+      "reference_reasoning": "Dispute concerns necessity of removing basin. No initial price or alternative price given.",
+      "privacy": {
+        "review_text": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "145530a9800381955afdfe0a77bc277ea81f3bc32beb911557ed3f86cd4e4f04"
+        },
+        "supporting_evidence": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "05fef633979887e720672becbcdeea1fce938e6f5ab51cbcdbf2bdc7faf9bc81"
+        },
+        "reference_reasoning": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "f99c6078ed29c1d878f6d60d2c3ac00357be7c41db7ccebf8c2c70fe648ca636"
+        }
+      },
+      "has_disagreement": true
+    },
+    {
+      "golden_id": "G-P05",
+      "source": "google_play",
+      "frame": "app_pricing",
+      "service_category": "Multiple categories",
+      "original": {
+        "service_category": "Not said",
+        "primary_pricing_issue": "Changed after booking",
+        "provider_action": null,
+        "alternative_mention": "Yes"
+      },
+      "reference": {
+        "service_category": "Multiple categories",
+        "primary_pricing_issue": "Changed after booking",
+        "provider_action": "Actual alternative used",
+        "alternative_mention": null
+      },
+      "comparisons": [
+        {
+          "field": "service_category",
+          "original": "Unknown",
+          "reference": "Multiple categories",
+          "status": "disagreed",
+          "reason": "Saved completed evaluation comparison"
+        },
+        {
+          "field": "primary_pricing_issue",
+          "original": "Changed after booking",
+          "reference": "Changed after booking",
+          "status": "agreed",
+          "reason": "Saved completed evaluation comparison"
+        },
+        {
+          "field": "provider_action",
+          "original": null,
+          "reference": "Actual alternative used",
+          "status": "non_comparable",
+          "reason": "Missing original or provider identity/mention is not a behavior label"
+        }
+      ],
+      "review_text": "professionals are very arrogant and not ready to do the work booked in app and always demand extra payment. and customer service is pathetic and never resolves any complaints raised. this happened multiple times for multiple services I booked. I have been using this app for several years but recently I feel this has become useless and painful for me. I shifted to other apps due to the pathetic customer service.",
+      "supporting_evidence": "professionals are very arrogant and not ready to do the work booked in app and always demand extra payment.",
+      "reference_reasoning": "Explicit extra payment demanded for booked work; customer says 'I shifted to other apps due to the pathetic customer service.' Specific categories and amounts unknown.",
+      "privacy": {
+        "review_text": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "f2d21b3801cceb44e845665013bba22ac1baff85cff502a180ea34c5019d2fc4"
+        },
+        "supporting_evidence": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "e4563104edbd62ee1417e5a00bc408cdee9ae5c7e06713c40f42f5c649eee65a"
+        },
+        "reference_reasoning": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "b458965ec0f285b6a8710834517bf6f46004945b19ade306cf0de5e1f1058b4b"
+        }
+      },
+      "has_disagreement": true
+    },
+    {
+      "golden_id": "G-P06",
+      "source": "google_play",
+      "frame": "app_pricing",
+      "service_category": "Unknown",
+      "original": {
+        "service_category": "Not said",
+        "primary_pricing_issue": "Changed after booking",
+        "provider_action": null,
+        "alternative_mention": "Yes"
+      },
+      "reference": {
+        "service_category": "Unknown",
+        "primary_pricing_issue": "Changed after booking",
+        "provider_action": "Unknown",
+        "alternative_mention": null
+      },
+      "comparisons": [
+        {
+          "field": "service_category",
+          "original": "Unknown",
+          "reference": "Unknown",
+          "status": "agreed",
+          "reason": "Saved completed evaluation comparison"
+        },
+        {
+          "field": "primary_pricing_issue",
+          "original": "Changed after booking",
+          "reference": "Changed after booking",
+          "status": "agreed",
+          "reason": "Saved completed evaluation comparison"
+        },
+        {
+          "field": "provider_action",
+          "original": null,
+          "reference": "Unknown",
+          "status": "non_comparable",
+          "reason": "Missing original or provider identity/mention is not a behavior label"
+        }
+      ],
+      "review_text": "such a fraud now urban clap. no response by customer service. unnecessary add extra service to customer and they revert to customer that this time pay we will refund you. but later no respond thier customer service. now other options also available on market. just want to aware others that don't take service from urban clap",
+      "supporting_evidence": "unnecessary add extra service to customer and they revert to customer that this time pay we will refund you.",
+      "reference_reasoning": "Added services/payment and alleged missing refund. Alternative options mentioned generally, no specific requester use or intention.",
+      "privacy": {
+        "review_text": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "3c4a3015f5785d1e08f08fddf80990629d33032da6fe73f5350ae95f10f0b8ec"
+        },
+        "supporting_evidence": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "fb424184c3b5f8700d77e866b290519b3d5287f2b56516cc4a0d928b9ee4543a"
+        },
+        "reference_reasoning": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "bfde651dab9f25e49d0abd1bc989c59640f9531f777844244281110631feaf19"
+        }
+      },
+      "has_disagreement": false
+    },
+    {
+      "golden_id": "G-P07",
+      "source": "google_play",
+      "frame": "app_pricing",
+      "service_category": "Unknown",
+      "original": {
+        "service_category": "Not said",
+        "primary_pricing_issue": "Changed after booking",
+        "provider_action": null,
+        "alternative_mention": "Yes"
+      },
+      "reference": {
+        "service_category": "Unknown",
+        "primary_pricing_issue": "Too high",
+        "provider_action": "Alternative recommended",
+        "alternative_mention": null
+      },
+      "comparisons": [
+        {
+          "field": "service_category",
+          "original": "Unknown",
+          "reference": "Unknown",
+          "status": "agreed",
+          "reason": "Saved completed evaluation comparison"
+        },
+        {
+          "field": "primary_pricing_issue",
+          "original": "Changed after booking",
+          "reference": "Too high",
+          "status": "disagreed",
+          "reason": "Saved completed evaluation comparison"
+        },
+        {
+          "field": "provider_action",
+          "original": null,
+          "reference": "Alternative recommended",
+          "status": "non_comparable",
+          "reason": "Missing original or provider identity/mention is not a behavior label"
+        }
+      ],
+      "review_text": "Terrible experience. They charge heavily inflated prices for replacement parts. I strongly suggest visiting a local market and hiring a local technician instead—you will save up to 80% of your money and maintain your peace of mind.",
+      "supporting_evidence": "They charge heavily inflated prices for replacement parts. I strongly suggest visiting a local market and hiring a local technician instead",
+      "reference_reasoning": "No specific appliance or completed alternative use stated.",
+      "privacy": {
+        "review_text": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "dd896aa80bd69c2768d7e1e94fbb160a1983e1e60f89fc325604f170d32077f2"
+        },
+        "supporting_evidence": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "ac7dd956abb6ee461ea6efecff00e04259a9937e1cd2147d57977a42fadb8bd8"
+        },
+        "reference_reasoning": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "668dac481e5fd4b9c9ecb76d0ecab8009665b20d8ea31ce86819bdd64d9c8664"
+        }
+      },
+      "has_disagreement": true
+    },
+    {
+      "golden_id": "G-P08",
+      "source": "google_play",
+      "frame": "app_pricing",
+      "service_category": "Unknown",
+      "original": {
+        "service_category": "Appliance repair",
+        "primary_pricing_issue": "Fees and surge",
+        "provider_action": null,
+        "alternative_mention": "Yes"
+      },
+      "reference": {
+        "service_category": "Unknown",
+        "primary_pricing_issue": "Fees and surge",
+        "provider_action": "Alternative recommended",
+        "alternative_mention": null
+      },
+      "comparisons": [
+        {
+          "field": "service_category",
+          "original": "Appliance repair",
+          "reference": "Unknown",
+          "status": "disagreed",
+          "reason": "Saved completed evaluation comparison"
+        },
+        {
+          "field": "primary_pricing_issue",
+          "original": "Fees and surge",
+          "reference": "Fees and surge",
+          "status": "agreed",
+          "reason": "Saved completed evaluation comparison"
+        },
+        {
+          "field": "provider_action",
+          "original": null,
+          "reference": "Alternative recommended",
+          "status": "non_comparable",
+          "reason": "Missing original or provider identity/mention is not a behavior label"
+        }
+      ],
+      "review_text": "Rates are exorbitant and even higher that brand service and repair. Visiting charges are 399 whereas Samsung charges 350. This is excluding the repair charges, platform charges, GST etc. It is better to call the company people directly. Stay away from this app",
+      "supporting_evidence": "Visiting charges are 399 whereas Samsung charges 350. This is excluding the repair charges, platform charges, GST etc. It is better to call the company people directly.",
+      "reference_reasoning": "Overall high prices also cited; specific repair category unknown. Recommendation, not actual provider use.",
+      "privacy": {
+        "review_text": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "696d3f65f671a1e10d19078bb74e05a72b1b67b8ece4eef9fe47421b6cffbd16"
+        },
+        "supporting_evidence": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "e1f2ad89cb175e6449baf0779e7bf33de84689d9640e5002e9ae2f6513ca9206"
+        },
+        "reference_reasoning": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "55915c717e91c2677187601382dcdf7a5b79409746bf2f981668b587ff2d884c"
+        }
+      },
+      "has_disagreement": true
+    },
+    {
+      "golden_id": "G-P09",
+      "source": "google_play",
+      "frame": "app_pricing",
+      "service_category": "Unknown",
+      "original": {
+        "service_category": "Not said",
+        "primary_pricing_issue": "Fees and surge",
+        "provider_action": null,
+        "alternative_mention": "Yes"
+      },
+      "reference": {
+        "service_category": "Unknown",
+        "primary_pricing_issue": "Fees and surge",
+        "provider_action": "Alternative recommended",
+        "alternative_mention": null
+      },
+      "comparisons": [
+        {
+          "field": "service_category",
+          "original": "Unknown",
+          "reference": "Unknown",
+          "status": "agreed",
+          "reason": "Saved completed evaluation comparison"
+        },
+        {
+          "field": "primary_pricing_issue",
+          "original": "Fees and surge",
+          "reference": "Fees and surge",
+          "status": "agreed",
+          "reason": "Saved completed evaluation comparison"
+        },
+        {
+          "field": "provider_action",
+          "original": null,
+          "reference": "Alternative recommended",
+          "status": "non_comparable",
+          "reason": "Missing original or provider identity/mention is not a behavior label"
+        }
+      ],
+      "review_text": "useless bot and useless people here around .. only finding ways to loot people in the name of using technical terms ... how on earth visiting fee and consulting fee is different.... that's basic cheaters...better to find a local person rather than relaying on this useless app . not at all recommended and my 1st experience was really terrible, they are clueless and rather say that it's company rules rather than giving explanation for what has been asked and simply defend their action..",
+      "supporting_evidence": "how on earth visiting fee and consulting fee is different.... that's basic cheaters...better to find a local person rather than relaying on this useless app",
+      "reference_reasoning": "Confusion over visiting versus consulting fee. No booked price change or actual switch stated.",
+      "privacy": {
+        "review_text": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "127f52299417cfd9ac47ef11868c6e53835b328c6ace4890235e40ae5ebb1022"
+        },
+        "supporting_evidence": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "fdaf6e3d97be23ae60e78415caf686ff576dbd53d54d49c501af7fd45fe77faa"
+        },
+        "reference_reasoning": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "e2757395f5a644e4e1745f9c58a3a93e2ba8c69d5e4a9e711413103a59ac1b73"
+        }
+      },
+      "has_disagreement": false
+    },
+    {
+      "golden_id": "G-P10",
+      "source": "google_play",
+      "frame": "app_pricing",
+      "service_category": "Multiple categories",
+      "original": {
+        "service_category": "Not said",
+        "primary_pricing_issue": "Fees and surge",
+        "provider_action": null,
+        "alternative_mention": "Yes"
+      },
+      "reference": {
+        "service_category": "Multiple categories",
+        "primary_pricing_issue": "Too high",
+        "provider_action": "Comparison only",
+        "alternative_mention": null
+      },
+      "comparisons": [
+        {
+          "field": "service_category",
+          "original": "Unknown",
+          "reference": "Multiple categories",
+          "status": "disagreed",
+          "reason": "Saved completed evaluation comparison"
+        },
+        {
+          "field": "primary_pricing_issue",
+          "original": "Fees and surge",
+          "reference": "Too high",
+          "status": "disagreed",
+          "reason": "Saved completed evaluation comparison"
+        },
+        {
+          "field": "provider_action",
+          "original": null,
+          "reference": "Comparison only",
+          "status": "non_comparable",
+          "reason": "Missing original or provider identity/mention is not a behavior label"
+        }
+      ],
+      "review_text": "Expensive for most of the small time jobs like plumbing, electric repaired , visit + convinence charges crosses 300/- then the repair and spare cost extra , service cost for preventive maintenance of AC's is ok , again when it comes to repairs it's killing , tried using their services like carpet cleaning, bathroom cleaning etc , but now it's an avoid for me , there are my vendors who offer same or better service for a better price (just ask Google ) ,😀",
+      "supporting_evidence": "Expensive for most of the small time jobs like plumbing, electric repaired , visit + convinence charges crosses 300/- then the repair and spare cost extra",
+      "reference_reasoning": "Several service categories and fees. Reviewer mentions own vendors offering better prices but does not explicitly say they completed a particular alternative booking.",
+      "privacy": {
+        "review_text": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "1bbb2e978fe4a17a06693ae045347680ac2428f8b9c827627d7f8daf67774f95"
+        },
+        "supporting_evidence": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "e22e0bd06425df9fd9237bc196115acceae5fd9b02dcfc4ab563208d2132a7e3"
+        },
+        "reference_reasoning": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "aa9e9cde8d219272e9aa178857fb3311d21ceb279bdc46d7484adb43e82a70a5"
+        }
+      },
+      "has_disagreement": true
+    },
+    {
+      "golden_id": "G-P11",
+      "source": "google_play",
+      "frame": "app_pricing",
+      "service_category": "Cleaning",
+      "original": {
+        "service_category": "Cleaning",
+        "primary_pricing_issue": "Scope or package",
+        "provider_action": null,
+        "alternative_mention": "Yes"
+      },
+      "reference": {
+        "service_category": "Cleaning",
+        "primary_pricing_issue": "Scope or package",
+        "provider_action": "Unknown",
+        "alternative_mention": null
+      },
+      "comparisons": [
+        {
+          "field": "service_category",
+          "original": "Cleaning",
+          "reference": "Cleaning",
+          "status": "agreed",
+          "reason": "Saved completed evaluation comparison"
+        },
+        {
+          "field": "primary_pricing_issue",
+          "original": "Scope or package",
+          "reference": "Scope or package",
+          "status": "agreed",
+          "reason": "Saved completed evaluation comparison"
+        },
+        {
+          "field": "provider_action",
+          "original": null,
+          "reference": "Unknown",
+          "status": "non_comparable",
+          "reason": "Missing original or provider identity/mention is not a behavior label"
+        }
+      ],
+      "review_text": "If someone has only 1 bathroom in the house, they can't get your cleaning service? Minimum I have to select 2 bathrooms. No wonder people are now preferring Snabbit and Pronto.",
+      "supporting_evidence": "If someone has only 1 bathroom in the house, they can't get your cleaning service? Minimum I have to select 2 bathrooms.",
+      "reference_reasoning": "Snabbit and Pronto mentioned as other people's preferences, not the requester's actual choice.",
+      "privacy": {
+        "review_text": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "f4e14f667eb07a158f0bae806a34e5b8f27d4529c3c4a8a3d5e0e095aed984e5"
+        },
+        "supporting_evidence": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "41497682a1e8ca26a7681279290314b09c0c6c706ce32dfd34cca5e8885406b1"
+        },
+        "reference_reasoning": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "22cc65e2c03bf052fa0cd4446867ad60abc5aa11727a01127d45f0a62f541b02"
+        }
+      },
+      "has_disagreement": false
+    },
+    {
+      "golden_id": "G-P12",
+      "source": "google_play",
+      "frame": "app_pricing",
+      "service_category": "Appliance repair",
+      "original": {
+        "service_category": "Appliance repair",
+        "primary_pricing_issue": "Too high",
+        "provider_action": null,
+        "alternative_mention": "Yes"
+      },
+      "reference": {
+        "service_category": "Appliance repair",
+        "primary_pricing_issue": "Too high",
+        "provider_action": "Alternative recommended",
+        "alternative_mention": null
+      },
+      "comparisons": [
+        {
+          "field": "service_category",
+          "original": "Appliance repair",
+          "reference": "Appliance repair",
+          "status": "agreed",
+          "reason": "Saved completed evaluation comparison"
+        },
+        {
+          "field": "primary_pricing_issue",
+          "original": "Too high",
+          "reference": "Too high",
+          "status": "agreed",
+          "reason": "Saved completed evaluation comparison"
+        },
+        {
+          "field": "provider_action",
+          "original": null,
+          "reference": "Alternative recommended",
+          "status": "non_comparable",
+          "reason": "Missing original or provider identity/mention is not a behavior label"
+        }
+      ],
+      "review_text": "Over priced for every appliance and they cant even fox the problem. Get someone locally and trustworthy",
+      "supporting_evidence": "Over priced for every appliance and they cant even fox the problem. Get someone locally and trustworthy",
+      "reference_reasoning": "Poor repair outcome alleged; recommendation only.",
+      "privacy": {
+        "review_text": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "7cb9c76e6b9694222045960deea1cc43eb792aa951d43a7614d235289d347eec"
+        },
+        "supporting_evidence": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "7cb9c76e6b9694222045960deea1cc43eb792aa951d43a7614d235289d347eec"
+        },
+        "reference_reasoning": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "427942a231505a716597aa7827e7ec67206c2b69cb3255e166155256fbc6d40d"
+        }
+      },
+      "has_disagreement": false
+    },
+    {
+      "golden_id": "G-P13",
+      "source": "google_play",
+      "frame": "app_pricing",
+      "service_category": "Appliance repair",
+      "original": {
+        "service_category": "Appliance repair",
+        "primary_pricing_issue": "Too high",
+        "provider_action": null,
+        "alternative_mention": "Yes"
+      },
+      "reference": {
+        "service_category": "Appliance repair",
+        "primary_pricing_issue": "Too high",
+        "provider_action": "Comparison only",
+        "alternative_mention": null
+      },
+      "comparisons": [
+        {
+          "field": "service_category",
+          "original": "Appliance repair",
+          "reference": "Appliance repair",
+          "status": "agreed",
+          "reason": "Saved completed evaluation comparison"
+        },
+        {
+          "field": "primary_pricing_issue",
+          "original": "Too high",
+          "reference": "Too high",
+          "status": "agreed",
+          "reason": "Saved completed evaluation comparison"
+        },
+        {
+          "field": "provider_action",
+          "original": null,
+          "reference": "Comparison only",
+          "status": "non_comparable",
+          "reason": "Missing original or provider identity/mention is not a behavior label"
+        }
+      ],
+      "review_text": "service is good but they don't have trust in there own work for at least 6month as they give me warranty only for 60days. I have paid approx Rs 26H of service charge and 2 part ie membrane and [REDACTED] for my RO which should cost max Rs 1000 if I take service from a local vendor.. it was horrer experience.....",
+      "supporting_evidence": "I have paid approx Rs 26H of service charge and 2 part ie membrane and [REDACTED] for my RO which should cost max Rs 1000 if I take service from a local vendor",
+      "reference_reasoning": "Amount '26H' ambiguous; local cost hypothetical. Short warranty also mentioned.",
+      "privacy": {
+        "review_text": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "4027412e3d13ca7da3f360890446a64f4fb002c4e1e6ff29cdba1f02d4765064"
+        },
+        "supporting_evidence": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "db8efed933bc9c6a44d87cd94eb1037e778afe1b5dbf4210f19388bd8f4e300f"
+        },
+        "reference_reasoning": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "1087909a6582ecb9e73192ccdbeec5a21a659d1cc09036feb81e8845e6919ed5"
+        }
+      },
+      "has_disagreement": false
+    },
+    {
+      "golden_id": "G-P14",
+      "source": "google_play",
+      "frame": "app_pricing",
+      "service_category": "Multiple categories",
+      "original": {
+        "service_category": "Electrical",
+        "primary_pricing_issue": "Too high",
+        "provider_action": null,
+        "alternative_mention": "Yes"
+      },
+      "reference": {
+        "service_category": "Multiple categories",
+        "primary_pricing_issue": "Too high",
+        "provider_action": "Alternative recommended",
+        "alternative_mention": null
+      },
+      "comparisons": [
+        {
+          "field": "service_category",
+          "original": "Electrical",
+          "reference": "Multiple categories",
+          "status": "disagreed",
+          "reason": "Saved completed evaluation comparison"
+        },
+        {
+          "field": "primary_pricing_issue",
+          "original": "Too high",
+          "reference": "Too high",
+          "status": "agreed",
+          "reason": "Saved completed evaluation comparison"
+        },
+        {
+          "field": "provider_action",
+          "original": null,
+          "reference": "Alternative recommended",
+          "status": "non_comparable",
+          "reason": "Missing original or provider identity/mention is not a behavior label"
+        }
+      ],
+      "review_text": "do not hire their electricians at all. they overcharged by miles. had two very bad experiences. when contacted the uc customer care, they just give round about replies. not worth it. but the microwave repair team is good or atleast the technician they provided was good. so for electricians, please go to your local elec. I don't know about the rest as these two are the only services I got. thankyou",
+      "supporting_evidence": "do not hire their electricians at all. they overcharged by miles.",
+      "reference_reasoning": "Positive microwave repair experience contrasts with electrical complaints. Recommends local electricians, no actual local use stated.",
+      "privacy": {
+        "review_text": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "1b51bd0cd9543ac54921fde3480614a64e8458e06879e0b87db74e354c8bb5fe"
+        },
+        "supporting_evidence": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "4cd932777953f5ec830c330976b9b722d0e1636722d50cc4fdd324f7ce0bd65d"
+        },
+        "reference_reasoning": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "9913a6a4cc89136afa768f7ee4a1dfef8b13ef4ee6bc791513df740f74c729b5"
+        }
+      },
+      "has_disagreement": true
+    },
+    {
+      "golden_id": "G-P15",
+      "source": "google_play",
+      "frame": "app_pricing",
+      "service_category": "Unknown",
+      "original": {
+        "service_category": "Not said",
+        "primary_pricing_issue": "Too high",
+        "provider_action": null,
+        "alternative_mention": "Yes"
+      },
+      "reference": {
+        "service_category": "Unknown",
+        "primary_pricing_issue": "Too high",
+        "provider_action": "Alternative intended",
+        "alternative_mention": null
+      },
+      "comparisons": [
+        {
+          "field": "service_category",
+          "original": "Unknown",
+          "reference": "Unknown",
+          "status": "agreed",
+          "reason": "Saved completed evaluation comparison"
+        },
+        {
+          "field": "primary_pricing_issue",
+          "original": "Too high",
+          "reference": "Too high",
+          "status": "agreed",
+          "reason": "Saved completed evaluation comparison"
+        },
+        {
+          "field": "provider_action",
+          "original": null,
+          "reference": "Alternative intended",
+          "status": "non_comparable",
+          "reason": "Missing original or provider identity/mention is not a behavior label"
+        }
+      ],
+      "review_text": "Service charges are becoming excessively expensive everywhere. Urban Company's quality is declining day by day. I need to look for alternatives.",
+      "supporting_evidence": "Service charges are becoming excessively expensive everywhere. Urban Company's quality is declining day by day. I need to look for alternatives.",
+      "reference_reasoning": "Intent to look for alternatives, not a completed switch.",
+      "privacy": {
+        "review_text": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "56f869e9c26f8651f738840bab97c3b548b574b0c9a8b5063ed2bcfe1b06edcd"
+        },
+        "supporting_evidence": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "56f869e9c26f8651f738840bab97c3b548b574b0c9a8b5063ed2bcfe1b06edcd"
+        },
+        "reference_reasoning": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "e6de9a496fb4244ef95316388f5896d3b42c2bf21e2ff7ede465a5c23a2b7e34"
+        }
+      },
+      "has_disagreement": false
+    },
+    {
+      "golden_id": "G-P16",
+      "source": "google_play",
+      "frame": "app_pricing",
+      "service_category": "Unknown",
+      "original": {
+        "service_category": "Not said",
+        "primary_pricing_issue": "Too high",
+        "provider_action": null,
+        "alternative_mention": "Yes"
+      },
+      "reference": {
+        "service_category": "Unknown",
+        "primary_pricing_issue": "Too high",
+        "provider_action": "Alternative recommended",
+        "alternative_mention": null
+      },
+      "comparisons": [
+        {
+          "field": "service_category",
+          "original": "Unknown",
+          "reference": "Unknown",
+          "status": "agreed",
+          "reason": "Saved completed evaluation comparison"
+        },
+        {
+          "field": "primary_pricing_issue",
+          "original": "Too high",
+          "reference": "Too high",
+          "status": "agreed",
+          "reason": "Saved completed evaluation comparison"
+        },
+        {
+          "field": "provider_action",
+          "original": null,
+          "reference": "Alternative recommended",
+          "status": "non_comparable",
+          "reason": "Missing original or provider identity/mention is not a behavior label"
+        }
+      ],
+      "review_text": "The service is very good but the rate is very High my suggestion is go for local",
+      "supporting_evidence": "The service is very good but the rate is very High my suggestion is go for local",
+      "reference_reasoning": "Positive service quality; local provider recommendation only.",
+      "privacy": {
+        "review_text": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "623917d33647131782bdf8de0aa0aa2d47174e4eaa8428a31bd853965255f44f"
+        },
+        "supporting_evidence": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "623917d33647131782bdf8de0aa0aa2d47174e4eaa8428a31bd853965255f44f"
+        },
+        "reference_reasoning": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "ed2349f784051e35a3954ff40fc44d77305b4d5c8338d4977d27a3ac945cfb9b"
+        }
+      },
+      "has_disagreement": false
+    },
+    {
+      "golden_id": "G-P17",
+      "source": "google_play",
+      "frame": "app_pricing",
+      "service_category": "Unknown",
+      "original": {
+        "service_category": "Not said",
+        "primary_pricing_issue": "Too high",
+        "provider_action": null,
+        "alternative_mention": "Yes"
+      },
+      "reference": {
+        "service_category": "Unknown",
+        "primary_pricing_issue": "Too high",
+        "provider_action": "Comparison only",
+        "alternative_mention": null
+      },
+      "comparisons": [
+        {
+          "field": "service_category",
+          "original": "Unknown",
+          "reference": "Unknown",
+          "status": "agreed",
+          "reason": "Saved completed evaluation comparison"
+        },
+        {
+          "field": "primary_pricing_issue",
+          "original": "Too high",
+          "reference": "Too high",
+          "status": "agreed",
+          "reason": "Saved completed evaluation comparison"
+        },
+        {
+          "field": "provider_action",
+          "original": null,
+          "reference": "Comparison only",
+          "status": "non_comparable",
+          "reason": "Missing original or provider identity/mention is not a behavior label"
+        }
+      ],
+      "review_text": "service is good but slightly over priced compared to others",
+      "supporting_evidence": "service is good but slightly over priced compared to others",
+      "reference_reasoning": "General comparison, no actual alternative identified.",
+      "privacy": {
+        "review_text": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "36fe15b93b5f37a1effd4e2631df1215db71526f25a48e45ca823cd750a06387"
+        },
+        "supporting_evidence": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "36fe15b93b5f37a1effd4e2631df1215db71526f25a48e45ca823cd750a06387"
+        },
+        "reference_reasoning": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "fe9982025d6f1ffa98a77c1a671cc87e282b968bccb4a5c3b18a7c3d91cb5a4d"
+        }
+      },
+      "has_disagreement": false
+    },
+    {
+      "golden_id": "G-P18",
+      "source": "google_play",
+      "frame": "app_pricing",
+      "service_category": "Unknown",
+      "original": {
+        "service_category": "Not said",
+        "primary_pricing_issue": "Too high",
+        "provider_action": null,
+        "alternative_mention": "Yes"
+      },
+      "reference": {
+        "service_category": "Unknown",
+        "primary_pricing_issue": "Too high",
+        "provider_action": "Comparison only",
+        "alternative_mention": null
+      },
+      "comparisons": [
+        {
+          "field": "service_category",
+          "original": "Unknown",
+          "reference": "Unknown",
+          "status": "agreed",
+          "reason": "Saved completed evaluation comparison"
+        },
+        {
+          "field": "primary_pricing_issue",
+          "original": "Too high",
+          "reference": "Too high",
+          "status": "agreed",
+          "reason": "Saved completed evaluation comparison"
+        },
+        {
+          "field": "provider_action",
+          "original": null,
+          "reference": "Comparison only",
+          "status": "non_comparable",
+          "reason": "Missing original or provider identity/mention is not a behavior label"
+        }
+      ],
+      "review_text": "Urban Company is 40% more expensive than the market rate but they resolved the issue which market people would have not",
+      "supporting_evidence": "Urban Company is 40% more expensive than the market rate but they resolved the issue which market people would have not",
+      "reference_reasoning": "Positive counterexample: customer reports value despite premium. Market comparison does not establish actual alternative usage.",
+      "privacy": {
+        "review_text": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "18f90179ac565803e7ff4082155179ea129e5466a201730d0b226fe985d7af79"
+        },
+        "supporting_evidence": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "18f90179ac565803e7ff4082155179ea129e5466a201730d0b226fe985d7af79"
+        },
+        "reference_reasoning": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "84aab4e359a1178e7fb61c5fc537b8911ee3b937daa6c6395dbe82896b8feae7"
+        }
+      },
+      "has_disagreement": false
+    },
+    {
+      "golden_id": "G-P19",
+      "source": "google_play",
+      "frame": "app_pricing",
+      "service_category": "Unknown",
+      "original": {
+        "service_category": "Not said",
+        "primary_pricing_issue": "Other",
+        "provider_action": null,
+        "alternative_mention": "Yes"
+      },
+      "reference": {
+        "service_category": "Unknown",
+        "primary_pricing_issue": "Other",
+        "provider_action": "Actual alternative used",
+        "alternative_mention": null
+      },
+      "comparisons": [
+        {
+          "field": "service_category",
+          "original": "Unknown",
+          "reference": "Unknown",
+          "status": "agreed",
+          "reason": "Saved completed evaluation comparison"
+        },
+        {
+          "field": "primary_pricing_issue",
+          "original": "Other",
+          "reference": "Other",
+          "status": "agreed",
+          "reason": "Saved completed evaluation comparison"
+        },
+        {
+          "field": "provider_action",
+          "original": null,
+          "reference": "Actual alternative used",
+          "status": "non_comparable",
+          "reason": "Missing original or provider identity/mention is not a behavior label"
+        }
+      ],
+      "review_text": "Very poor experience..called them four times for different works. But indeed they were not professionals and all four times we faced severe problems and called other local workers to solve that problems. The problem got more severe after their service and we paid extra because of them.",
+      "supporting_evidence": "all four times we faced severe problems and called other local workers to solve that problems. The problem got more severe after their service and we paid extra because of them.",
+      "reference_reasoning": "Extra remediation expenditure, not explicit UC quote change. Different works not identified.",
+      "privacy": {
+        "review_text": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "be72ec15a35ae8a52a94158203473ec7cc209e6c4016c120fcdbba2033ffeb39"
+        },
+        "supporting_evidence": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "6ee032c60611326e557e798c1f258ffa71fc45c69cc2a7457031c0ee2a80dada"
+        },
+        "reference_reasoning": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "e4bd45aa58979af1e297ec13518a13fa918b8801c1120ace9abf9343e13efd98"
+        }
+      },
+      "has_disagreement": false
+    },
+    {
+      "golden_id": "G-P20",
+      "source": "google_play",
+      "frame": "app_pricing",
+      "service_category": "Unknown",
+      "original": {
+        "service_category": "Not said",
+        "primary_pricing_issue": "Unclear",
+        "provider_action": null,
+        "alternative_mention": "No"
+      },
+      "reference": {
+        "service_category": "Unknown",
+        "primary_pricing_issue": "Fees and surge",
+        "provider_action": "Unknown",
+        "alternative_mention": null
+      },
+      "comparisons": [
+        {
+          "field": "service_category",
+          "original": "Unknown",
+          "reference": "Unknown",
+          "status": "agreed",
+          "reason": "Saved completed evaluation comparison"
+        },
+        {
+          "field": "primary_pricing_issue",
+          "original": "Unclear",
+          "reference": "Fees and surge",
+          "status": "disagreed",
+          "reason": "Saved completed evaluation comparison"
+        },
+        {
+          "field": "provider_action",
+          "original": null,
+          "reference": "Unknown",
+          "status": "non_comparable",
+          "reason": "Missing original or provider identity/mention is not a behavior label"
+        }
+      ],
+      "review_text": "worst with hidden charges",
+      "supporting_evidence": "worst with hidden charges",
+      "reference_reasoning": "Hidden-charge complaint; no amount, category, original price or provider action stated.",
+      "privacy": {
+        "review_text": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "937130684956a9ea0819b120498b507d6fa817becf356dfa5cf75d017cff1cf3"
+        },
+        "supporting_evidence": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "937130684956a9ea0819b120498b507d6fa817becf356dfa5cf75d017cff1cf3"
+        },
+        "reference_reasoning": {
+          "status": "released",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "3ab65d1b069b79509fbf3c1dd615782004c152d630c4b0df1a75a519b29afd69"
+        }
+      },
+      "has_disagreement": true
+    },
+    {
+      "golden_id": "G-T01",
+      "source": "trustpilot",
+      "frame": "trustpilot",
+      "service_category": "Unknown",
+      "original": {
+        "service_category": "InstaHelp",
+        "primary_pricing_issue": "Not said",
+        "provider_action": "Not said",
+        "alternative_mention": null
+      },
+      "reference": {
+        "service_category": "Unknown",
+        "primary_pricing_issue": "Fees and surge",
+        "provider_action": "Unknown",
+        "alternative_mention": null
+      },
+      "comparisons": [
+        {
+          "field": "service_category",
+          "original": "InstaHelp",
+          "reference": "Unknown",
+          "status": "disagreed",
+          "reason": "Saved completed evaluation comparison"
+        },
+        {
+          "field": "primary_pricing_issue",
+          "original": "Not said",
+          "reference": "Fees and surge",
+          "status": "non_comparable",
+          "reason": "Original yes/no price signal is not the reference primary-issue taxonomy"
+        },
+        {
+          "field": "provider_action",
+          "original": "Not said",
+          "reference": "Unknown",
+          "status": "non_comparable",
+          "reason": "Missing original or provider identity/mention is not a behavior label"
+        }
+      ],
+      "review_text": "",
+      "supporting_evidence": "",
+      "reference_reasoning": "",
+      "privacy": {
+        "review_text": {
+          "status": "withheld",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "supporting_evidence": {
+          "status": "withheld",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "reference_reasoning": {
+          "status": "withheld",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "has_disagreement": true
+    },
+    {
+      "golden_id": "G-T02",
+      "source": "trustpilot",
+      "frame": "trustpilot",
+      "service_category": "Unknown",
+      "original": {
+        "service_category": "Not said",
+        "primary_pricing_issue": "Yes",
+        "provider_action": "Not said",
+        "alternative_mention": null
+      },
+      "reference": {
+        "service_category": "Unknown",
+        "primary_pricing_issue": "Other",
+        "provider_action": "Unknown",
+        "alternative_mention": null
+      },
+      "comparisons": [
+        {
+          "field": "service_category",
+          "original": "Unknown",
+          "reference": "Unknown",
+          "status": "agreed",
+          "reason": "Saved completed evaluation comparison"
+        },
+        {
+          "field": "primary_pricing_issue",
+          "original": "Yes",
+          "reference": "Other",
+          "status": "non_comparable",
+          "reason": "Original yes/no price signal is not the reference primary-issue taxonomy"
+        },
+        {
+          "field": "provider_action",
+          "original": "Not said",
+          "reference": "Unknown",
+          "status": "non_comparable",
+          "reason": "Missing original or provider identity/mention is not a behavior label"
+        }
+      ],
+      "review_text": "",
+      "supporting_evidence": "",
+      "reference_reasoning": "",
+      "privacy": {
+        "review_text": {
+          "status": "withheld",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "supporting_evidence": {
+          "status": "withheld",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "reference_reasoning": {
+          "status": "withheld",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "has_disagreement": false
+    },
+    {
+      "golden_id": "G-T03",
+      "source": "trustpilot",
+      "frame": "trustpilot",
+      "service_category": "Cleaning",
+      "original": {
+        "service_category": "InstaHelp",
+        "primary_pricing_issue": "Not said",
+        "provider_action": "Other app",
+        "alternative_mention": null
+      },
+      "reference": {
+        "service_category": "Cleaning",
+        "primary_pricing_issue": "No pricing evidence",
+        "provider_action": "Actual alternative used",
+        "alternative_mention": null
+      },
+      "comparisons": [
+        {
+          "field": "service_category",
+          "original": "InstaHelp",
+          "reference": "Cleaning",
+          "status": "disagreed",
+          "reason": "Saved completed evaluation comparison"
+        },
+        {
+          "field": "primary_pricing_issue",
+          "original": "Not said",
+          "reference": "No pricing evidence",
+          "status": "non_comparable",
+          "reason": "Original yes/no price signal is not the reference primary-issue taxonomy"
+        },
+        {
+          "field": "provider_action",
+          "original": "Other app",
+          "reference": "Actual alternative used",
+          "status": "non_comparable",
+          "reason": "Missing original or provider identity/mention is not a behavior label"
+        }
+      ],
+      "review_text": "",
+      "supporting_evidence": "",
+      "reference_reasoning": "",
+      "privacy": {
+        "review_text": {
+          "status": "withheld",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "supporting_evidence": {
+          "status": "withheld",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "reference_reasoning": {
+          "status": "withheld",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "has_disagreement": true
+    },
+    {
+      "golden_id": "G-T04",
+      "source": "trustpilot",
+      "frame": "trustpilot",
+      "service_category": "AC",
+      "original": {
+        "service_category": "AC",
+        "primary_pricing_issue": "Not said",
+        "provider_action": "Local person",
+        "alternative_mention": null
+      },
+      "reference": {
+        "service_category": "AC",
+        "primary_pricing_issue": "Other",
+        "provider_action": "Alternative recommended",
+        "alternative_mention": null
+      },
+      "comparisons": [
+        {
+          "field": "service_category",
+          "original": "AC",
+          "reference": "AC",
+          "status": "agreed",
+          "reason": "Saved completed evaluation comparison"
+        },
+        {
+          "field": "primary_pricing_issue",
+          "original": "Not said",
+          "reference": "Other",
+          "status": "non_comparable",
+          "reason": "Original yes/no price signal is not the reference primary-issue taxonomy"
+        },
+        {
+          "field": "provider_action",
+          "original": "Local person",
+          "reference": "Alternative recommended",
+          "status": "non_comparable",
+          "reason": "Missing original or provider identity/mention is not a behavior label"
+        }
+      ],
+      "review_text": "",
+      "supporting_evidence": "",
+      "reference_reasoning": "",
+      "privacy": {
+        "review_text": {
+          "status": "withheld",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "supporting_evidence": {
+          "status": "withheld",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "reference_reasoning": {
+          "status": "withheld",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "has_disagreement": false
+    },
+    {
+      "golden_id": "G-T05",
+      "source": "trustpilot",
+      "frame": "trustpilot",
+      "service_category": "Cleaning",
+      "original": {
+        "service_category": "Cleaning",
+        "primary_pricing_issue": "Not said",
+        "provider_action": "Other app",
+        "alternative_mention": null
+      },
+      "reference": {
+        "service_category": "Cleaning",
+        "primary_pricing_issue": "No pricing evidence",
+        "provider_action": "Actual alternative used",
+        "alternative_mention": null
+      },
+      "comparisons": [
+        {
+          "field": "service_category",
+          "original": "Cleaning",
+          "reference": "Cleaning",
+          "status": "agreed",
+          "reason": "Saved completed evaluation comparison"
+        },
+        {
+          "field": "primary_pricing_issue",
+          "original": "Not said",
+          "reference": "No pricing evidence",
+          "status": "non_comparable",
+          "reason": "Original yes/no price signal is not the reference primary-issue taxonomy"
+        },
+        {
+          "field": "provider_action",
+          "original": "Other app",
+          "reference": "Actual alternative used",
+          "status": "non_comparable",
+          "reason": "Missing original or provider identity/mention is not a behavior label"
+        }
+      ],
+      "review_text": "",
+      "supporting_evidence": "",
+      "reference_reasoning": "",
+      "privacy": {
+        "review_text": {
+          "status": "withheld",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "supporting_evidence": {
+          "status": "withheld",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "reference_reasoning": {
+          "status": "withheld",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "has_disagreement": false
+    },
+    {
+      "golden_id": "G-T06",
+      "source": "trustpilot",
+      "frame": "trustpilot",
+      "service_category": "Unknown",
+      "original": {
+        "service_category": "Massage",
+        "primary_pricing_issue": "Not said",
+        "provider_action": "Urban Company",
+        "alternative_mention": null
+      },
+      "reference": {
+        "service_category": "Unknown",
+        "primary_pricing_issue": "No pricing evidence",
+        "provider_action": "UC used",
+        "alternative_mention": null
+      },
+      "comparisons": [
+        {
+          "field": "service_category",
+          "original": "Massage",
+          "reference": "Unknown",
+          "status": "disagreed",
+          "reason": "Saved completed evaluation comparison"
+        },
+        {
+          "field": "primary_pricing_issue",
+          "original": "Not said",
+          "reference": "No pricing evidence",
+          "status": "non_comparable",
+          "reason": "Original yes/no price signal is not the reference primary-issue taxonomy"
+        },
+        {
+          "field": "provider_action",
+          "original": "Urban Company",
+          "reference": "UC used",
+          "status": "non_comparable",
+          "reason": "Missing original or provider identity/mention is not a behavior label"
+        }
+      ],
+      "review_text": "",
+      "supporting_evidence": "",
+      "reference_reasoning": "",
+      "privacy": {
+        "review_text": {
+          "status": "withheld",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "supporting_evidence": {
+          "status": "withheld",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "reference_reasoning": {
+          "status": "withheld",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "has_disagreement": true
+    },
+    {
+      "golden_id": "G-T07",
+      "source": "trustpilot",
+      "frame": "trustpilot",
+      "service_category": "Multiple categories",
+      "original": {
+        "service_category": "Appliance repair",
+        "primary_pricing_issue": "Yes",
+        "provider_action": "Local person",
+        "alternative_mention": null
+      },
+      "reference": {
+        "service_category": "Multiple categories",
+        "primary_pricing_issue": "Too high",
+        "provider_action": "Actual alternative used",
+        "alternative_mention": null
+      },
+      "comparisons": [
+        {
+          "field": "service_category",
+          "original": "Appliance repair",
+          "reference": "Multiple categories",
+          "status": "disagreed",
+          "reason": "Saved completed evaluation comparison"
+        },
+        {
+          "field": "primary_pricing_issue",
+          "original": "Yes",
+          "reference": "Too high",
+          "status": "non_comparable",
+          "reason": "Original yes/no price signal is not the reference primary-issue taxonomy"
+        },
+        {
+          "field": "provider_action",
+          "original": "Local person",
+          "reference": "Actual alternative used",
+          "status": "non_comparable",
+          "reason": "Missing original or provider identity/mention is not a behavior label"
+        }
+      ],
+      "review_text": "",
+      "supporting_evidence": "",
+      "reference_reasoning": "",
+      "privacy": {
+        "review_text": {
+          "status": "withheld",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "supporting_evidence": {
+          "status": "withheld",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "reference_reasoning": {
+          "status": "withheld",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "has_disagreement": true
+    },
+    {
+      "golden_id": "G-T08",
+      "source": "trustpilot",
+      "frame": "trustpilot",
+      "service_category": "Unknown",
+      "original": {
+        "service_category": "Not said",
+        "primary_pricing_issue": "Not said",
+        "provider_action": "Local person",
+        "alternative_mention": null
+      },
+      "reference": {
+        "service_category": "Unknown",
+        "primary_pricing_issue": "Other",
+        "provider_action": "Actual alternative used",
+        "alternative_mention": null
+      },
+      "comparisons": [
+        {
+          "field": "service_category",
+          "original": "Unknown",
+          "reference": "Unknown",
+          "status": "agreed",
+          "reason": "Saved completed evaluation comparison"
+        },
+        {
+          "field": "primary_pricing_issue",
+          "original": "Not said",
+          "reference": "Other",
+          "status": "non_comparable",
+          "reason": "Original yes/no price signal is not the reference primary-issue taxonomy"
+        },
+        {
+          "field": "provider_action",
+          "original": "Local person",
+          "reference": "Actual alternative used",
+          "status": "non_comparable",
+          "reason": "Missing original or provider identity/mention is not a behavior label"
+        }
+      ],
+      "review_text": "",
+      "supporting_evidence": "",
+      "reference_reasoning": "",
+      "privacy": {
+        "review_text": {
+          "status": "withheld",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "supporting_evidence": {
+          "status": "withheld",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "reference_reasoning": {
+          "status": "withheld",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "has_disagreement": false
+    },
+    {
+      "golden_id": "G-T09",
+      "source": "trustpilot",
+      "frame": "trustpilot",
+      "service_category": "AC",
+      "original": {
+        "service_category": "AC",
+        "primary_pricing_issue": "Yes",
+        "provider_action": "Local person",
+        "alternative_mention": null
+      },
+      "reference": {
+        "service_category": "AC",
+        "primary_pricing_issue": "Changed after booking",
+        "provider_action": "Alternative recommended",
+        "alternative_mention": null
+      },
+      "comparisons": [
+        {
+          "field": "service_category",
+          "original": "AC",
+          "reference": "AC",
+          "status": "agreed",
+          "reason": "Saved completed evaluation comparison"
+        },
+        {
+          "field": "primary_pricing_issue",
+          "original": "Yes",
+          "reference": "Changed after booking",
+          "status": "non_comparable",
+          "reason": "Original yes/no price signal is not the reference primary-issue taxonomy"
+        },
+        {
+          "field": "provider_action",
+          "original": "Local person",
+          "reference": "Alternative recommended",
+          "status": "non_comparable",
+          "reason": "Missing original or provider identity/mention is not a behavior label"
+        }
+      ],
+      "review_text": "",
+      "supporting_evidence": "",
+      "reference_reasoning": "",
+      "privacy": {
+        "review_text": {
+          "status": "withheld",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "supporting_evidence": {
+          "status": "withheld",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "reference_reasoning": {
+          "status": "withheld",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "has_disagreement": false
+    },
+    {
+      "golden_id": "G-T10",
+      "source": "trustpilot",
+      "frame": "trustpilot",
+      "service_category": "AC",
+      "original": {
+        "service_category": "AC",
+        "primary_pricing_issue": "Yes",
+        "provider_action": "Not said",
+        "alternative_mention": null
+      },
+      "reference": {
+        "service_category": "AC",
+        "primary_pricing_issue": "Scope or package",
+        "provider_action": "Actual alternative used",
+        "alternative_mention": null
+      },
+      "comparisons": [
+        {
+          "field": "service_category",
+          "original": "AC",
+          "reference": "AC",
+          "status": "agreed",
+          "reason": "Saved completed evaluation comparison"
+        },
+        {
+          "field": "primary_pricing_issue",
+          "original": "Yes",
+          "reference": "Scope or package",
+          "status": "non_comparable",
+          "reason": "Original yes/no price signal is not the reference primary-issue taxonomy"
+        },
+        {
+          "field": "provider_action",
+          "original": "Not said",
+          "reference": "Actual alternative used",
+          "status": "non_comparable",
+          "reason": "Missing original or provider identity/mention is not a behavior label"
+        }
+      ],
+      "review_text": "",
+      "supporting_evidence": "",
+      "reference_reasoning": "",
+      "privacy": {
+        "review_text": {
+          "status": "withheld",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "supporting_evidence": {
+          "status": "withheld",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "reference_reasoning": {
+          "status": "withheld",
+          "policy": "uc-local-deid-v3",
+          "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "has_disagreement": false
+    }
+  ],
+  "reconciliation": {
+    "compared": 50,
+    "agreed": 35,
+    "discrepancies": 15,
+    "affected_cases": 14
+  }
+}
