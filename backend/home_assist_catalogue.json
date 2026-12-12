@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-12-v6",
+  "version": "2026-12-12-v7",
   "city": "Bengaluru",
   "services": [
     {
@@ -148,7 +148,7 @@
       ],
       "starting_price_inr": 649,
       "inspection_charge": "The listing does not specify a separate inspection charge.",
-      "possible_extras": "Additional kitchen tasks require separate selection and confirmation.",
+      "possible_extras": "Other kitchen tasks can be selected and priced separately.",
       "inspection_required": "Ask the professional about the right option for your home.",
       "availability": "Listed for Bengaluru; Choose your service address to see available options and times.",
       "search_terms": [
