@@ -81,6 +81,9 @@ def retrieve_services(message, limit=6):
     ranked.sort(key=lambda row:(-row[0],row[1]))
     # Broad personal-care wording should surface the actual service choices.
     if query & {'haircut','hair','cut'} and not query & {'sofa','fabric'}:
+        if query & {'son','boy','boys','daughter','girl','girls','child','children','kid','kids'}:
+            if query & {'daughter','girl','girls'}:return ['haircut_girls'] if 'haircut_girls' in SERVICES else []
+            return [sid for sid in ('haircut_boys','haircut_girls') if sid in SERVICES] if query & {'child','children','kid','kids'} else ['haircut_boys']
         if query & {'men','mens','man','male','him'}:return ['haircut_men'] if 'haircut_men' in SERVICES else []
         if query & {'women','womens','woman','ladies','her','female'}:return ['haircut_women'] if 'haircut_women' in SERVICES else []
         return [sid for sid in ('haircut_men','haircut_women') if sid in SERVICES]
@@ -140,7 +143,7 @@ def need_assessment(req,client=None):
         value=json.loads(raw)
     except (GeminiError,ValueError,TypeError):
         return catalogue_fallback(req,candidate_ids)
-    if value.get('status') not in STATUSES or value.get('intent') not in ['discovery','price','share']:
+    if not isinstance(value,dict) or value.get('status') not in STATUSES or value.get('intent') not in ['discovery','price','share']:
         return catalogue_fallback(req,candidate_ids)
     try:ids=service_match(value.get('service_ids'))
     except ValueError:return catalogue_fallback(req,candidate_ids)
