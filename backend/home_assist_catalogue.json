@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-12",
+  "version": "2026-12-12-v2",
   "city": "Bengaluru",
   "services": [
     {
@@ -271,6 +271,90 @@
       "possible_extras": "Final scope and any additional work require confirmation on UC.",
       "inspection_required": "Area, wall condition, preparation, paint and final quote require assessment. Tenants should agree scope with the landlord.",
       "availability": "Listed for Bengaluru; address-level availability and slots require confirmation on UC."
+    },
+    {
+      "id": "fan_cleaning",
+      "name": "Ceiling fan cleaning",
+      "city": "Bengaluru",
+      "source_url": "https://www.urbancompany.com/bangalore-professional-kitchen-cleaning",
+      "verified_on": "2026-12-12",
+      "verification_method": "Public Urban Company Bengaluru page checked 12 Dec 2026; listed amount, not a guaranteed checkout quote.",
+      "search_terms": [
+        "fan cleaning",
+        "ceiling fan cleaning",
+        "clean my fan",
+        "cleaning fan",
+        "pankha saaf",
+        "pankha cleaning",
+        "fan dust",
+        "fan saaf karna"
+      ],
+      "inclusions": [
+        "Ceiling fan cleaning"
+      ],
+      "exclusions": [
+        "Additional scope or add-ons are not included unless selected on UC."
+      ],
+      "starting_price_inr": 99,
+      "inspection_charge": "No separate inspection charge listed for this service; confirm on UC.",
+      "possible_extras": "Additional fans and any other cleaning tasks may be charged separately.",
+      "inspection_required": "Confirm the exact item, scope and address-level availability on the UC service page.",
+      "availability": "Listed on UC for Bengaluru; exact slots and address availability require confirmation."
+    },
+    {
+      "id": "massage_men",
+      "name": "Massage for men",
+      "city": "Bengaluru",
+      "source_url": "https://www.urbancompany.com/bangalore-massage-for-men",
+      "verified_on": "2026-12-12",
+      "verification_method": "Public Urban Company Bengaluru page checked 12 Dec 2026; listed amount, not a guaranteed checkout quote.",
+      "search_terms": [
+        "massage men",
+        "massage for men",
+        "mens massage",
+        "male massage service",
+        "massage for him",
+        "deep tissue massage men",
+        "swedish massage men"
+      ],
+      "inclusions": [
+        "At-home massage service for men; select a specific therapy on UC"
+      ],
+      "exclusions": [
+        "Additional scope or add-ons are not included unless selected on UC."
+      ],
+      "starting_price_inr": null,
+      "inspection_charge": "No separate inspection charge listed for this service; confirm on UC.",
+      "possible_extras": "Therapy type, duration and selected tier determine the listed amount; confirm the current options on UC.",
+      "inspection_required": "Confirm the exact item, scope and address-level availability on the UC service page.",
+      "availability": "Listed on UC for Bengaluru; exact slots and address availability require confirmation."
+    },
+    {
+      "id": "spa_women",
+      "name": "Spa at home for women",
+      "city": "Bengaluru",
+      "source_url": "https://www.urbancompany.com/bangalore-spa-at-home",
+      "verified_on": "2026-12-12",
+      "verification_method": "Public Urban Company Bengaluru page checked 12 Dec 2026; listed amount, not a guaranteed checkout quote.",
+      "search_terms": [
+        "massage women",
+        "massage for women",
+        "womens massage",
+        "spa at home",
+        "swedish massage women",
+        "massage for her"
+      ],
+      "inclusions": [
+        "At-home spa and massage services for women; select a specific therapy on UC"
+      ],
+      "exclusions": [
+        "Additional scope or add-ons are not included unless selected on UC."
+      ],
+      "starting_price_inr": 1319,
+      "inspection_charge": "No separate inspection charge listed for this service; confirm on UC.",
+      "possible_extras": "Therapy, duration and selected tier determine the amount; the cited page lists Swedish stress relief from ₹1,319.",
+      "inspection_required": "Confirm the exact item, scope and address-level availability on the UC service page.",
+      "availability": "Listed on UC for Bengaluru; exact slots and address availability require confirmation."
     }
   ]
 }
