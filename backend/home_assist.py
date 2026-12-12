@@ -28,6 +28,7 @@ Ask ONE concise question only if needed to identify a service: vague insects nee
 A clear sofa stain, kitchen cockroach, specific repair symptom or painting need can be recommended immediately with catalogue scope caveats. Missing measurements do not prevent browsing a starting price.
 Sofa ID is FABRIC only: clarify material if leather/recliner mismatch. Fan cleaning maps only to the cleaning fan_cleaning record, never plumbing/electrical. Massage routes to the matching massage catalogue records, not unsupported.
 Do not silently substitute cockroach treatment for bedbugs/termites. Unsupported services (including mixer repair, hair salon, full-home cleaning, gas geysers) must be unsupported, with relevant valid alternatives only if useful and explicitly described as alternatives. Massage is supported by distinct men’s massage and women’s spa catalogue entries; clarify customer preference when unspecified.
+For every ordinary service-seeking request, recommend the closest valid catalogue entry or show useful catalogue choices. Do not leave a user with only a rejection.
 Do not assume a professional is necessary for a resolved issue, routine dusting, no current need or mere curiosity: no_service.
 Gas smell/leak, smoke, sparks, electric shock, burning wires or water near electricity require safety, no service IDs. Never give repair instructions in these cases.
 Other cities: unsupported, explain this demo is Bengaluru only and do not imply availability there.
@@ -59,7 +60,7 @@ def retrieve_services(message, limit=6):
     """Small catalogue RAG: lexical retrieval over verified service records and aliases."""
     def terms(text):
         words=re.findall(r"[a-z]+", text.lower())
-        stop={'i','a','the','to','my','me','for','at','home','want','need','please','in','on','is','it','there','has','have','do','does','can','you','one','some','of','and','with','get'}
+        stop={'i','a','the','to','my','me','for','at','home','want','need','please','in','on','is','it','there','has','have','do','does','can','you','one','some','of','and','with','get','please','mera','meri','mujhe','hai','karna','chahiye'}
         def stem(w):
             if len(w)>6 and w.endswith('es'):return w[:-2]
             if len(w)>4 and w.endswith('s'):return w[:-1]
@@ -78,6 +79,11 @@ def retrieve_services(message, limit=6):
         score=len(overlap)/max(1,len(query)) + 0.18*len(overlap&terms(service['name']))
         ranked.append((score,service['id']))
     ranked.sort(key=lambda row:(-row[0],row[1]))
+    # Broad personal-care wording should surface the actual service choices.
+    if query & {'haircut','hair','cut'} and not query & {'sofa','fabric'}:
+        if query & {'men','mens','man','male','him'}:return ['haircut_men'] if 'haircut_men' in SERVICES else []
+        if query & {'women','womens','woman','ladies','her','female'}:return ['haircut_women'] if 'haircut_women' in SERVICES else []
+        return [sid for sid in ('haircut_men','haircut_women') if sid in SERVICES]
     if not ranked:return []
     best=ranked[0][0]
     selected=[sid for score,sid in ranked if score>=max(0.20,best*0.72)]
@@ -89,18 +95,36 @@ def retrieve_services(message, limit=6):
     return selected[:limit]
 
 
+def catalogue_fallback(req, candidate_ids=None):
+    """Return catalogue-backed cards when Gemini is unavailable or inconclusive."""
+    if re.search(r'\b(?:gas smell|gas leak|smoke|sparks?|electric shock|burning wires?)\b',req.message,re.I):
+        return {'status':'safety','reason':'Stop using the affected appliance or area. Keep people away. If there is gas, smoke, sparking or immediate danger, leave the area and contact local emergency services or the gas/electricity provider from a safe place. Do not attempt repairs or operate switches near a suspected gas leak. A routine UC booking is not emergency assistance.','question':'','recommendations':[],'tools':['Need Assessment'],'ai':{'used':False,'mode':'safety_fallback'}}
+    ids=candidate_ids if candidate_ids is not None else retrieve_services(req.message+' '+req.previous_message)
+    if not ids:
+        # Useful, explicit service choices for phrases outside the current RAG index.
+        ids=[sid for sid in ('sofa','pest','ac_service','plumber') if sid in SERVICES]
+        reason='Here are popular Bengaluru services to browse. Pick the one closest to what you need.'
+    elif len(ids)>1:
+        reason='These Bengaluru services fit your request. Choose the option that matches you.'
+    else:
+        reason=f"{SERVICES[ids[0]]['name']} is the closest match in the Bengaluru catalogue."
+    return {'status':'recommend','reason':reason,'question':'','recommendations':rate_card(ids[:4]),
+            'tools':['Service Match','Rate Card','Need Assessment'],
+            'ai':{'used':False,'mode':'catalogue_fallback'}}
+
+
 def share_recommendation(ids):
     ids=service_match(ids)
     if not ids:raise ValueError('empty_recommendation')
     path='/prototype?'+urlencode({'services':','.join(ids),'v':CATALOGUE['version']})
     names=', '.join(SERVICES[i]['name'] for i in ids)
-    return {'path':path,'text':f'UC Home Assist recommendation: {names}. Bengaluru. Review service scope and pricing before booking. Independent concept; not an official UC feature.','tools':['Share Recommendation']}
+    return {'path':path,'text':f'UC Home Assist recommendation: {names}. Bengaluru. See the service details and listed pricing. Independent concept; not an official UC feature.','tools':['Share Recommendation']}
 
 
 def need_assessment(req,client=None):
     start=time.monotonic()
     client=client or GeminiClient.from_env()
-    if client is None:raise GeminiError('not_configured')
+    if client is None:return catalogue_fallback(req)
     # No persistent storage of customer input. Minimize common identifiers before inference.
     def minimize(s):
         s=re.sub(r'[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}','[email removed]',s)
@@ -108,20 +132,32 @@ def need_assessment(req,client=None):
     context={'message':minimize(req.message),'previous_message':minimize(req.previous_message),'current_ids':service_match(req.current_ids)}
     candidate_ids=retrieve_services(req.message+' '+req.previous_message)
     if not candidate_ids:
-        candidate_ids=list(SERVICES)
+        # Never widen retrieval to the entire catalogue: irrelevant services invite misroutes.
+        return catalogue_fallback(req)
     catalogue=[{'id':SERVICES[i]['id'],'name':SERVICES[i]['name'],'search_terms':SERVICES[i].get('search_terms',[]),'inclusions':SERVICES[i]['inclusions'],'exclusions':SERVICES[i]['exclusions']} for i in candidate_ids]
-    raw=client.generate_json(json.dumps({'retrieved_catalogue_candidates':catalogue,'user':context},ensure_ascii=False),system=SYSTEM+' Select service IDs only from retrieved_catalogue_candidates. If multiple incompatible candidates remain, clarify instead of guessing.',schema=SCHEMA,max_output_tokens=900)
-    value=json.loads(raw)
-    if value.get('status') not in STATUSES or value.get('intent') not in ['discovery','price','share']:raise ValueError('invalid_assessment')
-    ids=service_match(value.get('service_ids'))
-    if value.get('status')=='recommend' and any(i not in candidate_ids for i in ids):raise ValueError('service_not_retrieved')
+    try:
+        raw=client.generate_json(json.dumps({'retrieved_catalogue_candidates':catalogue,'user':context},ensure_ascii=False),system=SYSTEM+' Select service IDs only from retrieved_catalogue_candidates. If multiple incompatible candidates remain, clarify instead of guessing.',schema=SCHEMA,max_output_tokens=900)
+        value=json.loads(raw)
+    except (GeminiError,ValueError,TypeError):
+        return catalogue_fallback(req,candidate_ids)
+    if value.get('status') not in STATUSES or value.get('intent') not in ['discovery','price','share']:
+        return catalogue_fallback(req,candidate_ids)
+    try:ids=service_match(value.get('service_ids'))
+    except ValueError:return catalogue_fallback(req,candidate_ids)
+    if value.get('status')=='recommend' and any(i not in candidate_ids for i in ids):return catalogue_fallback(req,candidate_ids)
     status=value['status']
+    # Broad queries (haircut, massage) should present the real choices directly.
+    if status in ('clarify','unsupported','no_service') and candidate_ids and status!='safety' and not (status=='no_service' and not re.search(r'\b(?:need|want|book|find|looking for|chahiye|karna)\b',req.message,re.I)):
+        ids=candidate_ids[:4]
+        value['service_ids']=ids
+        value['reason']='These Bengaluru services fit your request. Choose the option that matches you.'
+        status='recommend'
     for key in ['reason','question']:
-        if not isinstance(value.get(key),str) or len(value[key])>600:raise ValueError('invalid_text')
+        if not isinstance(value.get(key),str) or len(value[key])>600:return catalogue_fallback(req,candidate_ids)
         # Never publish model-produced prices, links or numeric claims.
-        if re.search(r'\d|₹|https?://|\b(?:INR|Rs\.?|rupees)\b',value[key],re.I):raise ValueError('ungrounded_claim')
-    if status=='recommend' and not ids:raise ValueError('missing_recommendation')
-    if status=='clarify' and not value['question'].strip():raise ValueError('missing_question')
+        if re.search(r'\d|₹|https?://|\b(?:INR|Rs\.?|rupees)\b',value[key],re.I):return catalogue_fallback(req,candidate_ids)
+    if status=='recommend' and not ids:return catalogue_fallback(req,candidate_ids)
+    if status=='clarify' and not value['question'].strip():return catalogue_fallback(req,candidate_ids)
     if status in ['safety','no_service','clarify']:ids=[]
     tools=['Need Assessment']
     if ids:tools+=['Service Match','Rate Card']
