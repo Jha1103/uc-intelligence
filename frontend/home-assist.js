@@ -28,6 +28,8 @@ const state = {
   fromRecipient: false,
   clarificationCount: 0,
 };
+let activeCameraStream = null;
+let cameraDialog = null;
 
 const icons = {
   home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>',
@@ -96,7 +98,7 @@ function completedBooking() {
 }
 
 function photoInputs() {
-  return '<input id="camera-picker" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" hidden><input id="file-picker" type="file" accept="image/jpeg,image/png,image/webp" hidden>';
+  return '<input id="file-picker" type="file" accept="image/jpeg,image/png,image/webp" hidden>';
 }
 
 function errorBlock() {
@@ -167,7 +169,7 @@ function statusMessage() {
   if (result.status === 'clarify-limit') return `<section class="scope"><h2>I couldn’t confirm the right service yet</h2><p>Try another photo or describe the problem in a few more words. I won’t show a service card until there is a clear catalogue match.</p></section><button class="button button-primary full-width" data-action="another">Try another description</button>`;
   if (result.status === 'unsupported') return `<section class="scope"><h2>That service is not in this Bengaluru catalogue</h2><p>Try describing a different household need. I will only show a service when there is a matching listing.</p></section><button class="button button-primary full-width" data-action="another">Try another need</button>`;
   if (result.status === 'no_service') return `<section class="scope"><h2>No professional service appears necessary</h2><p>${esc(result.summary || 'You may be able to handle this without a service visit.')}</p></section><button class="button button-primary full-width" data-action="another">Check another need</button>`;
-  if (result.status === 'unrecognizable') return `<section class="scope"><h2>I couldn’t identify the issue from this photo</h2><p>Try a clearer picture or add a short description of what is happening.</p></section><button class="button button-primary full-width" data-action="retry">Try this photo again</button><button class="button button-secondary full-width" data-action="edit">Add a description</button>`;
+  if (result.status === 'unrecognizable') return `<section class="scope"><h2>I couldn’t identify the issue from this photo</h2><p>Try a clearer picture or add a short description of what is happening.</p></section><figure class="unclear-example"><img src="${ASSET}leaking-tap-example.jpg" alt="Example photo of a leaking tap"><figcaption>Example photo · leaking tap</figcaption></figure><button class="button button-primary full-width" data-action="use-tap-example">My issue is a leaking tap</button><button class="button button-secondary full-width" data-action="retry">Try my photo again</button><button class="button button-secondary full-width" data-action="edit">Add a description</button>`;
   if (state.error) return `${errorBlock()}<button class="button button-primary full-width" data-action="retry">Retry</button><button class="button button-secondary full-width" data-action="edit">Edit details</button>`;
   return `<section class="scope"><h2>No service card to show</h2><p>The catalogue did not return a verified match.</p></section><button class="button button-primary full-width" data-action="another">Try another need</button>`;
 }
@@ -483,6 +485,96 @@ async function preparePhoto(file) {
   inputScreen();
 }
 
+function closeCamera({ restoreFocus = true } = {}) {
+  if (activeCameraStream) activeCameraStream.getTracks().forEach((track) => track.stop());
+  activeCameraStream = null;
+  cameraDialog?.remove();
+  cameraDialog = null;
+  if (restoreFocus) document.querySelector('[data-action="camera"]')?.focus();
+}
+
+function cameraFailureMessage(error) {
+  if (error?.name === 'NotAllowedError' || error?.name === 'PermissionDeniedError') {
+    return 'Camera access is blocked. Allow camera access for this site in your browser settings, then try again. You can also upload a photo.';
+  }
+  if (error?.name === 'NotFoundError' || error?.name === 'DevicesNotFoundError') {
+    return 'No camera was found on this device. Upload a photo instead.';
+  }
+  if (error?.name === 'NotReadableError' || error?.name === 'TrackStartError') {
+    return 'The camera may be in use by another app. Close that app and try again, or upload a photo.';
+  }
+  if (error?.name === 'SecurityError' || !window.isSecureContext) {
+    return 'Camera access needs a secure connection. Open Home Assist over HTTPS, or upload a photo.';
+  }
+  return 'The camera could not be opened. Check your browser permissions or upload a photo.';
+}
+
+async function openCamera() {
+  state.error = '';
+  if (!navigator.mediaDevices?.getUserMedia || !window.isSecureContext) {
+    state.error = cameraFailureMessage({ name: 'SecurityError' });
+    inputScreen();
+    return;
+  }
+  try {
+    // Calling getUserMedia directly from this click keeps the browser's permission prompt user-initiated.
+    activeCameraStream = await navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: {
+        facingMode: { ideal: 'environment' },
+        width: { ideal: 1280 },
+        height: { ideal: 960 },
+      },
+    });
+    cameraDialog = document.createElement('section');
+    cameraDialog.className = 'camera-dialog';
+    cameraDialog.setAttribute('role', 'dialog');
+    cameraDialog.setAttribute('aria-modal', 'true');
+    cameraDialog.setAttribute('aria-label', 'Take a household photo');
+    cameraDialog.innerHTML = `<div class="camera-top"><div><strong>Take a photo</strong><small>Keep the problem in view</small></div><button class="camera-close" data-action="close-camera" aria-label="Close camera">${icon('close')}</button></div><video class="camera-video" autoplay muted playsinline></video><div class="camera-bottom"><button class="button button-secondary" data-action="close-camera">Cancel</button><button class="button button-primary" data-action="capture-camera" disabled>Take photo</button></div>`;
+    document.body.appendChild(cameraDialog);
+    const video = cameraDialog.querySelector('video');
+    const capture = cameraDialog.querySelector('[data-action="capture-camera"]');
+    video.srcObject = activeCameraStream;
+    video.addEventListener('loadedmetadata', () => { capture.disabled = !video.videoWidth; }, { once: true });
+    await video.play();
+    if (video.videoWidth) capture.disabled = false;
+  } catch (error) {
+    closeCamera({ restoreFocus: false });
+    state.error = cameraFailureMessage(error);
+    inputScreen();
+  }
+}
+
+async function captureCameraPhoto() {
+  const video = cameraDialog?.querySelector('video');
+  if (!video?.videoWidth || !video.videoHeight) return;
+  const scale = Math.min(1, 1280 / Math.max(video.videoWidth, video.videoHeight));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(video.videoWidth * scale));
+  canvas.height = Math.max(1, Math.round(video.videoHeight * scale));
+  const context = canvas.getContext('2d', { alpha: false });
+  if (!context) {
+    closeCamera();
+    state.error = 'The photo could not be prepared. Try uploading an image instead.';
+    inputScreen();
+    return;
+  }
+  context.drawImage(video, 0, 0, canvas.width, canvas.height);
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', .92));
+  closeCamera({ restoreFocus: false });
+  if (!blob) {
+    state.error = 'The photo could not be prepared. Try uploading an image instead.';
+    inputScreen();
+    return;
+  }
+  try { await preparePhoto(blob); }
+  catch (error) {
+    state.error = readableError(error);
+    inputScreen();
+  }
+}
+
 function selectedClarification() {
   const index = state.clarification?.selectedIndex;
   return Number.isInteger(index) ? state.clarification.options[index] : null;
@@ -638,7 +730,10 @@ document.addEventListener('click', async (event) => {
   }
   const action = target.dataset.action;
   if (action === 'open-input') openInput();
-  else if (action === 'camera') document.querySelector('#camera-picker')?.click();
+  else if (action === 'camera') await openCamera();
+  else if (action === 'close-camera') closeCamera();
+  else if (action === 'capture-camera') await captureCameraPhoto();
+  else if (action === 'use-tap-example') shortcut('plumber');
   else if (action === 'upload') document.querySelector('#file-picker')?.click();
   else if (action === 'remove-photo') { state.photo = null; state.error = ''; inputScreen(); }
   else if (action === 'find' || action === 'retry') await analyze();
@@ -678,7 +773,7 @@ document.addEventListener('input', (event) => {
 });
 
 document.addEventListener('change', async (event) => {
-  if (!event.target.matches('#camera-picker,#file-picker')) return;
+  if (!event.target.matches('#file-picker')) return;
   const file = event.target.files?.[0];
   if (!file) return;
   try { await preparePhoto(file); }
@@ -689,6 +784,11 @@ document.addEventListener('change', async (event) => {
   }
   event.target.value = '';
 });
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && cameraDialog) closeCamera();
+});
+window.addEventListener('pagehide', () => closeCamera({ restoreFocus: false }));
 
 async function initialize() {
   try {
