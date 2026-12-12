@@ -1,6 +1,7 @@
 """Isolated consumer prototype. Gemini selects IDs; only catalogue supplies facts."""
 import json
 import re
+import base64
 import time
 from pathlib import Path
 from urllib.parse import urlencode
@@ -44,6 +45,11 @@ class Need(BaseModel):
 
 class Share(BaseModel):
     service_ids: list[str] = Field(min_length=1,max_length=4)
+
+class PhotoNeed(BaseModel):
+    image_data: str = Field(min_length=100,max_length=900000)
+    mime_type: str = Field(pattern='^image/(jpeg|png|webp)$')
+    description: str = Field(default='',max_length=500)
 
 
 def service_match(ids):
@@ -192,6 +198,30 @@ def recommendation(services: str, v: str = ''):
 def share(req:Share):
     try:return share_recommendation(req.service_ids)
     except ValueError:raise HTTPException(422,'Choose a valid recommendation first.')
+
+@router.post('/api/home-assist/photo')
+def assess_photo(req:PhotoNeed):
+    from . import public_release, public_limits
+    if public_release.enabled():
+        import os
+        if not public_limits.consume('chat_global',int(os.environ.get('UC_CHAT_GLOBAL_HOURLY','60')),3600) or not public_limits.consume('chat_session',int(os.environ.get('UC_CHAT_SESSION_HOURLY','12')),3600,public_limits.SESSION.get()):
+            raise HTTPException(429,'Please try again in a little while.')
+    try: raw=base64.b64decode(req.image_data,validate=True)
+    except Exception: raise HTTPException(422,'That photo could not be read. Please try another.')
+    if not raw or len(raw)>650000:raise HTTPException(413,'Choose a smaller photo and try again.')
+    client=GeminiClient.from_env()
+    if client is None:return {'status':'photo_unavailable','message':'Your photo is ready. Add a short description so we can find the right service.','recommendations':[]}
+    schema={'type':'object','properties':{'description':{'type':'string'},'service_ids':{'type':'array','items':{'type':'string','enum':list(SERVICES)}},'safety':{'type':'boolean'}},'required':['description','service_ids','safety'],'additionalProperties':False}
+    prompt=json.dumps({'task':'Describe only the visible household issue and choose matching service IDs from the catalogue. Do not guess hidden causes, pricing, or damage. If uncertain, return an empty ID list. Flag visible gas fire, smoke, sparks or exposed live wiring as safety.','customer_note':req.description,'catalogue':[{'id':s['id'],'name':s['name']} for s in SERVICES.values()]},ensure_ascii=False)
+    try:
+        value=json.loads(client.generate_json(prompt,system='You inspect a household photo for an independent service discovery concept. Do not identify people or infer sensitive attributes.',schema=schema,max_output_tokens=300,image={'mime_type':req.mime_type,'data':req.image_data}))
+        if not isinstance(value,dict) or not isinstance(value.get('description'),str) or len(value['description'])>500:return {'status':'photo_unavailable','message':'We could not read this photo clearly. Add a short description and try again.','recommendations':[]}
+        ids=service_match(value.get('service_ids'))
+        if value.get('safety'):return {'status':'safety','reason':'Keep people away from the area and contact the appropriate emergency service from a safe place.','recommendations':[]}
+        if not ids:return {'status':'photo_clarify','description':value['description'],'recommendations':[]}
+        return {'status':'photo_match','description':value['description'],'recommendations':rate_card(ids),'tools':['Service Match','Rate Card','Need Assessment'],'ai':{'used':True,'model':client.model}}
+    except (GeminiError,ValueError,TypeError,KeyError):
+        return {'status':'photo_unavailable','message':'We could not read this photo clearly. Add a short description and try again.','recommendations':[]}
 
 @router.post('/api/home-assist/assess')
 def assess(req:Need):
