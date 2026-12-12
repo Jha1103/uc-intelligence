@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-12-v5",
+  "version": "2026-12-12-v6",
   "city": "Bengaluru",
   "services": [
     {
@@ -373,7 +373,7 @@
       "city": "Bengaluru",
       "source_url": "https://www.urbancompany.com/bangalore-massage-for-men",
       "verified_on": "2026-12-12",
-      "verification_method": "Public Urban Company Bengaluru page checked 12 Dec 2026; listed amount, not a guaranteed checkout quote.",
+      "verification_method": "Urban Company Bengaluru service listing checked 12 Dec 2026; listed options and starting prices.",
       "search_terms": [
         "massage men",
         "massage for men",
@@ -384,16 +384,16 @@
         "swedish massage men"
       ],
       "inclusions": [
-        "40-minute head, shoulder and back massage",
-        "60- or 90-minute full-body oil massage",
-        "Choose Swedish or deep tissue for full-body sessions"
+        "Head, neck and shoulder massage · 20 minutes · ₹499",
+        "Swedish stress relief · 60 minutes · from ₹1,299",
+        "Deep tissue pain relief · 60 minutes · from ₹1,429"
       ],
       "exclusions": [
         "Additional scope or add-ons are not included unless selected on UC"
       ],
-      "starting_price_inr": null,
+      "starting_price_inr": 499,
       "inspection_charge": "The listing does not show a separate inspection charge.",
-      "possible_extras": "Choose a session length and therapy to see its listed price.",
+      "possible_extras": "Longer sessions and add-ons have separate prices.",
       "inspection_required": "Choose the session that suits you; the service page shows the details.",
       "availability": "Listed on UC for Bengaluru; Choose your service address to see available options and times."
     },
