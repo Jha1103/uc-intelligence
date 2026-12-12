@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-12-v3",
+  "version": "2026-12-12-v4",
   "city": "Bengaluru",
   "services": [
     {
@@ -479,6 +479,58 @@
         "baal katwana",
         "baal kaatna",
         "salon for women"
+      ]
+    },
+    {
+      "id": "haircut_boys",
+      "name": "Haircut for boys",
+      "city": "Bengaluru",
+      "source_url": "https://www.urbancompany.com/bangalore-mens-grooming",
+      "verified_on": "2026-12-12",
+      "verification_method": "Public Urban Company Bengaluru service page checked 12 Dec 2026; listed amount, not a live checkout quote.",
+      "inclusions": [
+        "One haircut service."
+      ],
+      "exclusions": [
+        "Additional services are separate unless selected on Urban Company."
+      ],
+      "starting_price_inr": 259,
+      "inspection_charge": "The listing does not show a separate inspection charge.",
+      "possible_extras": "Additional services, if selected, have their own listed prices.",
+      "inspection_required": "No professional inspection is listed for a haircut.",
+      "availability": "Bengaluru service listing; select the service to view current options.",
+      "search_terms": [
+        "haircut boys",
+        "boys haircut",
+        "haircut for boys",
+        "son haircut",
+        "boy haircut"
+      ]
+    },
+    {
+      "id": "haircut_girls",
+      "name": "Haircut for girls",
+      "city": "Bengaluru",
+      "source_url": "https://www.urbancompany.com/bangalore-women-hair-services",
+      "verified_on": "2026-12-12",
+      "verification_method": "Public Urban Company Bengaluru service page checked 12 Dec 2026; listed amount, not a live checkout quote.",
+      "inclusions": [
+        "One haircut service."
+      ],
+      "exclusions": [
+        "Additional services are separate unless selected on Urban Company."
+      ],
+      "starting_price_inr": 649,
+      "inspection_charge": "The listing does not show a separate inspection charge.",
+      "possible_extras": "Additional services, if selected, have their own listed prices.",
+      "inspection_required": "No professional inspection is listed for a haircut.",
+      "availability": "Bengaluru service listing; select the service to view current options.",
+      "search_terms": [
+        "haircut girls",
+        "girls haircut",
+        "haircut for girls",
+        "daughter haircut",
+        "girl haircut"
       ]
     }
   ]
