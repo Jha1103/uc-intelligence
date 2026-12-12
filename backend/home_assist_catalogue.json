@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-12-v2",
+  "version": "2026-12-12-v3",
   "city": "Bengaluru",
   "services": [
     {
@@ -17,10 +17,10 @@
         "Repair and gas refill are separate services"
       ],
       "starting_price_inr": 680,
-      "inspection_charge": "Not verified; confirm on UC before booking.",
-      "possible_extras": "Final scope and any additional work require confirmation on UC.",
+      "inspection_charge": "The listing does not specify a separate inspection charge.",
+      "possible_extras": "Additional work, if needed, is outside the listed starting scope.",
       "inspection_required": "Exact scope and suitability must be confirmed with the professional.",
-      "availability": "Listed for Bengaluru; address-level availability and slots require confirmation on UC.",
+      "availability": "Listed for Bengaluru; select the service to see address-specific options and available slots.",
       "search_terms": [
         "ac service",
         "ac servicing",
@@ -41,10 +41,10 @@
         "Starting price is not a complete repair quote"
       ],
       "starting_price_inr": 315,
-      "inspection_charge": "Not verified; confirm on UC before booking.",
+      "inspection_charge": "The listing does not specify a separate inspection charge.",
       "possible_extras": "Gas refill, replacement parts and repair labour may cost extra after diagnosis.",
       "inspection_required": "Cause of poor cooling and whether gas refill or parts are needed require inspection.",
-      "availability": "Listed for Bengaluru; address-level availability and slots require confirmation on UC.",
+      "availability": "Listed for Bengaluru; select the service to see address-specific options and available slots.",
       "search_terms": [
         "ac repair",
         "ac not cooling",
@@ -67,10 +67,10 @@
         "Leather requires a different option"
       ],
       "starting_price_inr": 399,
-      "inspection_charge": "Not verified; confirm on UC before booking.",
+      "inspection_charge": "The listing does not specify a separate inspection charge.",
       "possible_extras": "Seat count, material and additional pieces affect price.",
       "inspection_required": "Stain removal results and fabric suitability require assessment; complete stain removal is not guaranteed.",
-      "availability": "Listed for Bengaluru; address-level availability and slots require confirmation on UC.",
+      "availability": "Listed for Bengaluru; select the service to see address-specific options and available slots.",
       "search_terms": [
         "sofa cleaning",
         "sofa stain",
@@ -93,10 +93,10 @@
         "Other pests are not covered by this catalogue record"
       ],
       "starting_price_inr": 1199,
-      "inspection_charge": "Not verified; confirm on UC before booking.",
+      "inspection_charge": "The listing does not specify a separate inspection charge.",
       "possible_extras": "Utensil removal and whole-apartment scope have separate listed options.",
       "inspection_required": "Confirm infestation scope and preparation with the professional. Keep children and pets away from treated surfaces until dry; do not touch wet treated surfaces.",
-      "availability": "Listed for Bengaluru; address-level availability and slots require confirmation on UC.",
+      "availability": "Listed for Bengaluru; select the service to see address-specific options and available slots.",
       "search_terms": [
         "cockroach",
         "cockroaches",
@@ -121,10 +121,10 @@
         "Italian marble and commercial bathrooms not covered"
       ],
       "starting_price_inr": 549,
-      "inspection_charge": "Not verified; confirm on UC before booking.",
+      "inspection_charge": "The listing does not specify a separate inspection charge.",
       "possible_extras": "Additional fixtures and extra bathrooms have separate charges.",
       "inspection_required": "Exact scope and suitability must be confirmed with the professional.",
-      "availability": "Listed for Bengaluru; address-level availability and slots require confirmation on UC.",
+      "availability": "Listed for Bengaluru; select the service to see address-specific options and available slots.",
       "search_terms": [
         "bathroom cleaning",
         "bathroom deep cleaning",
@@ -147,10 +147,10 @@
         "Chimney and appliance repair are separate services"
       ],
       "starting_price_inr": 649,
-      "inspection_charge": "Not verified; confirm on UC before booking.",
+      "inspection_charge": "The listing does not specify a separate inspection charge.",
       "possible_extras": "Additional kitchen tasks require separate selection and confirmation.",
       "inspection_required": "Exact scope and suitability must be confirmed with the professional.",
-      "availability": "Listed for Bengaluru; address-level availability and slots require confirmation on UC.",
+      "availability": "Listed for Bengaluru; select the service to see address-specific options and available slots.",
       "search_terms": [
         "kitchen cleaning",
         "kitchen deep cleaning",
@@ -172,10 +172,10 @@
         "Renovation scope is not verified in this catalogue"
       ],
       "starting_price_inr": null,
-      "inspection_charge": "Not verified; confirm on UC before booking.",
-      "possible_extras": "Final scope and any additional work require confirmation on UC.",
+      "inspection_charge": "The listing does not specify a separate inspection charge.",
+      "possible_extras": "Additional work, if needed, is outside the listed starting scope.",
       "inspection_required": "Exact scope and suitability must be confirmed with the professional.",
-      "availability": "Listed for Bengaluru; address-level availability and slots require confirmation on UC.",
+      "availability": "Listed for Bengaluru; select the service to see address-specific options and available slots.",
       "search_terms": [
         "leaking tap",
         "tap repair",
@@ -197,10 +197,10 @@
         "Emergency response availability is not verified"
       ],
       "starting_price_inr": null,
-      "inspection_charge": "Not verified; confirm on UC before booking.",
-      "possible_extras": "Final scope and any additional work require confirmation on UC.",
+      "inspection_charge": "The listing does not specify a separate inspection charge.",
+      "possible_extras": "Additional work, if needed, is outside the listed starting scope.",
       "inspection_required": "Exact scope and suitability must be confirmed with the professional.",
-      "availability": "Listed for Bengaluru; address-level availability and slots require confirmation on UC.",
+      "availability": "Listed for Bengaluru; select the service to see address-specific options and available slots.",
       "search_terms": [
         "electrical repair",
         "switch repair",
@@ -224,9 +224,9 @@
       ],
       "starting_price_inr": null,
       "inspection_charge": "Listed consultation: ₹49; confirm current terms.",
-      "possible_extras": "Final scope and any additional work require confirmation on UC.",
+      "possible_extras": "Additional work, if needed, is outside the listed starting scope.",
       "inspection_required": "Professional confirms repair approach and quote before work.",
-      "availability": "Listed for Bengaluru; address-level availability and slots require confirmation on UC.",
+      "availability": "Listed for Bengaluru; select the service to see address-specific options and available slots.",
       "search_terms": [
         "carpentry",
         "door repair",
@@ -250,7 +250,7 @@
       "inspection_charge": "Listed check-up: ₹249; page says visitation fee adjusts against final repair quote.",
       "possible_extras": "Repairs and parts depend on diagnosis.",
       "inspection_required": "Exact scope and suitability must be confirmed with the professional.",
-      "availability": "Listed for Bengaluru; address-level availability and slots require confirmation on UC.",
+      "availability": "Listed for Bengaluru; select the service to see address-specific options and available slots.",
       "search_terms": [
         "geyser",
         "water heater",
@@ -271,10 +271,10 @@
         "Parts and full repair are not included"
       ],
       "starting_price_inr": null,
-      "inspection_charge": "Price requires confirmation: page listing and FAQ show differing inspection amounts.",
+      "inspection_charge": "UC page displays different inspection amounts; no single verified charge is shown.",
       "possible_extras": "Parts and repairs are quoted after inspection; approve the quote before work.",
       "inspection_required": "Exact scope and suitability must be confirmed with the professional.",
-      "availability": "Listed for Bengaluru; address-level availability and slots require confirmation on UC."
+      "availability": "Listed for Bengaluru; select the service to see address-specific options and available slots."
     },
     {
       "id": "fridge",
@@ -290,10 +290,10 @@
         "Parts and full repair are not included"
       ],
       "starting_price_inr": null,
-      "inspection_charge": "Price requires confirmation: page listing and FAQ show differing inspection amounts.",
+      "inspection_charge": "UC page displays different inspection amounts; no single verified charge is shown.",
       "possible_extras": "Parts and repairs are quoted after inspection; approve the quote before work.",
       "inspection_required": "Exact scope and suitability must be confirmed with the professional.",
-      "availability": "Listed for Bengaluru; address-level availability and slots require confirmation on UC."
+      "availability": "Listed for Bengaluru; select the service to see address-specific options and available slots."
     },
     {
       "id": "purifier",
@@ -309,10 +309,10 @@
         "Filter replacement not assumed necessary"
       ],
       "starting_price_inr": null,
-      "inspection_charge": "Not verified; confirm on UC before booking.",
-      "possible_extras": "Final scope and any additional work require confirmation on UC.",
+      "inspection_charge": "The listing does not specify a separate inspection charge.",
+      "possible_extras": "Additional work, if needed, is outside the listed starting scope.",
       "inspection_required": "Professional must confirm model compatibility, filter condition and required work.",
-      "availability": "Listed for Bengaluru; address-level availability and slots require confirmation on UC."
+      "availability": "Listed for Bengaluru; select the service to see address-specific options and available slots."
     },
     {
       "id": "painting",
@@ -328,10 +328,10 @@
         "Whole-flat coverage and preparation scope require confirmation"
       ],
       "starting_price_inr": null,
-      "inspection_charge": "Not verified; confirm on UC before booking.",
-      "possible_extras": "Final scope and any additional work require confirmation on UC.",
+      "inspection_charge": "The listing does not specify a separate inspection charge.",
+      "possible_extras": "Additional work, if needed, is outside the listed starting scope.",
       "inspection_required": "Area, wall condition, preparation, paint and final quote require assessment. Tenants should agree scope with the landlord.",
-      "availability": "Listed for Bengaluru; address-level availability and slots require confirmation on UC.",
+      "availability": "Listed for Bengaluru; select the service to see address-specific options and available slots.",
       "search_terms": [
         "painting",
         "paint the flat",
@@ -362,10 +362,10 @@
         "Additional scope or add-ons are not included unless selected on UC."
       ],
       "starting_price_inr": 99,
-      "inspection_charge": "No separate inspection charge listed for this service; confirm on UC.",
+      "inspection_charge": "The listing does not show a separate inspection charge.",
       "possible_extras": "Additional fans and any other cleaning tasks may be charged separately.",
       "inspection_required": "Confirm the exact item, scope and address-level availability on the UC service page.",
-      "availability": "Listed on UC for Bengaluru; exact slots and address availability require confirmation."
+      "availability": "Listed on UC for Bengaluru; select the service to see address-specific options and available slots."
     },
     {
       "id": "massage_men",
@@ -390,10 +390,10 @@
         "Additional scope or add-ons are not included unless selected on UC."
       ],
       "starting_price_inr": null,
-      "inspection_charge": "No separate inspection charge listed for this service; confirm on UC.",
-      "possible_extras": "Therapy type, duration and selected tier determine the listed amount; confirm the current options on UC.",
+      "inspection_charge": "The listing does not show a separate inspection charge.",
+      "possible_extras": "Therapy type, duration and selected tier determine the listed amount; confirm the available options on the service page.",
       "inspection_required": "Confirm the exact item, scope and address-level availability on the UC service page.",
-      "availability": "Listed on UC for Bengaluru; exact slots and address availability require confirmation."
+      "availability": "Listed on UC for Bengaluru; select the service to see address-specific options and available slots."
     },
     {
       "id": "spa_women",
@@ -417,10 +417,69 @@
         "Additional scope or add-ons are not included unless selected on UC."
       ],
       "starting_price_inr": 1319,
-      "inspection_charge": "No separate inspection charge listed for this service; confirm on UC.",
+      "inspection_charge": "The listing does not show a separate inspection charge.",
       "possible_extras": "Therapy, duration and selected tier determine the amount; the cited page lists Swedish stress relief from ₹1,319.",
       "inspection_required": "Confirm the exact item, scope and address-level availability on the UC service page.",
-      "availability": "Listed on UC for Bengaluru; exact slots and address availability require confirmation."
+      "availability": "Listed on UC for Bengaluru; select the service to see address-specific options and available slots."
+    },
+    {
+      "id": "haircut_men",
+      "name": "Haircut for men",
+      "city": "Bengaluru",
+      "source_url": "https://www.urbancompany.com/bangalore-mens-grooming",
+      "verified_on": "2026-12-12",
+      "verification_method": "Public Urban Company Bengaluru service page checked 12 Dec 2026; listed starting price, not a live checkout quote.",
+      "inclusions": [
+        "One professional haircut service."
+      ],
+      "exclusions": [
+        "Additional services or styling are separate unless selected on Urban Company."
+      ],
+      "starting_price_inr": 259,
+      "inspection_charge": "No separate inspection charge is listed for this service.",
+      "possible_extras": "Options and any add-on services are shown on the service page.",
+      "inspection_required": "No professional inspection is listed for a haircut.",
+      "availability": "Bengaluru service listing; select the service to view current options.",
+      "search_terms": [
+        "haircut",
+        "hair cut",
+        "mens haircut",
+        "men haircut",
+        "haircut for men",
+        "baal katwana",
+        "baal kaatna",
+        "salon for men"
+      ]
+    },
+    {
+      "id": "haircut_women",
+      "name": "Haircut for women",
+      "city": "Bengaluru",
+      "source_url": "https://www.urbancompany.com/bangalore-women-hair-services",
+      "verified_on": "2026-12-12",
+      "verification_method": "Public Urban Company Bengaluru service page checked 12 Dec 2026; listed starting price, not a live checkout quote.",
+      "inclusions": [
+        "One haircut service; blow-dry is not included in the women’s listing."
+      ],
+      "exclusions": [
+        "Additional services or styling are separate unless selected on Urban Company."
+      ],
+      "starting_price_inr": 549,
+      "inspection_charge": "No separate inspection charge is listed for this service.",
+      "possible_extras": "Options and any add-on services are shown on the service page.",
+      "inspection_required": "No professional inspection is listed for a haircut.",
+      "availability": "Bengaluru service listing; select the service to view current options.",
+      "search_terms": [
+        "haircut",
+        "hair cut",
+        "womens haircut",
+        "women haircut",
+        "haircut for women",
+        "ladies haircut",
+        "baal katwana",
+        "baal kaatna",
+        "salon for women"
+      ]
     }
   ]
 }
