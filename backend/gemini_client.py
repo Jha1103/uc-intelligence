@@ -81,7 +81,7 @@ class GeminiClient:
 
     def generate(self, prompt: str, *, system: str | None = None,
                  max_output_tokens: int = 1024, temperature: float = 0.2,
-                 response_schema: dict | None = None) -> str:
+                 response_schema: dict | None = None, image: dict | None = None) -> str:
         """Single-turn text generation. Raises GeminiError/GeminiTimeout."""
         from .public_release import enabled
         if enabled():
@@ -89,16 +89,19 @@ class GeminiClient:
             with gemini_call():
                 try:
                     return self._generate(prompt, system=system, max_output_tokens=max_output_tokens,
-                                          temperature=temperature, response_schema=response_schema)
+                                          temperature=temperature, response_schema=response_schema, image=image)
                 except GeminiQuotaError:
                     quota_exhausted()
                     raise
         return self._generate(prompt, system=system, max_output_tokens=max_output_tokens,
-                              temperature=temperature, response_schema=response_schema)
+                              temperature=temperature, response_schema=response_schema, image=image)
 
-    def _generate(self, prompt, *, system=None, max_output_tokens=1024, temperature=0.2, response_schema=None):
+    def _generate(self, prompt, *, system=None, max_output_tokens=1024, temperature=0.2, response_schema=None, image=None):
+        parts=[{"text":prompt}]
+        if image:
+            parts.append({"inlineData":{"mimeType":image['mime_type'],"data":image['data']}})
         body: dict = {
-            "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+            "contents": [{"role": "user", "parts": parts}],
             "generationConfig": {
                 "maxOutputTokens": max_output_tokens,
                 "temperature": temperature,
@@ -156,7 +159,7 @@ class GeminiClient:
         return text
 
     def generate_json(self, prompt: str, *, system: str, schema: dict,
-                      max_output_tokens: int = 1800) -> str:
+                      max_output_tokens: int = 1800, image: dict | None = None) -> str:
         """Constrained JSON output plus independent application validation."""
         # Nested bounded array counters multiply decoder states. Enforce all
         # array lengths in Python instead; retain structural/type constraints.
@@ -168,7 +171,7 @@ class GeminiClient:
                 return [serving_schema(v) for v in value]
             return value
         return self.generate(prompt, system=system, max_output_tokens=max_output_tokens,
-                             response_schema=serving_schema(schema))
+                             response_schema=serving_schema(schema), image=image)
 
     def describe(self) -> dict:
         """Non-secret descriptor for health endpoints (no key material)."""
