@@ -50,7 +50,9 @@ async def public_boundary(request: Request, call_next):
             return JSONResponse({'detail':'Shared request-limit service unavailable. Protections remain active.','diagnostic':'shared_budget_unavailable'},status_code=503)
         return JSONResponse({'detail':'Public request limit reached; retry later.'},status_code=429)
     if request.url.path.startswith('/api/') and request.method=='POST':
-        limit=24*1024*1024 if request.url.path=='/api/operator/releases' else 65536
+        # Photo requests contain Base64 (about 4/3 of the image) plus JSON keys.
+        # Keep the exception narrowly scoped; every other POST retains 64 KiB.
+        limit=24*1024*1024 if request.url.path=='/api/operator/releases' else 1_000_000 if request.url.path=='/api/home-assist/photo' else 65536
         body=bytearray()
         async for chunk in request.stream():
             body.extend(chunk)
@@ -62,7 +64,7 @@ async def public_boundary(request: Request, call_next):
         response.set_cookie('uc_session',cookie,httponly=True,secure=os.environ.get('UC_COOKIE_SECURE','1')=='1',samesite='strict',max_age=3600)
         response.headers['X-Content-Type-Options']='nosniff'
         response.headers['Referrer-Policy']='no-referrer'
-        response.headers['Content-Security-Policy']="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'"
+        response.headers['Content-Security-Policy']="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'"
         return response
     finally:public_limits.SESSION.reset(token)
 

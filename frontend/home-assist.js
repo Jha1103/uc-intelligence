@@ -1,32 +1,715 @@
 'use strict';
-const app=document.querySelector('#app');
-const designImage=fetch('/assets/home-finder-pest-kitchen.jpg.b64').then(r=>r.ok?r.text():Promise.reject()).then(b=>{img.pest=`data:image/jpeg;base64,${b.trim()}`}).catch(()=>{});
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const img={pest:'https://lh3.googleusercontent.com/aida/ALJJyrD4OLASe9cTI7Jh95goLbz1Tdg8DyB4NhcOAk-3b956sHzduTEIdGIZWi8kXfzce3g8vsXMSYE0C-qKs2lR2GVLqcV3VZ9K0ePEjH7x_O4Ek0JzOmtyezhH0WtG6trzpFwKIWrT6',sofa:'https://lh3.googleusercontent.com/aida/ALJJyrCf9tGplkEzvfANqSqmwG_A5uVFCsGrwnqmYqx7vWZzNWrhwuGhaEI7Ka1LYO9eZRMyJHAvSP_cEeSimRXJhSrWrTidGXB5-vwS6dwSgg3fJjtZMQFRoJmC_y756WwAwlOzMg5r0',ac:'https://lh3.googleusercontent.com/aida/ALJJyrD4OLASe9cTI7Jh95goLbz1Tdg8DyB4NhcOAk-3b956sHzduTEIdGIZWi8kXfzce3g8vsXMSYE0C-qKs2lR2GVLqcV3VZ9K0ePEjH7x_O4Ek0JzOmtyezhH0WtG6trzpFwKIWrT6',photo:'https://lh3.googleusercontent.com/aida/ALJJyrBRhRtXlRLHFYPfAcePCvUKg9X_GeB8f5xgkK9XwRpfWYslDV6ICqKC66MCd5XCO9M9g92j-OAcW45Qqjewv0Fqy6rT12L1drL3SvqLgYi9_pDWhBTitp0ReQGwjoomHcPbbNend'};
-const scenarios=[['tap','Leaking tap','plumber'],['pest','Cockroaches','pest'],['ac','AC not cooling','ac_repair']];
-let catalogue=[],need='',prior='',photo=null,recommendations=[],selected=null,selectedOption=0,quantity=1,screen='entry';
-const header=(back=false)=>`<header class="topbar"><div class="brand"><span class="ucmark">UC</span><div><div class="brandname">Urban Company</div><div class="city">Home services · Bengaluru</div></div></div>${back?'<button class="iconbutton" data-action="back" aria-label="Go back">‹</button>':'<button class="iconbutton" data-action="profile" aria-label="Profile">●</button>'}</header>`;
-const nav=(active='home')=>`<nav class="bottomnav" aria-label="Main navigation"><button class="navitem ${active==='home'?'active':''}" data-action="home"><b>⌂</b>Home</button><button class="navitem ${active==='bookings'?'active':''}" data-action="bookings"><b>▤</b>Bookings</button><button class="navitem ${active==='profile'?'active':''}" data-action="profile"><b>◯</b>Profile</button></nav>`;
-const shell=(content,active='home',back=false)=>{app.innerHTML=header(back)+`<section class="content">${content}</section>`+nav(active);};
-function service(id){return catalogue.find(s=>s.id===id)}
-function serviceImg(s){return s?.id==='pest'?img.pest:s?.id==='sofa'?img.sofa:s?.id?.startsWith('ac_')?img.ac:img.photo}
-function entry(){screen='entry';photo=null;need='';recommendations=[];shell(`<div class="success-pill">✓ &nbsp; Your booking is complete</div><h1 class="title">What else needs fixing in this flat?</h1><div class="booking"><img src="${img.ac}" alt="Clean, comfortable home"><div class="booking-copy"><p class="booking-title">AC service completed</p><p class="booking-meta">1 split AC · Bengaluru</p></div></div><button class="cta-photo" data-action="photo"><span class="camera-icon">▧</span><strong>Take or upload a photo</strong><span>Spot a leak, pest or appliance issue</span></button><h2 class="section-title">Common flat issues</h2><div class="shortcuts">${scenarios.map(([id,label,sid])=>`<button class="shortcut" data-example="${sid}"><img src="${id==='pest'?img.pest:id==='ac'?img.ac:img.photo}" alt=""><span>${label}</span></button>`).join('')}</div>`)}
-function input(){screen='input';shell(`<div class="eyebrow">HOME SERVICES</div><h1 class="title">Show us what needs fixing</h1><p class="subtitle">A photo helps us find the right service.</p><div class="photo-frame" id="photo-frame">${photo?`<img src="${photo.url}" alt="Photo you selected"><button class="iconbutton" data-action="remove-photo" style="position:absolute;right:10px;top:10px">×</button>`:`<div class="photo-placeholder"><span style="font-size:34px">▧</span><p>Your photo will appear here</p></div>`}</div><div class="photo-actions"><button class="btn btn-secondary" data-action="camera">Use camera</button><button class="btn btn-secondary" data-action="upload">Upload photo</button></div><input id="file-camera" type="file" accept="image/*" capture="environment" hidden><input id="file-upload" type="file" accept="image/*" hidden><label class="field-label" for="need">Add a detail (optional)</label><textarea id="need" class="text-input" placeholder="For example, water is dripping under the kitchen sink">${esc(need)}</textarea><p class="small">Your photo is used to find a service and is not added to your recommendation link.</p><button class="btn btn-primary" style="width:100%;margin-top:16px" data-action="find">Find matching service</button><div id="feedback"></div>`, 'home',true)}
-function optionsFor(question){if(/ac|air.condition/i.test(question))return[['Split AC','Wall-mounted unit with an outdoor compressor'],['Window AC','Single unit fitted in a window'],['Not sure','Show an inspection option']];if(/pest|insect|bug|cockroach|roach/i.test(question))return[['Cockroaches','In the kitchen or bathroom'],['Other pest','Choose a pest treatment'],['Not sure','Help me identify the issue']];if(/sofa|couch|fabric|material/i.test(question))return[['Fabric','Fabric or upholstered sofa'],['Leather','Leather sofa'],['Not sure','Help me choose']];return[['This describes it','Continue with the closest service'],['Not sure','Show the service options']];}
-function clarify(question,photoUrl=''){screen='clarify';const opts=optionsFor(question);shell(`${photoUrl?`<img class="issue-image" src="${photoUrl}" alt="Selected household photo">`:''}<div class="eyebrow">QUICK CHECK</div><h1 class="title">${esc(question||'Which option fits best?')}</h1><div class="options">${opts.map((o,i)=>`<button class="option ${i===0?'selected':''}" data-choice="${esc(o[0])}"><i class="radio"></i><span><strong>${esc(o[0])}</strong><small>${esc(o[1])}</small></span></button>`).join('')}</div><label class="field-label" for="extra">Options don’t fit? Add a detail</label><input class="text-input" id="extra" placeholder="Type a short detail"><button class="btn btn-primary" style="width:100%;margin-top:14px" data-action="clarify-continue">Show matching service</button>`,'home',true)}
-function card(s,recipient=false){let inclusion=(s.inclusions||[]).filter(x=>!/^additional scope/i.test(x));const extras=s.possible_extras&& !s.id.startsWith('massage_')?`<div class="scope"><h3>Possible extras</h3><p class="small">${esc(s.possible_extras)}</p></div>`:'';return `<article class="card"><img class="card-img" src="${serviceImg(s)}" alt="${esc(s.name)}"><div class="card-body"><div class="eyebrow">Bengaluru service</div><h2>${esc(s.name)}</h2><div class="price-row"><span class="price">${s.starting_price_inr!=null?`₹${Number(s.starting_price_inr).toLocaleString('en-IN')}`:'See options'}</span><span class="price-note">${s.starting_price_inr!=null?'listed starting price':'Choose an option to see pricing'}</span></div><div class="scope"><h3>Included</h3><ul>${inclusion.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>${s.exclusions?.length&&!s.id.startsWith('massage_')?`<div class="scope"><h3>Not included</h3><ul>${s.exclusions.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}${extras}<details class="disclosure"><summary>Pricing details</summary><p class="small">Listed for Bengaluru · checked ${esc(s.verified_on)}</p><a target="_blank" rel="noopener" href="${esc(s.source_url)}">View source listing ↗</a></details>${recipient?`<button class="btn btn-primary" style="width:100%;margin-top:14px" data-action="view-details" data-id="${esc(s.id)}">View service details</button>`:`<button class="btn btn-primary" style="width:100%;margin-top:14px" data-action="select" data-id="${esc(s.id)}">Continue to booking</button>`}</div></article>`}
-function result(){screen='result';if(!recommendations.length){shell(`<h1 class="title">Let’s find the closest service</h1><p class="subtitle">Add a few words about what needs fixing.</p><button class="btn btn-primary" data-action="describe">Describe the issue</button>`);return}const content=`<div class="eyebrow">SERVICE MATCH</div><h1 class="title">Here’s what may help</h1><p class="subtitle">Choose the service that best matches your home.</p>${recommendations.map(s=>card(s)).join('')}<div class="share-buttons"><button class="btn btn-secondary" data-action="share" data-recipient="owner">Send to owner</button><button class="btn btn-secondary" data-action="share" data-recipient="flatmates">Send to flatmates</button></div><button class="btn btn-quiet" data-action="another">Find another service</button>`;shell(content)}
-function recipient(){screen='recipient';let s=selected||recommendations[0];if(!s){entry();return}const url=new URL(location.href);url.searchParams.set('services',s.id);url.searchParams.set('v','2026-12-12-v7');url.searchParams.set('recipient','1');document.title=`${s.name} · Urban Company`;app.innerHTML=`<div class="recipient"><div class="brand"><span class="ucmark">UC</span><div><div class="brandname">Urban Company</div><div class="city">A service recommendation</div></div></div><article class="recipient-hero"><img src="${serviceImg(s)}" alt=""><div class="card-body"><div class="eyebrow">Bengaluru · Home service</div><h1 class="title">${esc(s.name)}</h1><p class="small">Shared with you to help decide what the home needs.</p><div class="price-row"><span class="price">${s.starting_price_inr!=null?`₹${Number(s.starting_price_inr).toLocaleString('en-IN')}`:'See options'}</span><span class="price-note">listed starting price</span></div><div class="scope"><h3>Included</h3><ul>${s.inclusions.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>${s.exclusions?.length?`<div class="scope"><h3>Not included</h3><ul>${s.exclusions.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}${s.possible_extras?`<div class="scope"><h3>Possible extras</h3><p class="small">${esc(s.possible_extras)}</p></div>`:''}<details class="disclosure"><summary>Pricing details</summary><a target="_blank" rel="noopener" href="${esc(s.source_url)}">View source listing ↗</a></details><button class="btn btn-primary" style="width:100%;margin-top:16px" data-action="view-details" data-id="${esc(s.id)}">View service details</button></div></article><p class="recipient-footer">Independent product concept · No booking has been made</p></div>`}
-function optionPrice(s,i){const match=(s.inclusions?.[i]||'').match(/₹\s*([\d,]+)/);return match?Number(match[1].replace(/,/g,'')):s.starting_price_inr}
-function selection(s,reset=true){selected=s;if(reset){selectedOption=0;quantity=1}screen='selection';const choices=(s.id.startsWith('massage_')?s.inclusions:s.id==='ac_service'?['Foam-jet service for one AC']:s.id==='sofa'?['Fabric sofa cleaning']:s.id==='fan_cleaning'?['Ceiling fan cleaning']:s.id.startsWith('haircut_')?['Standard haircut']:s.inclusions.slice(0,3));shell(`<div class="eyebrow">SERVICE OPTIONS</div><h1 class="title">${esc(s.name)}</h1><p class="subtitle">Choose an option to review the listed charges.</p><div class="options">${choices.map((x,i)=>`<button class="option ${i===selectedOption?'selected':''}" data-option="${i}"><i class="radio"></i><span><strong>${esc(x.split('·')[0])}</strong><small>${esc(x.includes('·')?x.split('·').slice(1).join('·'):x)}</small></span></button>`).join('')}</div><div class="selection-row"><span>Quantity</span><div class="qty"><button data-action="qty-minus">−</button><b>${quantity}</b><button data-action="qty-plus">+</button></div></div><div class="total"><div><span>Listed option price</span><b>${optionPrice(s,selectedOption)!=null?`₹${Number(optionPrice(s,selectedOption)).toLocaleString('en-IN')}`:'Shown after selecting an option'}</b></div><div><span>Additional work</span><span>${esc(s.possible_extras||'None listed')}</span></div></div><details class="disclosure"><summary>Pricing details</summary><a target="_blank" rel="noopener" href="${esc(s.source_url)}">View source listing ↗</a></details><button class="btn btn-primary" style="width:100%;margin-top:18px" data-action="review">Review charges</button>`,'home',true)}
-function review(){const s=selected;const price=optionPrice(s,selectedOption);const amount=price==null?null:price*quantity;shell(`<div class="eyebrow">REVIEW</div><h1 class="title">Review service and charges</h1><div class="scope"><h3>${esc(s.name)}</h3><p class="small">${esc(s.inclusions[selectedOption]||s.inclusions[0]||'Selected service')}</p></div><div class="total"><div><span>Listed service charge</span><b>${amount==null?'Shown after option selection':`₹${amount.toLocaleString('en-IN')}`}</b></div><div><span>Additional charges</span><span>Only if you choose extra work</span></div><div><strong>Total shown here</strong><strong>${amount==null?'Not available yet':`₹${amount.toLocaleString('en-IN')}`}</strong></div></div><div class="notice">This is a simulation. No booking, payment or professional visit will be created.</div><button class="btn btn-primary" style="width:100%" data-action="simulate">Simulate booking step</button><button class="btn btn-quiet" data-action="select" data-id="${esc(s.id)}">Back to options</button>`,'bookings',true)}
-function completedSimulation(){screen='simulated';shell(`<div class="success-pill">✓ &nbsp; Simulation complete</div><h1 class="title">You’re ready to book</h1><p class="subtitle">This concept stops before a real booking or payment.</p><div class="scope"><h3>${esc(selected.name)}</h3><p class="small">${esc(selected.inclusions[selectedOption]||selected.inclusions[0]||'Selected service')}</p></div><div class="notice">No service was booked and no payment was taken.</div><button class="btn btn-primary" style="width:100%" data-action="home">Back to home</button>`,'bookings')}
-function bookings(){screen='bookings';shell(`<h1 class="title">Bookings</h1><div class="booking"><img src="${img.ac}" alt=""><div class="booking-copy"><span class="success-pill">Completed</span><p class="booking-title">AC service</p><p class="booking-meta">Bengaluru · Demo booking</p></div></div><p class="small">Your completed services will appear here.</p>`,'bookings')}
-function profile(){screen='profile';shell(`<h1 class="title">Profile</h1><div class="options"><button class="option"><span><strong>Saved addresses</strong></span></button><button class="option"><span><strong>Help and support</strong></span></button><button class="option"><span><strong>About Urban Company</strong></span></button></div>`,'profile')}
-async function api(path,data){const r=await fetch('/api/home-assist/'+path,{method:data?'POST':'GET',headers:data?{'Content-Type':'application/json'}:{},body:data?JSON.stringify(data):undefined});const v=await r.json();if(!r.ok)throw Error(v.detail||'Please try again.');return v}
-async function find(){need=document.querySelector('#need')?.value.trim()||need;if(!photo&&!need){document.querySelector('#feedback').textContent='Add a photo or describe the issue first.';return}try{if(photo){const d=await api('photo',{mime_type:photo.mime,image_data:photo.base64,description:need});if(d.status==='photo_match'){recommendations=d.recommendations;need=d.description;result();return}if(d.recommendations?.length){recommendations=d.recommendations;result();return}if(d.status==='safety'){shell(`<div class="notice">${esc(d.reason)}</div><button class="btn btn-secondary" data-action="another">Back</button>`);return}if(d.status==='photo_clarify'){need=d.description;clarify(d.description,photo.url);return}need=d.message||need;clarify('What do you notice in the photo?',photo.url);return}const d=await api('assess',{message:need,previous_message:prior,current_ids:[]});if(d.status==='clarify'){prior=need;clarify(d.question);return}recommendations=d.recommendations||[];result()}catch(e){document.querySelector('#feedback').innerHTML=`<p class="error">${esc(e.message)}</p>`}}
-async function compress(file){const bitmap=await createImageBitmap(file);const scale=Math.min(1,1280/Math.max(bitmap.width,bitmap.height));const c=document.createElement('canvas');c.width=Math.round(bitmap.width*scale);c.height=Math.round(bitmap.height*scale);c.getContext('2d').drawImage(bitmap,0,0,c.width,c.height);const blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.78));const base64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(blob)});photo={url:URL.createObjectURL(blob),base64,mime:'image/jpeg'};input()}
-async function doShare(role='owner'){if(!selected)selected=recommendations[0];const s=selected;const w=window.open('about:blank','_blank');try{const d=await api('share',{service_ids:[s.id]});const u=new URL(d.path,location.origin);u.searchParams.set('recipient','1');const text=`A home service suggestion for ${role==='owner'?'the flat owner':'the flat'}: ${s.name}. ${s.starting_price_inr!=null?`Listed starting price ₹${s.starting_price_inr}.`:''} See what’s included and the possible extras: ${u.href}`;const wa=`https://wa.me/?text=${encodeURIComponent(text)}`;if(w)w.location=wa;else await navigator.clipboard?.writeText(text)}catch(e){if(w)w.close();document.querySelector('.content')?.insertAdjacentHTML('beforeend',`<p class="error">${esc(e.message)}</p>`)}}
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-action],[data-example],[data-choice],[data-option]');if(!b)return;if(b.dataset.example){need=`I need a service for ${service(b.dataset.example)?.name||b.dataset.example}`;recommendations=[service(b.dataset.example)].filter(Boolean);result();return}if(b.dataset.option!==undefined){selectedOption=Number(b.dataset.option);selection(selected,false);return}if(b.dataset.choice){document.querySelectorAll('[data-choice]').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');return}const a=b.dataset.action;if(a==='photo')input();if(a==='camera')document.querySelector('#file-camera').click();if(a==='upload')document.querySelector('#file-upload').click();if(a==='remove-photo'){photo=null;input()}if(a==='find')find();if(a==='back'){screen==='clarify'?input():entry()}if(a==='select'||a==='view-details')selection(service(b.dataset.id));if(a==='review')review();if(a==='qty-minus'){quantity=Math.max(1,quantity-1);selection(selected,false)}if(a==='qty-plus'){quantity=Math.min(10,quantity+1);selection(selected,false)}if(a==='simulate')completedSimulation();if(a==='share')doShare(b.dataset.recipient||'owner');if(a==='another')input();if(a==='home')entry();if(a==='bookings')bookings();if(a==='profile')profile();if(a==='clarify-continue'){const choice=document.querySelector('[data-choice].selected')?.dataset.choice;const extra=document.querySelector('#extra')?.value.trim();need=[need,choice,extra].filter(Boolean).join('. ');photo=null;input()}});
-document.addEventListener('change',e=>{if(e.target.matches('#file-camera,#file-upload')&&e.target.files?.[0])compress(e.target.files[0]).catch(()=>{document.querySelector('#feedback').textContent='Could not open that photo. Please try another.'})});
-window.addEventListener('DOMContentLoaded',async()=>{try{const [d]=await Promise.all([api('catalogue'),designImage]);catalogue=d.services||[]}catch{}const q=new URLSearchParams(location.search);if(q.has('services')){const d=await api('recommendation?'+new URLSearchParams({services:q.get('services'),v:q.get('v')||''}));recommendations=d.recommendations||[];selected=recommendations[0];if(q.get('recipient')==='1')recipient();else result()}else entry()});
+
+const app = document.querySelector('#app');
+const ASSET = '/assets/';
+const SHORTCUTS = [
+  { serviceId: 'plumber', label: 'Leaking tap', image: 'tap.svg', description: 'Water is leaking from a tap or below the sink.' },
+  { serviceId: 'pest', label: 'Cockroaches', image: 'pest.svg', description: 'I have cockroaches at home.' },
+  { serviceId: 'ac_repair', label: 'AC not cooling', image: 'ac.svg', description: 'My AC is running but not cooling.' },
+];
+const SCREEN = Object.freeze({
+  COMPLETED_BOOKING: 'COMPLETED_BOOKING', INPUT: 'INPUT', ANALYSING: 'ANALYSING',
+  OPTIONAL_CLARIFICATION: 'OPTIONAL_CLARIFICATION', RECOMMENDATION: 'RECOMMENDATION',
+  SERVICE_SELECTION: 'SERVICE_SELECTION', REVIEW: 'REVIEW',
+});
+const state = {
+  screen: SCREEN.COMPLETED_BOOKING,
+  photo: null,
+  description: '',
+  clarification: null,
+  recommendedServiceId: null,
+  selectedServiceOptions: [],
+  selectedServiceOption: 0,
+  error: '',
+  loading: false,
+  result: null,
+  catalogue: [],
+  recipient: false,
+  fromRecipient: false,
+  clarificationCount: 0,
+};
+
+const icons = {
+  home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>',
+  bookings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8 9h8M8 13h8M8 17h5"/></svg>',
+  profile: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 21a7 7 0 0 1 14 0"/></svg>',
+  camera: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3l1.4-2h7.2L17 7h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.3"/></svg>',
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5-7 7 7 7M8 12h12"/></svg>',
+  reset: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 1 2.6 6.4M3 4v7h7"/></svg>',
+  close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M18 6 6 18"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>',
+  photo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></svg>',
+};
+const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+const byId = (id) => state.catalogue.find((item) => item.id === id);
+const icon = (name) => icons[name] || '';
+const selectedService = () => byId(state.recommendedServiceId);
+
+function header({ back = false } = {}) {
+  return `<header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">UC</span><div><div class="brand-name">Urban Company</div><div class="brand-city">Home services · Bengaluru</div></div></div>
+    <div class="header-actions">${back ? `<button class="icon-button" data-action="back" aria-label="Go back">${icon('back')}</button>` : ''}<button class="icon-button" data-action="reset" aria-label="Start over" title="Start over">${icon('reset')}</button></div>
+  </header>`;
+}
+
+function nav(active = 'home') {
+  return `<nav class="bottomnav" aria-label="Main navigation">
+    <button class="nav-item ${active === 'home' ? 'active' : ''}" data-action="home" ${active === 'home' ? 'aria-current="page"' : ''}>${icon('home')}<span>Home</span></button>
+    <button class="nav-item ${active === 'bookings' ? 'active' : ''}" data-action="bookings" ${active === 'bookings' ? 'aria-current="page"' : ''}>${icon('bookings')}<span>Bookings</span></button>
+    <button class="nav-item ${active === 'profile' ? 'active' : ''}" data-action="profile" ${active === 'profile' ? 'aria-current="page"' : ''}>${icon('profile')}<span>Profile</span></button>
+  </nav>`;
+}
+
+function shell(content, active = 'home', back = false) {
+  state.recipient = false;
+  app.innerHTML = header({ back }) + `<section class="content">${content}</section>` + nav(active);
+  app.setAttribute('aria-busy', state.loading ? 'true' : 'false');
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function serviceImage(service) {
+  if (!service) return ASSET + 'deep-clean.svg';
+  if (service.id === 'pest') return ASSET + 'pest.svg';
+  if (service.id === 'sofa') return ASSET + 'sofa.svg';
+  if (service.id === 'plumber' || service.id === 'geyser') return ASSET + 'tap.svg';
+  if (service.id.startsWith('ac_') || service.id === 'fan_cleaning') return ASSET + 'ac.svg';
+  if (service.id === 'bathroom' || service.id === 'kitchen') return ASSET + 'deep-clean.svg';
+  return ASSET + 'deep-clean.svg';
+}
+
+function image(source, alt, className = '') {
+  const fallback = ASSET + 'deep-clean.svg';
+  return `<img class="${className}" src="${esc(source)}" alt="${esc(alt)}" loading="eager" onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='${fallback}'}">`;
+}
+
+function completedBooking() {
+  state.screen = SCREEN.COMPLETED_BOOKING;
+  const shortcuts = SHORTCUTS.map((item) => `<button class="shortcut" data-shortcut="${esc(item.serviceId)}" aria-label="Find service: ${esc(item.label)}">${image(ASSET + item.image, '')}<span>${esc(item.label)}</span></button>`).join('');
+  shell(`<div class="success-pill">${icon('check')} Booking completed</div>
+    <h1 class="title">What else needs fixing in this flat?</h1>
+    <article class="booking">${image(ASSET + 'deep-clean.svg', 'Home after a deep cleaning')}<div class="booking-copy"><div class="booking-state">${icon('check')} Completed today</div><p class="booking-title">Full home deep cleaning</p><p class="booking-meta">Bengaluru · Demo booking</p></div></article>
+    <button class="primary-photo" data-action="open-input"><span class="camera-tile">${icon('camera')}</span><span><strong>Take or upload a photo</strong><small>Show us what needs fixing</small></span></button>
+    <label class="field-label" for="home-description">Or describe it in a few words</label>
+    <input id="home-description" class="text-input" type="text" maxlength="1200" placeholder="E.g. the kitchen tap is leaking" autocomplete="off">
+    <button class="button button-primary full-width" data-action="text-find">Find a service</button>
+    <h2 class="section-title">Common flat issues</h2><div class="shortcuts">${shortcuts}</div>`);
+}
+
+function photoInputs() {
+  return '<input id="camera-picker" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" hidden><input id="file-picker" type="file" accept="image/jpeg,image/png,image/webp" hidden>';
+}
+
+function errorBlock() {
+  return state.error ? `<p class="error" role="alert">${esc(state.error)}</p>` : '';
+}
+
+function inputScreen({ back = true } = {}) {
+  state.screen = SCREEN.INPUT;
+  const preview = state.photo
+    ? `<div class="photo-frame">${image(state.photo.dataUrl, 'Your selected household photo')}<button class="photo-remove" data-action="remove-photo" aria-label="Remove photo">${icon('close')}</button></div>`
+    : `<div class="photo-frame"><div class="photo-placeholder">${icon('photo')}<p>Your photo will appear here</p></div></div>`;
+  const action = state.photo || state.description.trim()
+    ? `<button class="button button-primary full-width" data-action="find">Find matching service</button>`
+    : `<button class="button button-primary full-width" data-action="find" disabled>Find matching service</button>`;
+  shell(`<div class="eyebrow">HOME SERVICES</div><h1 class="title">Show us what needs fixing</h1><p class="subtitle">Add a photo or describe the problem. Photos are used for service matching and are not added to a share link.</p>
+    ${preview}<div class="photo-actions"><button class="button button-secondary" data-action="camera">${icon('camera')} Use camera</button><button class="button button-secondary" data-action="upload">${icon('photo')} Upload photo</button></div>
+    ${photoInputs()}<label class="field-label" for="need-description">Add a detail <span class="small">(optional)</span></label><textarea id="need-description" class="text-input" maxlength="500" placeholder="For example, the AC is running but not cooling">${esc(state.description)}</textarea>
+    <p class="small">JPEG, PNG or WebP · Up to 15 MB before compression</p>${action}${errorBlock()}<div id="input-feedback" class="feedback"></div>`, 'home', back);
+}
+
+function analysingScreen() {
+  state.screen = SCREEN.ANALYSING;
+  shell(`<div class="eyebrow">HOME SERVICES</div><h1 class="title">Finding the right service</h1>${state.photo ? image(state.photo.dataUrl, 'Photo being analysed', 'issue-preview') : ''}
+    ${state.loading ? `<div class="loading-line" role="status"><span class="spinner" aria-hidden="true"></span><span>Checking the issue and service catalogue…</span></div>` : ''}
+    ${errorBlock()}<button class="button button-primary full-width" data-action="retry">Retry analysis</button><button class="button button-secondary full-width" data-action="edit">Edit details</button>`, 'home', true);
+}
+
+function clarificationScreen() {
+  state.screen = SCREEN.OPTIONAL_CLARIFICATION;
+  const options = state.clarification?.options || clarificationOptionsForType('other');
+  const imagePreview = state.photo ? image(state.photo.dataUrl, 'Your selected household photo', 'issue-preview') : '';
+  const cards = options.map((option, index) => `<button class="option ${index === state.clarification.selectedIndex ? 'selected' : ''}" data-clarification="${index}" aria-pressed="${index === state.clarification.selectedIndex}"><span class="radio"></span><span><strong>${esc(option.label)}</strong><small>${esc(option.detail)}</small></span></button>`).join('');
+  shell(`${imagePreview}<div class="eyebrow">ONE QUICK QUESTION</div><h1 class="title">${esc(state.clarification?.question || 'Which option best describes it?')}</h1>
+    <div class="options">${cards}</div><label class="field-label" for="clarification-detail">Add a detail <span class="small">(optional)</span></label><input id="clarification-detail" class="text-input" type="text" maxlength="300" placeholder="Add anything that will help" value="${esc(state.clarification?.detail || '')}">
+    <button class="button button-primary full-width" data-action="continue-clarification">Continue</button>${errorBlock()}`, 'home', true);
+}
+
+function priceText(service) {
+  if (service.starting_price_inr == null) return 'Price requires confirmation';
+  return `₹${Number(service.starting_price_inr).toLocaleString('en-IN')}`;
+}
+
+function textList(items) {
+  if (!Array.isArray(items) || items.length === 0) return '<p class="small">No separate items are listed.</p>';
+  return `<ul>${items.map((item) => `<li>${esc(item)}</li>`).join('')}</ul>`;
+}
+
+function serviceCard(service, recipient = false) {
+  const priceLabel = service.starting_price_inr == null ? 'Listed price' : 'Listed starting price';
+  const inspection = service.inspection_charge || 'No separate inspection charge is listed.';
+  const extra = service.possible_extras || 'No additional charges are listed in this record.';
+  const inspectionNotes = service.inspection_required || 'No inspection requirement is listed.';
+  return `<article class="card">${image(serviceImage(service), service.name, 'card-image')}<div class="card-body">
+    <div class="eyebrow">Bengaluru home service</div><h2>${esc(service.name)}</h2>
+    <div class="price-row"><span class="price">${esc(priceText(service))}</span><span class="price-note">${priceLabel}</span></div>
+    <section class="scope"><h3>Included work</h3>${textList(service.inclusions)}</section>
+    <section class="scope"><h3>Not included</h3>${textList(service.exclusions)}</section>
+    <section class="scope"><h3>Inspection and unknown costs</h3><p>${esc(inspection)} ${esc(inspectionNotes)}</p></section>
+    <section class="scope"><h3>Possible additional charges</h3><p>${esc(extra)}</p></section>
+    <details class="disclosure"><summary>Pricing details</summary><p class="small">${esc(service.city)} · checked ${esc(service.verified_on)}</p><a href="${esc(service.source_url)}" target="_blank" rel="noopener noreferrer">Source listing</a></details>
+    <button class="button button-primary full-width" data-action="${recipient ? 'details' : 'select-service'}">${recipient ? 'View service details' : 'Continue to booking'}</button>
+  </div></article>`;
+}
+
+function statusMessage() {
+  const result = state.result || {};
+  if (result.status === 'safety') return `<section class="notice" role="alert"><strong>Keep everyone safe first</strong><p>${esc(result.summary || 'Move away from the hazard and contact local emergency services or your utility provider from a safe place.')}</p></section><button class="button button-secondary full-width" data-action="another">Check another need</button>`;
+  if (result.status === 'clarify-limit') return `<section class="scope"><h2>I couldn’t confirm the right service yet</h2><p>Try another photo or describe the problem in a few more words. I won’t show a service card until there is a clear catalogue match.</p></section><button class="button button-primary full-width" data-action="another">Try another description</button>`;
+  if (result.status === 'unsupported') return `<section class="scope"><h2>That service is not in this Bengaluru catalogue</h2><p>Try describing a different household need. I will only show a service when there is a matching listing.</p></section><button class="button button-primary full-width" data-action="another">Try another need</button>`;
+  if (result.status === 'no_service') return `<section class="scope"><h2>No professional service appears necessary</h2><p>${esc(result.summary || 'You may be able to handle this without a service visit.')}</p></section><button class="button button-primary full-width" data-action="another">Check another need</button>`;
+  if (result.status === 'unrecognizable') return `<section class="scope"><h2>I couldn’t identify the issue from this photo</h2><p>Try a clearer picture or add a short description of what is happening.</p></section><button class="button button-primary full-width" data-action="retry">Try this photo again</button><button class="button button-secondary full-width" data-action="edit">Add a description</button>`;
+  if (state.error) return `${errorBlock()}<button class="button button-primary full-width" data-action="retry">Retry</button><button class="button button-secondary full-width" data-action="edit">Edit details</button>`;
+  return `<section class="scope"><h2>No service card to show</h2><p>The catalogue did not return a verified match.</p></section><button class="button button-primary full-width" data-action="another">Try another need</button>`;
+}
+
+function whatsappText(service, recipient, serviceUrl) {
+  const roles = {
+    owner: 'the flat owner',
+    flatmates: 'my flatmates',
+    building: 'our building group',
+  };
+  const cost = service.starting_price_inr == null ? 'Listed price requires confirmation.' : `Listed starting price: ₹${Number(service.starting_price_inr).toLocaleString('en-IN')}.`;
+  return `A home service suggestion for ${roles[recipient]}. ${service.name}. ${cost} See what is included and possible extras: ${serviceUrl} Independent product concept; no booking has been made.`;
+}
+
+function shareLinks(service) {
+  const url = new URL('/prototype', location.origin);
+  url.searchParams.set('services', service.id);
+  url.searchParams.set('v', state.catalogueVersion || '');
+  url.searchParams.set('recipient', '1');
+  const shareRoles = [['owner', 'Send to owner'], ['flatmates', 'Send to flatmates'], ['building', 'Send to building group']];
+  return `<section class="share-area"><h2>Share this recommendation</h2><div class="share-buttons">${shareRoles.map(([role, label]) => {
+    const href = `https://wa.me/?text=${encodeURIComponent(whatsappText(service, role, url.href))}`;
+    return `<a class="share-link" data-share-role="${role}" data-service-id="${esc(service.id)}" data-service-url="${esc(url.href)}" href="${esc(href)}" target="_blank" rel="noopener noreferrer"><span>${label}</span><span>WhatsApp</span></a>`;
+  }).join('')}</div><button class="button button-secondary full-width" data-action="copy-share" data-service="${esc(service.id)}">Copy recommendation link</button></section>`;
+}
+
+function recommendationScreen() {
+  state.screen = SCREEN.RECOMMENDATION;
+  const result = state.result || {};
+  const service = selectedService();
+  if (!service) {
+    shell(`<div class="eyebrow">HOME SERVICES</div><h1 class="title">${result.status === 'safety' ? 'A safety issue needs attention' : 'Let’s try that again'}</h1>${statusMessage()}`, 'home', false);
+    return;
+  }
+  shell(`<div class="eyebrow">SERVICE MATCH</div><h1 class="title">Here’s the service that fits</h1><p class="subtitle">Service details and charges come from the Bengaluru catalogue.</p>
+    ${serviceCard(service)}${shareLinks(service)}<button class="button button-quiet full-width" data-action="another">Ask about another need</button>`, 'home', false);
+}
+
+function optionList(service) {
+  // Do not invent packages. Catalogue inclusions describe scope, not selectable SKUs.
+  // A single native selection row represents the verified service record.
+  return [{ label: service.name, detail: service.inclusions?.join(' · ') || 'See the verified service scope below.' }];
+}
+
+function serviceSelectionScreen() {
+  state.screen = SCREEN.SERVICE_SELECTION;
+  const service = selectedService();
+  if (!service) return recommendationScreen();
+  const options = state.selectedServiceOptions.length ? state.selectedServiceOptions : optionList(service);
+  const selectedOption = options[state.selectedServiceOption] || options[0];
+  shell(`<div class="eyebrow">SERVICE OPTIONS</div><h1 class="title">Choose this service</h1><p class="subtitle">Review the listed scope and known charges before the simulated booking step.</p>
+    ${image(serviceImage(service), service.name, 'issue-preview')}<div class="options service-options">${options.map((option, index) => `<button class="option ${index === state.selectedServiceOption ? 'selected' : ''}" data-service-option="${index}" aria-pressed="${index === state.selectedServiceOption}"><span class="radio"></span><span><strong>${esc(option.label)}</strong><small>${esc(option.detail)}</small></span></button>`).join('')}</div>
+    <div class="total"><div class="total-row"><span>Listed starting price</span><strong>${esc(priceText(service))}</strong></div><div class="total-row"><span>Inspection charge</span><span>${esc(service.inspection_charge || 'Not listed')}</span></div><div class="total-row"><span>Possible extras</span><span>${esc(service.possible_extras || 'None listed')}</span></div></div>
+    <details class="disclosure"><summary>Pricing details</summary><p class="small">${esc(service.city)} · checked ${esc(service.verified_on)}</p><a href="${esc(service.source_url)}" target="_blank" rel="noopener noreferrer">Source listing</a></details>
+    <button class="button button-primary full-width" data-action="review">Review charges</button><button class="button button-secondary full-width" data-action="back-to-recommendation">Back to service</button>`, 'home', true);
+}
+
+function reviewScreen() {
+  state.screen = SCREEN.REVIEW;
+  const service = selectedService();
+  if (!service) return recommendationScreen();
+  shell(`<div class="eyebrow">REVIEW</div><h1 class="title">Review service and charges</h1><section class="scope"><h2>${esc(service.name)}</h2><p>${esc(optionList(service)[0].detail)}</p></section>
+    <div class="total"><div class="total-row"><span>Listed starting price</span><strong>${esc(priceText(service))}</strong></div><div class="total-row"><span>Inspection charge</span><span>${esc(service.inspection_charge || 'Not listed')}</span></div><div class="total-row"><span>Possible additional charges</span><span>${esc(service.possible_extras || 'None listed')}</span></div></div>
+    <div class="notice simulated">This is the final simulated step. No booking, payment or professional visit will be created.</div><button class="button button-primary full-width" data-action="simulate">Continue to simulated booking</button><button class="button button-secondary full-width" data-action="back-to-options">Back to service options</button>`, 'bookings', true);
+}
+
+function simulatedFinish() {
+  const service = selectedService();
+  state.screen = SCREEN.REVIEW;
+  shell(`<div class="success-pill">${icon('check')} Simulation only</div><h1 class="title">You’re ready for the booking step</h1><p class="subtitle">The prototype stops here. Nothing was booked or charged.</p><section class="scope"><h2>${esc(service?.name || 'Selected service')}</h2><p>${esc(service ? priceText(service) : '')}</p></section><div class="notice simulated">No booking, payment or visit has been created.</div><button class="button button-primary full-width" data-action="reset">Return to Home Assist</button>`, 'bookings', true);
+}
+
+function recipientPage(service) {
+  state.recipient = true;
+  state.screen = SCREEN.RECOMMENDATION;
+  const url = new URL(location.href);
+  // The share payload has a catalogue ID only. Never retain or echo photo or description.
+  app.innerHTML = `<div class="recipient"><div class="brand recipient-brand"><span class="brand-mark" aria-hidden="true">UC</span><div><div class="brand-name">Urban Company</div><div class="brand-city">A service recommendation</div></div></div><div class="eyebrow">BENGALURU HOME SERVICE</div><h1 class="title">${esc(service.name)}</h1><p class="subtitle">A household service recommendation shared with you.</p>${serviceCard(service, true)}<p class="recipient-footer">Independent product concept · No booking has been made</p></div>`;
+  app.setAttribute('aria-busy', 'false');
+  document.title = `${service.name} · Home Assist`;
+}
+
+async function api(endpoint, payload) {
+  let response;
+  try {
+    response = await fetch(`/api/home-assist/${endpoint}`, {
+      method: payload ? 'POST' : 'GET',
+      headers: payload ? { 'Content-Type': 'application/json' } : {},
+      body: payload ? JSON.stringify(payload) : undefined,
+      credentials: 'same-origin',
+    });
+  } catch (error) {
+    if (error instanceof TypeError) throw new Error('network_failure');
+    throw error;
+  }
+  let data;
+  try { data = await response.json(); } catch { data = {}; }
+  if (!response.ok) {
+    const detail = data.detail || 'analysis_failed';
+    if (response.status === 413 || detail === 'photo_too_large') throw new Error('photo_too_large');
+    if (response.status === 415 || detail === 'unsupported_image_format') throw new Error('unsupported_image_format');
+    if (response.status === 429 && String(detail).includes('quota')) throw new Error('photo_quota_exhausted');
+    if (response.status === 422 && detail === 'photo_unrecognizable') throw new Error('photo_unrecognizable');
+    if (detail === 'photo_provider_unavailable' || detail === 'photo_analysis_failed') throw new Error(detail);
+    if (detail === 'photo_network_failure') throw new Error(detail);
+    throw new Error(response.status >= 500 ? 'provider_failure' : detail);
+  }
+  return data;
+}
+
+const errorMessages = {
+  unsupported_image_format: 'This photo format is not supported. Choose a JPEG, PNG or WebP image.',
+  photo_too_large: 'This photo is too large. Choose an image under 15 MB, then try again.',
+  invalid_photo: 'This file could not be opened as a photograph. Choose another image.',
+  upload_failed: 'The photo could not be prepared. Try another image or describe the issue.',
+  photo_quota_exhausted: 'Photo analysis is temporarily at its request limit. Your photo is still here; try again later.',
+  network_failure: 'The request did not reach Home Assist. Check your connection and retry.',
+  photo_network_failure: 'Photo analysis could not reach the service. Your photo is still here; check your connection and retry.',
+  photo_provider_unavailable: 'Photo analysis is temporarily unavailable. Your photo is still here; retry or describe the issue.',
+  photo_analysis_failed: 'Photo analysis did not complete. Your photo is still here; retry or add a description.',
+  provider_failure: 'The service check did not complete. Your details are still here; retry in a moment.',
+  photo_unrecognizable: 'I could not identify the issue in this photo. Try a clearer photo or add a short description.',
+  invalid_service_id: 'That service could not be opened. Try the recommendation again.',
+  analysis_failed: 'The service check did not complete. Your details are still here; retry in a moment.',
+};
+
+function readableError(error) {
+  return errorMessages[error?.message] || errorMessages.analysis_failed;
+}
+
+function setRecommendation(serviceId, result = {}) {
+  const service = byId(serviceId);
+  if (!service) {
+    state.result = { status: 'unsupported', summary: 'No matching service was found in the verified catalogue.' };
+    state.recommendedServiceId = null;
+  } else {
+    state.result = { ...result, status: 'recommend', recommendations: [service] };
+    state.recommendedServiceId = service.id;
+    state.selectedServiceOptions = optionList(service);
+    state.selectedServiceOption = 0;
+  }
+  state.error = '';
+  state.loading = false;
+  state.screen = SCREEN.RECOMMENDATION;
+  recommendationScreen();
+}
+
+function handleResult(data) {
+  state.result = data;
+  state.error = '';
+  if (data.status === 'clarify') {
+    if (state.clarificationCount >= 1) {
+      state.result = { status: 'clarify-limit' };
+      state.recommendedServiceId = null;
+      state.loading = false;
+      state.screen = SCREEN.RECOMMENDATION;
+      recommendationScreen();
+      return;
+    }
+    state.clarification = {
+      question: data.question || 'Which option best describes it?',
+      issueType: data.issue_type || 'other',
+      options: clarificationOptionsFor(data.issue_type, data.question),
+      selectedIndex: -1,
+      detail: '',
+    };
+    state.loading = false;
+    state.screen = SCREEN.OPTIONAL_CLARIFICATION;
+    clarificationScreen();
+    return;
+  }
+  state.recommendedServiceId = data.status === 'recommend' ? data.recommendations?.[0]?.id || null : null;
+  if (state.recommendedServiceId && !byId(state.recommendedServiceId)) {
+    state.result = { status: 'unsupported' };
+    state.recommendedServiceId = null;
+  }
+  state.loading = false;
+  state.screen = SCREEN.RECOMMENDATION;
+  recommendationScreen();
+}
+
+function clarificationOptionsFor(issueType, question) {
+  if (issueType === 'ac') return clarificationOptionsForType('ac');
+  if (issueType === 'tap') return clarificationOptionsForType('tap');
+  if (issueType === 'pest') return clarificationOptionsForType('pest');
+  if (issueType === 'sofa') return clarificationOptionsForType('sofa');
+  if (/bath(room)?|kitchen/i.test(question || '')) return [
+    { label: 'Bathroom', detail: 'Bathroom cleaning.' },
+    { label: 'Kitchen', detail: 'Kitchen cleaning.' },
+  ];
+  if (/massage|spa/i.test(question || '') || /massage|spa/i.test(state.description)) return [
+    { label: 'Massage for men', detail: 'At-home massage service options.' },
+    { label: 'Spa at home for women', detail: 'At-home spa service options.' },
+  ];
+  if (/hair ?cut|haircut|for whom/i.test(question || '') || /hair ?cut|haircut/i.test(state.description)) return [
+    { label: 'Haircut for men', detail: 'Men’s haircut options.' },
+    { label: 'Haircut for women', detail: 'Women’s haircut options.' },
+    { label: 'Haircut for boys', detail: 'Children’s haircut options for boys.' },
+    { label: 'Haircut for girls', detail: 'Children’s haircut options for girls.' },
+  ];
+  return [
+    { label: 'Describe what is happening', detail: 'Add a short detail so I can find the right service.' },
+    { label: 'I’m not sure', detail: 'Try a clearer photo or another description.' },
+  ];
+}
+
+function clarificationOptionsForType(type) {
+  if (type === 'ac') return [
+    { label: 'Not cooling', detail: 'The AC runs, but the room stays warm.' },
+    { label: 'Water leaking', detail: 'Water is dripping from the AC unit.' },
+    { label: 'Routine servicing', detail: 'It needs a regular clean and service.' },
+  ];
+  if (type === 'tap') return [
+    { label: 'Water leaking from the tap', detail: 'The leak is at the faucet or handle.' },
+    { label: 'Water leaking below the sink', detail: 'The leak is from the pipe or cabinet below.' },
+    { label: 'Not sure', detail: 'I need help identifying where it is leaking.' },
+  ];
+  if (type === 'pest') return [
+    { label: 'Cockroaches', detail: 'In the kitchen or bathroom.' },
+    { label: 'Another pest', detail: 'A different pest is causing the problem.' },
+  ];
+  if (type === 'sofa') return [
+    { label: 'Fabric sofa', detail: 'Upholstered fabric or cloth.' },
+    { label: 'Leather sofa', detail: 'Leather or faux leather.' },
+  ];
+  return [
+    { label: 'Describe what is happening', detail: 'Add a short detail so I can find the right service.' },
+    { label: 'I’m not sure', detail: 'Try a clearer photo or another description.' },
+  ];
+}
+
+async function analyze() {
+  if (state.loading) return;
+  state.description = document.querySelector('#need-description')?.value.trim() || document.querySelector('#home-description')?.value.trim() || state.description;
+  if (!state.photo && !state.description.trim()) {
+    state.error = 'Add a photo or describe what needs fixing.';
+    inputScreen({ back: state.screen !== SCREEN.COMPLETED_BOOKING });
+    return;
+  }
+  state.loading = true;
+  state.error = '';
+  state.screen = SCREEN.ANALYSING;
+  analysingScreen();
+  try {
+    const data = state.photo
+      ? await api('photo', { image_data: state.photo.base64, mime_type: 'image/jpeg', description: state.description })
+      : await api('assess', { message: state.description });
+    handleResult(data);
+  } catch (error) {
+    state.loading = false;
+    state.error = readableError(error);
+    state.screen = SCREEN.ANALYSING;
+    analysingScreen();
+  }
+}
+
+async function retryAnalysis() {
+  state.error = '';
+  await analyze();
+}
+
+function dataUrlFromBlob(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(new Error('upload_failed'));
+    reader.readAsDataURL(blob);
+  });
+}
+
+async function detectedFormat(file) {
+  const head = new Uint8Array(await file.slice(0, 16).arrayBuffer());
+  if (head[0] === 0xff && head[1] === 0xd8 && head[2] === 0xff) return 'image/jpeg';
+  if (head.length >= 8 && [137, 80, 78, 71, 13, 10, 26, 10].every((value, index) => head[index] === value)) return 'image/png';
+  if (head.length >= 12 && String.fromCharCode(...head.slice(0, 4)) === 'RIFF' && String.fromCharCode(...head.slice(8, 12)) === 'WEBP') return 'image/webp';
+  return null;
+}
+
+async function preparePhoto(file) {
+  state.error = '';
+  if (!file) return;
+  if (file.size > 15 * 1024 * 1024) throw new Error('photo_too_large');
+  const mime = await detectedFormat(file);
+  if (!mime) throw new Error('unsupported_image_format');
+  let bitmap;
+  try { bitmap = await createImageBitmap(file); } catch { throw new Error('upload_failed'); }
+  if (!bitmap.width || !bitmap.height) throw new Error('upload_failed');
+  let dimension = Math.min(1280, Math.max(bitmap.width, bitmap.height));
+  let blob = null;
+  for (let attempt = 0; attempt < 6; attempt += 1) {
+    const scale = dimension / Math.max(bitmap.width, bitmap.height);
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const context = canvas.getContext('2d', { alpha: false });
+    if (!context) throw new Error('upload_failed');
+    context.fillStyle = '#ffffff';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', .82));
+    if (blob && blob.size <= 600000) break;
+    dimension = Math.floor(dimension * .78);
+  }
+  bitmap.close?.();
+  if (!blob || blob.size > 650000) throw new Error('upload_failed');
+  const dataUrl = await dataUrlFromBlob(blob);
+  const comma = dataUrl.indexOf(',');
+  if (!dataUrl.startsWith('data:image/jpeg;base64,') || comma < 0) throw new Error('upload_failed');
+  const base64 = dataUrl.slice(comma + 1);
+  if (!base64 || base64.length > 866668) throw new Error('photo_too_large');
+  state.photo = { dataUrl, base64, format: mime, size: blob.size };
+  state.error = '';
+  inputScreen();
+}
+
+function selectedClarification() {
+  const index = state.clarification?.selectedIndex;
+  return Number.isInteger(index) ? state.clarification.options[index] : null;
+}
+
+function deterministicClarificationService(option) {
+  const issue = state.clarification?.issueType;
+  const text = `${option?.label || ''} ${option?.detail || ''} ${state.description}`.toLowerCase();
+  if (issue === 'ac') return /routine|service|clean/i.test(option?.label || '') ? 'ac_service' : 'ac_repair';
+  if (issue === 'tap') return 'plumber';
+  if (issue === 'pest' && /cockroach|roach/i.test(text)) return 'pest';
+  if (issue === 'sofa' && /fabric|cloth/i.test(text)) return 'sofa';
+  if (/massage for men/i.test(text)) return 'massage_men';
+  if (/spa at home for women/i.test(text)) return 'spa_women';
+  if (/haircut for men/i.test(text)) return 'haircut_men';
+  if (/haircut for women/i.test(text)) return 'haircut_women';
+  if (/haircut for boys/i.test(text)) return 'haircut_boys';
+  if (/haircut for girls/i.test(text)) return 'haircut_girls';
+  if (/bathroom/i.test(text)) return 'bathroom';
+  if (/kitchen/i.test(text)) return 'kitchen';
+  if (/fan/i.test(text)) return 'fan_cleaning';
+  if (/geyser|water heater/i.test(text)) return 'geyser';
+  if (/tap|sink|pipe|plumb/i.test(text)) return 'plumber';
+  return null;
+}
+
+async function continueClarification() {
+  const option = selectedClarification();
+  const extra = document.querySelector('#clarification-detail')?.value.trim() || '';
+  if (!option && !extra) {
+    state.error = 'Choose an option or add a short detail.';
+    clarificationScreen();
+    return;
+  }
+  const match = deterministicClarificationService(option);
+  if (match) {
+    state.description = [state.description, option?.label, extra].filter(Boolean).join('. ');
+    setRecommendation(match, { tools: ['Need Assessment', 'Service Match', 'Rate Card'] });
+    return;
+  }
+  state.clarificationCount += 1;
+  state.description = [state.description, state.clarification?.question, option?.label, extra].filter(Boolean).join('. ');
+  state.error = '';
+  await analyze();
+}
+
+function shortcut(serviceId) {
+  const item = SHORTCUTS.find((entry) => entry.serviceId === serviceId);
+  if (!item || !byId(serviceId)) return;
+  state.photo = null;
+  state.description = item.description;
+  state.clarification = null;
+  state.clarificationCount = 0;
+  state.error = '';
+  // The supplied household shortcuts resolve to verified catalogue IDs without a model call.
+  setRecommendation(serviceId, { tools: ['Service Match', 'Rate Card'], ai: { used: false } });
+}
+
+function openInput() {
+  state.photo = null;
+  state.description = '';
+  state.clarification = null;
+  state.clarificationCount = 0;
+  state.result = null;
+  state.recommendedServiceId = null;
+  state.error = '';
+  state.screen = SCREEN.INPUT;
+  inputScreen();
+}
+
+function reset() {
+  Object.assign(state, {
+    screen: SCREEN.COMPLETED_BOOKING, photo: null, description: '', clarification: null,
+    recommendedServiceId: null, selectedServiceOptions: [], selectedServiceOption: 0,
+    error: '', loading: false, result: null, recipient: false, fromRecipient: false, clarificationCount: 0,
+  });
+  history.replaceState(null, '', location.pathname);
+  document.title = 'Home Assist | Urban Company';
+  completedBooking();
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function renderCurrent() {
+  switch (state.screen) {
+    case SCREEN.INPUT: inputScreen(); break;
+    case SCREEN.ANALYSING: analysingScreen(); break;
+    case SCREEN.OPTIONAL_CLARIFICATION: clarificationScreen(); break;
+    case SCREEN.RECOMMENDATION: recommendationScreen(); break;
+    case SCREEN.SERVICE_SELECTION: serviceSelectionScreen(); break;
+    case SCREEN.REVIEW: reviewScreen(); break;
+    default: completedBooking();
+  }
+}
+
+async function copyShareLink() {
+  const service = selectedService();
+  if (!service) return;
+  try {
+    const data = await api('share', { service_ids: [service.id] });
+    const url = new URL(data.path, location.origin);
+    await navigator.clipboard.writeText(url.href);
+    state.error = '';
+    const button = document.querySelector('[data-action="copy-share"]');
+    if (button) { button.textContent = 'Recommendation link copied'; setTimeout(() => { if (button.isConnected) button.textContent = 'Copy recommendation link'; }, 1800); }
+  } catch (error) {
+    if (error instanceof TypeError) {
+      state.error = 'Copy is unavailable in this browser. Open a WhatsApp sharing option instead.';
+      recommendationScreen();
+      return;
+    }
+    state.error = readableError(error);
+    recommendationScreen();
+  }
+}
+
+async function openWhatsApp(role, serviceId) {
+  const service = byId(serviceId);
+  if (!service) return;
+  const popup = window.open('about:blank', '_blank');
+  try {
+    const data = await api('share', { service_ids: [service.id] });
+    const url = new URL(data.path, location.origin);
+    const text = whatsappText(service, role, url.href);
+    const destination = `https://wa.me/?text=${encodeURIComponent(text)}`;
+    if (popup) popup.location.replace(destination);
+    else {
+      await navigator.clipboard.writeText(text);
+      state.error = 'The recommendation message is copied. Paste it into WhatsApp.';
+      recommendationScreen();
+    }
+  } catch (error) {
+    if (popup) popup.close();
+    state.error = readableError(error);
+    recommendationScreen();
+  }
+}
+
+document.addEventListener('click', async (event) => {
+  const target = event.target.closest('[data-action],[data-shortcut],[data-clarification],[data-service-option],[data-share-role]');
+  if (!target) return;
+  if (target.dataset.shareRole) { event.preventDefault(); await openWhatsApp(target.dataset.shareRole, target.dataset.serviceId); return; }
+  if (target.dataset.shortcut) { shortcut(target.dataset.shortcut); return; }
+  if (target.dataset.clarification !== undefined) {
+    state.clarification.selectedIndex = Number(target.dataset.clarification);
+    state.error = '';
+    clarificationScreen();
+    return;
+  }
+  if (target.dataset.serviceOption !== undefined) {
+    state.selectedServiceOption = Number(target.dataset.serviceOption);
+    serviceSelectionScreen();
+    return;
+  }
+  const action = target.dataset.action;
+  if (action === 'open-input') openInput();
+  else if (action === 'camera') document.querySelector('#camera-picker')?.click();
+  else if (action === 'upload') document.querySelector('#file-picker')?.click();
+  else if (action === 'remove-photo') { state.photo = null; state.error = ''; inputScreen(); }
+  else if (action === 'find' || action === 'retry') await analyze();
+  else if (action === 'text-find') {
+    state.description = document.querySelector('#home-description')?.value.trim() || '';
+    if (!state.description) { state.error = 'Describe what needs fixing first.'; completedBooking(); return; }
+    await analyze();
+  } else if (action === 'continue-clarification') await continueClarification();
+  else if (action === 'edit') inputScreen();
+  else if (action === 'select-service' || action === 'details') serviceSelectionScreen();
+  else if (action === 'review') reviewScreen();
+  else if (action === 'back-to-recommendation') recommendationScreen();
+  else if (action === 'back-to-options') serviceSelectionScreen();
+  else if (action === 'simulate') simulatedFinish();
+  else if (action === 'another') openInput();
+  else if (action === 'copy-share') await copyShareLink();
+  else if (action === 'reset' || action === 'home') reset();
+  else if (action === 'bookings') { state.screen = SCREEN.COMPLETED_BOOKING; shell(`<h1 class="title">Bookings</h1><article class="booking">${image(ASSET + 'deep-clean.svg', 'Home after a deep cleaning')}<div class="booking-copy"><div class="booking-state">${icon('check')} Completed</div><p class="booking-title">Full home deep cleaning</p><p class="booking-meta">Bengaluru · Demo booking</p></div></article><p class="small">This simulated completed booking is part of the Home Assist concept.</p>`, 'bookings'); }
+  else if (action === 'profile') { shell(`<h1 class="title">Profile</h1><div class="options"><div class="option"><span><strong>Saved addresses</strong></span></div><div class="option"><span><strong>Help and support</strong></span></div><div class="option"><span><strong>About Urban Company</strong></span></div></div>`, 'profile'); }
+  else if (action === 'back') {
+    state.error = '';
+    if (state.screen === SCREEN.OPTIONAL_CLARIFICATION) { state.screen = SCREEN.INPUT; inputScreen(); }
+    else if (state.screen === SCREEN.SERVICE_SELECTION) recommendationScreen();
+    else if (state.screen === SCREEN.REVIEW) serviceSelectionScreen();
+    else if (state.screen === SCREEN.ANALYSING) inputScreen();
+    else completedBooking();
+  }
+});
+
+document.addEventListener('input', (event) => {
+  if (event.target.matches('#need-description,#home-description')) {
+    state.description = event.target.value;
+    const find = document.querySelector('[data-action="find"]');
+    if (find) find.disabled = !state.photo && !state.description.trim();
+  }
+  if (event.target.matches('#clarification-detail') && state.clarification) state.clarification.detail = event.target.value;
+});
+
+document.addEventListener('change', async (event) => {
+  if (!event.target.matches('#camera-picker,#file-picker')) return;
+  const file = event.target.files?.[0];
+  if (!file) return;
+  try { await preparePhoto(file); }
+  catch (error) {
+    state.error = readableError(error);
+    state.screen = SCREEN.INPUT;
+    inputScreen();
+  }
+  event.target.value = '';
+});
+
+async function initialize() {
+  try {
+    const data = await api('catalogue');
+    state.catalogue = Array.isArray(data.services) ? data.services : [];
+    state.catalogueVersion = data.version || '';
+  } catch {
+    state.catalogue = [];
+  }
+  const query = new URLSearchParams(location.search);
+  const serviceId = query.get('services');
+  if (serviceId && query.get('recipient') === '1') {
+    try {
+      const result = await api(`recommendation?${new URLSearchParams({ services: serviceId, v: query.get('v') || '' })}`);
+      const service = result.recommendations?.[0];
+      if (service && service.id === serviceId && byId(serviceId)) recipientPage(byId(serviceId));
+      else reset();
+    } catch { reset(); }
+    return;
+  }
+  completedBooking();
+}
+
+initialize();
