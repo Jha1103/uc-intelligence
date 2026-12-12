@@ -1,0 +1,276 @@
+{
+  "version": "2026-12-12",
+  "city": "Bengaluru",
+  "services": [
+    {
+      "id": "ac_service",
+      "name": "Foam-jet AC service",
+      "city": "Bengaluru",
+      "source_url": "https://www.urbancompany.com/bangalore-ac-service-repair",
+      "verified_on": "2026-12-12",
+      "verification_method": "Public UC page indexed content checked on verification date; not a live checkout quote",
+      "inclusions": [
+        "Indoor unit foam and jet cleaning",
+        "Window and split AC options"
+      ],
+      "exclusions": [
+        "Repair and gas refill are separate services"
+      ],
+      "starting_price_inr": 680,
+      "inspection_charge": "Not verified; confirm on UC before booking.",
+      "possible_extras": "Final scope and any additional work require confirmation on UC.",
+      "inspection_required": "Exact scope and suitability must be confirmed with the professional.",
+      "availability": "Listed for Bengaluru; address-level availability and slots require confirmation on UC."
+    },
+    {
+      "id": "ac_repair",
+      "name": "AC repair / diagnostic",
+      "city": "Bengaluru",
+      "source_url": "https://www.urbancompany.com/bangalore-ac-service-repair",
+      "verified_on": "2026-12-12",
+      "verification_method": "Public UC page indexed content checked on verification date; not a live checkout quote",
+      "inclusions": [
+        "Check-up to identify the fault"
+      ],
+      "exclusions": [
+        "Starting price is not a complete repair quote"
+      ],
+      "starting_price_inr": 315,
+      "inspection_charge": "Not verified; confirm on UC before booking.",
+      "possible_extras": "Gas refill, replacement parts and repair labour may cost extra after diagnosis.",
+      "inspection_required": "Cause of poor cooling and whether gas refill or parts are needed require inspection.",
+      "availability": "Listed for Bengaluru; address-level availability and slots require confirmation on UC."
+    },
+    {
+      "id": "sofa",
+      "name": "Fabric sofa cleaning",
+      "city": "Bengaluru",
+      "source_url": "https://www.urbancompany.com/bangalore-professional-sofa-cleaning",
+      "verified_on": "2026-12-12",
+      "verification_method": "Public UC page indexed content checked on verification date; not a live checkout quote",
+      "inclusions": [
+        "Vacuuming and foam shampooing"
+      ],
+      "exclusions": [
+        "Recliners booked separately",
+        "Leather requires a different option"
+      ],
+      "starting_price_inr": 399,
+      "inspection_charge": "Not verified; confirm on UC before booking.",
+      "possible_extras": "Seat count, material and additional pieces affect price.",
+      "inspection_required": "Stain removal results and fabric suitability require assessment; complete stain removal is not guaranteed.",
+      "availability": "Listed for Bengaluru; address-level availability and slots require confirmation on UC."
+    },
+    {
+      "id": "pest",
+      "name": "Kitchen / bathroom cockroach control",
+      "city": "Bengaluru",
+      "source_url": "https://www.urbancompany.com/bangalore-pest-control",
+      "verified_on": "2026-12-12",
+      "verification_method": "Public UC page indexed content checked on verification date; not a live checkout quote",
+      "inclusions": [
+        "Cockroach treatment for selected kitchen / bathroom scope"
+      ],
+      "exclusions": [
+        "Utensil removal excluded from this starting option",
+        "Other pests are not covered by this catalogue record"
+      ],
+      "starting_price_inr": 1199,
+      "inspection_charge": "Not verified; confirm on UC before booking.",
+      "possible_extras": "Utensil removal and whole-apartment scope have separate listed options.",
+      "inspection_required": "Confirm infestation scope and preparation with the professional. Keep children and pets away from treated surfaces until dry; do not touch wet treated surfaces.",
+      "availability": "Listed for Bengaluru; address-level availability and slots require confirmation on UC."
+    },
+    {
+      "id": "bathroom",
+      "name": "Intense bathroom cleaning",
+      "city": "Bengaluru",
+      "source_url": "https://www.urbancompany.com/bangalore-professional-cleaning-services",
+      "verified_on": "2026-12-12",
+      "verification_method": "Public UC page indexed content checked on verification date; not a live checkout quote",
+      "inclusions": [
+        "Machine scrubbing of floor and tiles"
+      ],
+      "exclusions": [
+        "Italian marble and commercial bathrooms not covered"
+      ],
+      "starting_price_inr": 549,
+      "inspection_charge": "Not verified; confirm on UC before booking.",
+      "possible_extras": "Additional fixtures and extra bathrooms have separate charges.",
+      "inspection_required": "Exact scope and suitability must be confirmed with the professional.",
+      "availability": "Listed for Bengaluru; address-level availability and slots require confirmation on UC."
+    },
+    {
+      "id": "kitchen",
+      "name": "Cabinets, tiles & sink cleaning",
+      "city": "Bengaluru",
+      "source_url": "https://www.urbancompany.com/bangalore-professional-kitchen-cleaning",
+      "verified_on": "2026-12-12",
+      "verification_method": "Public UC page indexed content checked on verification date; not a live checkout quote",
+      "inclusions": [
+        "Kitchen cabinets / trolleys, tiles, slab and sink cleaning",
+        "Surface oil and grease cleaning"
+      ],
+      "exclusions": [
+        "Chimney and appliance repair are separate services"
+      ],
+      "starting_price_inr": 649,
+      "inspection_charge": "Not verified; confirm on UC before booking.",
+      "possible_extras": "Additional kitchen tasks require separate selection and confirmation.",
+      "inspection_required": "Exact scope and suitability must be confirmed with the professional.",
+      "availability": "Listed for Bengaluru; address-level availability and slots require confirmation on UC."
+    },
+    {
+      "id": "plumber",
+      "name": "Plumber",
+      "city": "Bengaluru",
+      "source_url": "https://www.urbancompany.com/bangalore-plumbers",
+      "verified_on": "2026-12-12",
+      "verification_method": "Public UC page indexed content checked on verification date; not a live checkout quote",
+      "inclusions": [
+        "Plumbing service category; select the exact task on UC"
+      ],
+      "exclusions": [
+        "Renovation scope is not verified in this catalogue"
+      ],
+      "starting_price_inr": null,
+      "inspection_charge": "Not verified; confirm on UC before booking.",
+      "possible_extras": "Final scope and any additional work require confirmation on UC.",
+      "inspection_required": "Exact scope and suitability must be confirmed with the professional.",
+      "availability": "Listed for Bengaluru; address-level availability and slots require confirmation on UC."
+    },
+    {
+      "id": "electrician",
+      "name": "Electrician",
+      "city": "Bengaluru",
+      "source_url": "https://www.urbancompany.com/bangalore-electricians",
+      "verified_on": "2026-12-12",
+      "verification_method": "Public UC page indexed content checked on verification date; not a live checkout quote",
+      "inclusions": [
+        "Electrical repairs and replacement options for fans and lighting"
+      ],
+      "exclusions": [
+        "Emergency response availability is not verified"
+      ],
+      "starting_price_inr": null,
+      "inspection_charge": "Not verified; confirm on UC before booking.",
+      "possible_extras": "Final scope and any additional work require confirmation on UC.",
+      "inspection_required": "Exact scope and suitability must be confirmed with the professional.",
+      "availability": "Listed for Bengaluru; address-level availability and slots require confirmation on UC."
+    },
+    {
+      "id": "carpenter",
+      "name": "Carpenter consultation",
+      "city": "Bengaluru",
+      "source_url": "https://www.urbancompany.com/bangalore-carpenters",
+      "verified_on": "2026-12-12",
+      "verification_method": "Public UC page indexed content checked on verification date; not a live checkout quote",
+      "inclusions": [
+        "Professional assesses requirements and provides a quote"
+      ],
+      "exclusions": [
+        "Repair labour and materials are not included in consultation"
+      ],
+      "starting_price_inr": null,
+      "inspection_charge": "Listed consultation: ₹49; confirm current terms.",
+      "possible_extras": "Final scope and any additional work require confirmation on UC.",
+      "inspection_required": "Professional confirms repair approach and quote before work.",
+      "availability": "Listed for Bengaluru; address-level availability and slots require confirmation on UC."
+    },
+    {
+      "id": "geyser",
+      "name": "Geyser check-up",
+      "city": "Bengaluru",
+      "source_url": "https://www.urbancompany.com/bangalore-geyser-reapir",
+      "verified_on": "2026-12-12",
+      "verification_method": "Public UC page indexed content checked on verification date; not a live checkout quote",
+      "inclusions": [
+        "Geyser fault check-up"
+      ],
+      "exclusions": [
+        "Gas geysers not supported in this prototype"
+      ],
+      "starting_price_inr": null,
+      "inspection_charge": "Listed check-up: ₹249; page says visitation fee adjusts against final repair quote.",
+      "possible_extras": "Repairs and parts depend on diagnosis.",
+      "inspection_required": "Exact scope and suitability must be confirmed with the professional.",
+      "availability": "Listed for Bengaluru; address-level availability and slots require confirmation on UC."
+    },
+    {
+      "id": "washing_machine",
+      "name": "Washing machine check-up",
+      "city": "Bengaluru",
+      "source_url": "https://www.urbancompany.com/bangalore-washing-machine-repair",
+      "verified_on": "2026-12-12",
+      "verification_method": "Public UC page indexed content checked on verification date; not a live checkout quote",
+      "inclusions": [
+        "Appliance check-up before repair"
+      ],
+      "exclusions": [
+        "Parts and full repair are not included"
+      ],
+      "starting_price_inr": null,
+      "inspection_charge": "Price requires confirmation: page listing and FAQ show differing inspection amounts.",
+      "possible_extras": "Parts and repairs are quoted after inspection; approve the quote before work.",
+      "inspection_required": "Exact scope and suitability must be confirmed with the professional.",
+      "availability": "Listed for Bengaluru; address-level availability and slots require confirmation on UC."
+    },
+    {
+      "id": "fridge",
+      "name": "Refrigerator check-up",
+      "city": "Bengaluru",
+      "source_url": "https://www.urbancompany.com/bangalore-refrigerator-repair",
+      "verified_on": "2026-12-12",
+      "verification_method": "Public UC page indexed content checked on verification date; not a live checkout quote",
+      "inclusions": [
+        "Appliance check-up before repair"
+      ],
+      "exclusions": [
+        "Parts and full repair are not included"
+      ],
+      "starting_price_inr": null,
+      "inspection_charge": "Price requires confirmation: page listing and FAQ show differing inspection amounts.",
+      "possible_extras": "Parts and repairs are quoted after inspection; approve the quote before work.",
+      "inspection_required": "Exact scope and suitability must be confirmed with the professional.",
+      "availability": "Listed for Bengaluru; address-level availability and slots require confirmation on UC."
+    },
+    {
+      "id": "purifier",
+      "name": "Water purifier service & installation",
+      "city": "Bengaluru",
+      "source_url": "https://www.urbancompany.com/bangalore-ro-repair",
+      "verified_on": "2026-12-12",
+      "verification_method": "Public UC page indexed content checked on verification date; not a live checkout quote",
+      "inclusions": [
+        "Water purifier servicing and installation category"
+      ],
+      "exclusions": [
+        "Filter replacement not assumed necessary"
+      ],
+      "starting_price_inr": null,
+      "inspection_charge": "Not verified; confirm on UC before booking.",
+      "possible_extras": "Final scope and any additional work require confirmation on UC.",
+      "inspection_required": "Professional must confirm model compatibility, filter condition and required work.",
+      "availability": "Listed for Bengaluru; address-level availability and slots require confirmation on UC."
+    },
+    {
+      "id": "painting",
+      "name": "Rooms / walls painting",
+      "city": "Bengaluru",
+      "source_url": "https://www.urbancompany.com/bangalore-painting-shp-sku-survey",
+      "verified_on": "2026-12-12",
+      "verification_method": "Public UC page indexed content checked on verification date; not a live checkout quote",
+      "inclusions": [
+        "Painting service for selected rooms or walls"
+      ],
+      "exclusions": [
+        "Whole-flat coverage and preparation scope require confirmation"
+      ],
+      "starting_price_inr": null,
+      "inspection_charge": "Not verified; confirm on UC before booking.",
+      "possible_extras": "Final scope and any additional work require confirmation on UC.",
+      "inspection_required": "Area, wall condition, preparation, paint and final quote require assessment. Tenants should agree scope with the landlord.",
+      "availability": "Listed for Bengaluru; address-level availability and slots require confirmation on UC."
+    }
+  ]
+}

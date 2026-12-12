@@ -17,6 +17,8 @@
 !/backend/explorer.py
 !/backend/gemini_client.py
 !/backend/golden_explorer.py
+!/backend/home_assist.py
+!/backend/home_assist_catalogue.json
 !/backend/pipeline_metadata.py
 !/backend/privacy.py
 !/backend/public_limits.py
@@ -37,6 +39,9 @@
 !/frontend/app.js
 !/frontend/explorer.js
 !/frontend/golden.js
+!/frontend/home-assist.css
+!/frontend/home-assist.html
+!/frontend/home-assist.js
 !/frontend/index.html
 !/frontend/pipeline.js
 !/frontend/styles.css

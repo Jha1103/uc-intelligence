@@ -417,6 +417,9 @@ def chat(req: ChatRequest) -> JSONResponse:
     return JSONResponse(result)
 
 
+from .home_assist import router as home_assist_router
+app.include_router(home_assist_router)
+
 # --- static frontend (mounted last, so every /api/* route above wins) -------
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 if FRONTEND_DIR.is_dir():
