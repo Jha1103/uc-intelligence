@@ -26,8 +26,8 @@ Interpret English, Hindi and Hinglish. Distinguish routine AC servicing from rep
 Select multiple services for multiple needs (e.g. bathroom and kitchen). Do not upsell whole-home packages.
 Ask ONE concise question only if needed to identify a service: vague insects need pest type; vague appliance needs appliance and symptom; vague water/electrical problems need source/fixture and urgency.
 A clear sofa stain, kitchen cockroach, specific repair symptom or painting need can be recommended immediately with catalogue scope caveats. Missing measurements do not prevent browsing a starting price.
-Sofa ID is FABRIC only: clarify material if leather/recliner mismatch, or explain that option is unavailable in this compact catalogue.
-Do not silently substitute cockroach treatment for bedbugs/termites. Unsupported services (including mixer repair, salon, full-home cleaning, gas geysers) must be unsupported, with relevant valid alternatives only if useful and explicitly described as alternatives.
+Sofa ID is FABRIC only: clarify material if leather/recliner mismatch. Fan cleaning maps only to the cleaning fan_cleaning record, never plumbing/electrical. Massage routes to the matching massage catalogue records, not unsupported.
+Do not silently substitute cockroach treatment for bedbugs/termites. Unsupported services (including mixer repair, hair salon, full-home cleaning, gas geysers) must be unsupported, with relevant valid alternatives only if useful and explicitly described as alternatives. Massage is supported by distinct men’s massage and women’s spa catalogue entries; clarify customer preference when unspecified.
 Do not assume a professional is necessary for a resolved issue, routine dusting, no current need or mere curiosity: no_service.
 Gas smell/leak, smoke, sparks, electric shock, burning wires or water near electricity require safety, no service IDs. Never give repair instructions in these cases.
 Other cities: unsupported, explain this demo is Bengaluru only and do not imply availability there.
@@ -55,6 +55,40 @@ def rate_card(ids):
     return [dict(SERVICES[i]) for i in service_match(ids)]
 
 
+def retrieve_services(message, limit=6):
+    """Small catalogue RAG: lexical retrieval over verified service records and aliases."""
+    def terms(text):
+        words=re.findall(r"[a-z]+", text.lower())
+        stop={'i','a','the','to','my','me','for','at','home','want','need','please','in','on','is','it','there','has','have','do','does','can','you','one','some','of','and','with','get'}
+        def stem(w):
+            if len(w)>6 and w.endswith('es'):return w[:-2]
+            if len(w)>4 and w.endswith('s'):return w[:-1]
+            return w
+        return {stem(w) for w in words if w not in stop}
+    query=terms(message)
+    ranked=[]
+    for service in SERVICES.values():
+        if service['id']=='pest' and not query & {'cockroach','roach','pest','insect','bug'}:continue
+        if service['id']=='electrician' and query & {'clean','cleaning','dust','dirty'}:continue
+        corpus=' '.join([service['name'],*service.get('search_terms',[])])
+        doc=terms(corpus)
+        overlap=query&doc
+        if not overlap:continue
+        # Query coverage rewards a specific exact phrase without broad category bleed.
+        score=len(overlap)/max(1,len(query)) + 0.18*len(overlap&terms(service['name']))
+        ranked.append((score,service['id']))
+    ranked.sort(key=lambda row:(-row[0],row[1]))
+    if not ranked:return []
+    best=ranked[0][0]
+    selected=[sid for score,sid in ranked if score>=max(0.20,best*0.72)]
+    # Preserve separate category hits in multi-need requests even when the joined query lowers each score.
+    if len(query)>1 and query & {'bathroom','kitchen'}:
+        for sid in ('bathroom','kitchen'):
+            if sid in SERVICES and query & terms(' '.join([SERVICES[sid]['name'],*SERVICES[sid].get('search_terms',[])])) and sid not in selected:selected.append(sid)
+    selected=[sid for sid in selected if sid not in ('bathroom','kitchen') or (query & {'bathroom','kitchen'} and not query & {'cockroach','roach','pest','insect','bug'})]
+    return selected[:limit]
+
+
 def share_recommendation(ids):
     ids=service_match(ids)
     if not ids:raise ValueError('empty_recommendation')
@@ -72,11 +106,15 @@ def need_assessment(req,client=None):
         s=re.sub(r'[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}','[email removed]',s)
         return re.sub(r'(?<!\w)\+?\d[\d ().-]{7,}\d','[number removed]',s)
     context={'message':minimize(req.message),'previous_message':minimize(req.previous_message),'current_ids':service_match(req.current_ids)}
-    catalogue=[{'id':s['id'],'name':s['name'],'inclusions':s['inclusions'],'exclusions':s['exclusions']} for s in SERVICES.values()]
-    raw=client.generate_json(json.dumps({'catalogue':catalogue,'user':context},ensure_ascii=False),system=SYSTEM,schema=SCHEMA,max_output_tokens=900)
+    candidate_ids=retrieve_services(req.message+' '+req.previous_message)
+    if not candidate_ids:
+        candidate_ids=list(SERVICES)
+    catalogue=[{'id':SERVICES[i]['id'],'name':SERVICES[i]['name'],'search_terms':SERVICES[i].get('search_terms',[]),'inclusions':SERVICES[i]['inclusions'],'exclusions':SERVICES[i]['exclusions']} for i in candidate_ids]
+    raw=client.generate_json(json.dumps({'retrieved_catalogue_candidates':catalogue,'user':context},ensure_ascii=False),system=SYSTEM+' Select service IDs only from retrieved_catalogue_candidates. If multiple incompatible candidates remain, clarify instead of guessing.',schema=SCHEMA,max_output_tokens=900)
     value=json.loads(raw)
     if value.get('status') not in STATUSES or value.get('intent') not in ['discovery','price','share']:raise ValueError('invalid_assessment')
     ids=service_match(value.get('service_ids'))
+    if value.get('status')=='recommend' and any(i not in candidate_ids for i in ids):raise ValueError('service_not_retrieved')
     status=value['status']
     for key in ['reason','question']:
         if not isinstance(value.get(key),str) or len(value[key])>600:raise ValueError('invalid_text')
