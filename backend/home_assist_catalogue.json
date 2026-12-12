@@ -20,7 +20,12 @@
       "inspection_charge": "Not verified; confirm on UC before booking.",
       "possible_extras": "Final scope and any additional work require confirmation on UC.",
       "inspection_required": "Exact scope and suitability must be confirmed with the professional.",
-      "availability": "Listed for Bengaluru; address-level availability and slots require confirmation on UC."
+      "availability": "Listed for Bengaluru; address-level availability and slots require confirmation on UC.",
+      "search_terms": [
+        "ac service",
+        "ac servicing",
+        "air conditioner service"
+      ]
     },
     {
       "id": "ac_repair",
@@ -39,7 +44,13 @@
       "inspection_charge": "Not verified; confirm on UC before booking.",
       "possible_extras": "Gas refill, replacement parts and repair labour may cost extra after diagnosis.",
       "inspection_required": "Cause of poor cooling and whether gas refill or parts are needed require inspection.",
-      "availability": "Listed for Bengaluru; address-level availability and slots require confirmation on UC."
+      "availability": "Listed for Bengaluru; address-level availability and slots require confirmation on UC.",
+      "search_terms": [
+        "ac repair",
+        "ac not cooling",
+        "air conditioner not cooling",
+        "ac checkup"
+      ]
     },
     {
       "id": "sofa",
@@ -59,7 +70,13 @@
       "inspection_charge": "Not verified; confirm on UC before booking.",
       "possible_extras": "Seat count, material and additional pieces affect price.",
       "inspection_required": "Stain removal results and fabric suitability require assessment; complete stain removal is not guaranteed.",
-      "availability": "Listed for Bengaluru; address-level availability and slots require confirmation on UC."
+      "availability": "Listed for Bengaluru; address-level availability and slots require confirmation on UC.",
+      "search_terms": [
+        "sofa cleaning",
+        "sofa stain",
+        "sofa stains",
+        "couch cleaning"
+      ]
     },
     {
       "id": "pest",
@@ -79,7 +96,16 @@
       "inspection_charge": "Not verified; confirm on UC before booking.",
       "possible_extras": "Utensil removal and whole-apartment scope have separate listed options.",
       "inspection_required": "Confirm infestation scope and preparation with the professional. Keep children and pets away from treated surfaces until dry; do not touch wet treated surfaces.",
-      "availability": "Listed for Bengaluru; address-level availability and slots require confirmation on UC."
+      "availability": "Listed for Bengaluru; address-level availability and slots require confirmation on UC.",
+      "search_terms": [
+        "cockroach",
+        "cockroaches",
+        "roach",
+        "roaches",
+        "pest control",
+        "bugs in kitchen",
+        "insects"
+      ]
     },
     {
       "id": "bathroom",
@@ -98,7 +124,13 @@
       "inspection_charge": "Not verified; confirm on UC before booking.",
       "possible_extras": "Additional fixtures and extra bathrooms have separate charges.",
       "inspection_required": "Exact scope and suitability must be confirmed with the professional.",
-      "availability": "Listed for Bengaluru; address-level availability and slots require confirmation on UC."
+      "availability": "Listed for Bengaluru; address-level availability and slots require confirmation on UC.",
+      "search_terms": [
+        "bathroom cleaning",
+        "bathroom deep cleaning",
+        "clean bathroom",
+        "bathroom"
+      ]
     },
     {
       "id": "kitchen",
@@ -118,7 +150,13 @@
       "inspection_charge": "Not verified; confirm on UC before booking.",
       "possible_extras": "Additional kitchen tasks require separate selection and confirmation.",
       "inspection_required": "Exact scope and suitability must be confirmed with the professional.",
-      "availability": "Listed for Bengaluru; address-level availability and slots require confirmation on UC."
+      "availability": "Listed for Bengaluru; address-level availability and slots require confirmation on UC.",
+      "search_terms": [
+        "kitchen cleaning",
+        "kitchen deep cleaning",
+        "clean kitchen",
+        "kitchen"
+      ]
     },
     {
       "id": "plumber",
@@ -137,7 +175,13 @@
       "inspection_charge": "Not verified; confirm on UC before booking.",
       "possible_extras": "Final scope and any additional work require confirmation on UC.",
       "inspection_required": "Exact scope and suitability must be confirmed with the professional.",
-      "availability": "Listed for Bengaluru; address-level availability and slots require confirmation on UC."
+      "availability": "Listed for Bengaluru; address-level availability and slots require confirmation on UC.",
+      "search_terms": [
+        "leaking tap",
+        "tap repair",
+        "blocked drain",
+        "plumbing"
+      ]
     },
     {
       "id": "electrician",
@@ -156,7 +200,14 @@
       "inspection_charge": "Not verified; confirm on UC before booking.",
       "possible_extras": "Final scope and any additional work require confirmation on UC.",
       "inspection_required": "Exact scope and suitability must be confirmed with the professional.",
-      "availability": "Listed for Bengaluru; address-level availability and slots require confirmation on UC."
+      "availability": "Listed for Bengaluru; address-level availability and slots require confirmation on UC.",
+      "search_terms": [
+        "electrical repair",
+        "switch repair",
+        "light not working",
+        "fan not working",
+        "electrical"
+      ]
     },
     {
       "id": "carpenter",
@@ -175,7 +226,12 @@
       "inspection_charge": "Listed consultation: ₹49; confirm current terms.",
       "possible_extras": "Final scope and any additional work require confirmation on UC.",
       "inspection_required": "Professional confirms repair approach and quote before work.",
-      "availability": "Listed for Bengaluru; address-level availability and slots require confirmation on UC."
+      "availability": "Listed for Bengaluru; address-level availability and slots require confirmation on UC.",
+      "search_terms": [
+        "carpentry",
+        "door repair",
+        "hinge repair"
+      ]
     },
     {
       "id": "geyser",
@@ -194,7 +250,12 @@
       "inspection_charge": "Listed check-up: ₹249; page says visitation fee adjusts against final repair quote.",
       "possible_extras": "Repairs and parts depend on diagnosis.",
       "inspection_required": "Exact scope and suitability must be confirmed with the professional.",
-      "availability": "Listed for Bengaluru; address-level availability and slots require confirmation on UC."
+      "availability": "Listed for Bengaluru; address-level availability and slots require confirmation on UC.",
+      "search_terms": [
+        "geyser",
+        "water heater",
+        "no hot water"
+      ]
     },
     {
       "id": "washing_machine",
@@ -270,7 +331,12 @@
       "inspection_charge": "Not verified; confirm on UC before booking.",
       "possible_extras": "Final scope and any additional work require confirmation on UC.",
       "inspection_required": "Area, wall condition, preparation, paint and final quote require assessment. Tenants should agree scope with the landlord.",
-      "availability": "Listed for Bengaluru; address-level availability and slots require confirmation on UC."
+      "availability": "Listed for Bengaluru; address-level availability and slots require confirmation on UC.",
+      "search_terms": [
+        "painting",
+        "paint the flat",
+        "paint apartment"
+      ]
     },
     {
       "id": "fan_cleaning",
