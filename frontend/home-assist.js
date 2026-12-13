@@ -71,9 +71,11 @@ function shell(content, active = 'home', back = false) {
 
 function serviceImage(service) {
   if (!service) return ASSET + 'deep-clean.svg';
+  if (['plumber', 'geyser', 'geyser_service', 'tap_repair', 'wash_basin_leakage', 'plumber_consultation'].includes(service.id)) return ASSET + 'tap.svg';
+  if (service.id.startsWith('fan_')) return ASSET + 'fan.svg';
+  if (service.id === 'electrician' || service.id === 'switch_replace') return ASSET + 'switch.svg';
   if (service.id === 'pest') return ASSET + 'pest.svg';
   if (service.id === 'sofa') return ASSET + 'sofa.svg';
-  if (service.id === 'plumber' || service.id === 'geyser') return ASSET + 'tap.svg';
   if (service.id.startsWith('ac_') || service.id === 'fan_cleaning') return ASSET + 'ac.svg';
   if (service.id === 'bathroom' || service.id === 'kitchen') return ASSET + 'deep-clean.svg';
   return ASSET + 'deep-clean.svg';
@@ -321,7 +323,7 @@ function handleResult(data) {
   state.result = data;
   state.error = '';
   if (data.status === 'clarify') {
-    if (state.clarificationCount >= 1) {
+    if (state.clarificationCount >= 2) {
       state.result = { status: 'clarify-limit' };
       state.recommendedServiceId = null;
       state.loading = false;
@@ -332,7 +334,9 @@ function handleResult(data) {
     state.clarification = {
       question: data.question || 'Which option best describes it?',
       issueType: data.issue_type || 'other',
-      options: clarificationOptionsFor(data.issue_type, data.question),
+      options: Array.isArray(data.clarification_options) && data.clarification_options.length
+        ? data.clarification_options
+        : clarificationOptionsFor(data.issue_type, data.question),
       selectedIndex: -1,
       detail: '',
     };
@@ -383,9 +387,10 @@ function clarificationOptionsForType(type) {
     { label: 'Routine servicing', detail: 'It needs a regular clean and service.' },
   ];
   if (type === 'tap') return [
-    { label: 'Water leaking from the tap', detail: 'The leak is at the faucet or handle.' },
-    { label: 'Water leaking below the sink', detail: 'The leak is from the pipe or cabinet below.' },
-    { label: 'Not sure', detail: 'I need help identifying where it is leaking.' },
+    { label: 'Water leaking from the tap', detail: 'The leak is at the faucet or handle.', service_id: 'tap_repair' },
+    { label: 'Water leaking below the sink', detail: 'The leak is from the pipe or basin below.', service_id: 'wash_basin_leakage' },
+    { label: 'Tap is not working properly', detail: 'The tap is stuck, loose or not working as expected.', service_id: 'tap_repair' },
+    { label: 'Not sure', detail: 'A plumber can assess it and provide a quote.', service_id: 'plumber_consultation' },
   ];
   if (type === 'pest') return [
     { label: 'Cockroaches', detail: 'In the kitchen or bathroom.' },
@@ -581,10 +586,15 @@ function selectedClarification() {
 }
 
 function deterministicClarificationService(option) {
+  if (option?.service_id) return option.service_id;
   const issue = state.clarification?.issueType;
   const text = `${option?.label || ''} ${option?.detail || ''} ${state.description}`.toLowerCase();
   if (issue === 'ac') return /routine|service|clean/i.test(option?.label || '') ? 'ac_service' : 'ac_repair';
-  if (issue === 'tap') return 'plumber';
+  if (issue === 'tap') {
+    if (/below|sink|basin/i.test(option?.label || '')) return 'wash_basin_leakage';
+    if (/not sure/i.test(option?.label || '')) return 'plumber_consultation';
+    return 'tap_repair';
+  }
   if (issue === 'pest' && /cockroach|roach/i.test(text)) return 'pest';
   if (issue === 'sofa' && /fabric|cloth/i.test(text)) return 'sofa';
   if (/massage for men/i.test(text)) return 'massage_men';
@@ -609,10 +619,26 @@ async function continueClarification() {
     clarificationScreen();
     return;
   }
+  if (option?.result_status === 'unsupported') {
+    state.result = { status: 'unsupported', summary: option.result_summary || 'There is no exact matching service for that selection in this Bengaluru catalogue.' };
+    state.recommendedServiceId = null;
+    state.error = '';
+    state.screen = SCREEN.RECOMMENDATION;
+    recommendationScreen();
+    return;
+  }
   const match = deterministicClarificationService(option);
-  if (match) {
+  if (match && byId(match)) {
     state.description = [state.description, option?.label, extra].filter(Boolean).join('. ');
     setRecommendation(match, { tools: ['Need Assessment', 'Service Match', 'Rate Card'] });
+    return;
+  }
+  if (match) {
+    state.result = { status: 'unsupported', summary: 'There is no exact matching service for that selection in this Bengaluru catalogue.' };
+    state.recommendedServiceId = null;
+    state.error = '';
+    state.screen = SCREEN.RECOMMENDATION;
+    recommendationScreen();
     return;
   }
   state.clarificationCount += 1;

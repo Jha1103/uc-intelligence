@@ -13,7 +13,7 @@ BACKEND_FILES = ('__init__.py','api.py','queries.py','explorer.py','chatbot.py',
     'research.py','answer_quality.py','gemini_client.py','privacy.py','snapshots.py',
     'public_release.py','public_limits.py','shared_limits.py','evidence_coverage.py','deidentification.py','evaluator.py','pipeline_metadata.py','source_research.py','reference_evaluation.py','research_catalog.py','corpus_research.py','golden_explorer.py','home_assist.py','home_assist_catalogue.json')
 FRONTEND_FILES = ('index.html','styles.css','app.js','explorer.js','pipeline.js','golden.js','home-assist.html','home-assist.css','home-assist.js')
-HOME_ASSIST_ASSETS = ('ac.svg','deep-clean.svg','leaking-tap-example.jpg','pest.svg','sofa.svg','tap.svg')
+HOME_ASSIST_ASSETS = ('ac.svg','deep-clean.svg','fan.svg','leaking-tap-example.jpg','pest.svg','sofa.svg','switch.svg','tap.svg')
 
 
 def build(release, output, n8n_lock=None, supplement=None, evaluation=None, golden_set=None):

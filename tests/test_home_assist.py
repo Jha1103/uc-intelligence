@@ -87,10 +87,57 @@ class HomeAssistTests(unittest.TestCase):
         self.assertEqual(result["recommendations"], [])
         self.assertEqual(client.image, {"mime_type": "image/jpeg", "data": encoded})
 
+    def test_photo_only_tap_enforces_clarification_and_specific_rate_cards(self):
+        encoded = base64.b64encode(b"\xff\xd8\xff" + b"x" * 500).decode()
+        client = FakeGemini(decision("recommend", "plumber", issue_type="tap", summary="A tap is visible."))
+        result = assess_photo(PhotoNeed(image_data=encoded, mime_type="image/jpeg"), client)
+        self.assertEqual(result["status"], "clarify")
+        self.assertEqual(result["recommendations"], [])
+        self.assertEqual(result["issue_type"], "tap")
+        self.assertEqual([option["label"] for option in result["clarification_options"]], [
+            "Water leaking from the tap", "Water leaking below the sink",
+            "Tap is not working properly", "Not sure",
+        ])
+        self.assertEqual([option.get("service_id") for option in result["clarification_options"]], [
+            "tap_repair", "wash_basin_leakage", "tap_repair", "plumber_consultation",
+        ])
+        self.assertEqual(client.image, {"mime_type": "image/jpeg", "data": encoded})
+
+    def test_photo_only_recognized_categories_enforce_clarification(self):
+        encoded = base64.b64encode(b"\xff\xd8\xff" + b"x" * 500).decode()
+        from backend.home_assist import PHOTO_ONLY_CLARIFICATIONS
+        for issue_type in PHOTO_ONLY_CLARIFICATIONS:
+            with self.subTest(issue_type=issue_type):
+                result = assess_photo(
+                    PhotoNeed(image_data=encoded, mime_type="image/jpeg"),
+                    FakeGemini(decision("recommend", "sofa", issue_type=issue_type)),
+                )
+                self.assertEqual(result["status"], "clarify")
+                self.assertEqual(result["recommendations"], [])
+                self.assertTrue(result["clarification_options"])
+                for option in result["clarification_options"]:
+                    if option.get("service_id"):
+                        self.assertIn(option["service_id"], SERVICES)
+
+    def test_photo_safety_response_is_not_rewritten_as_category_clarification(self):
+        encoded = base64.b64encode(b"\xff\xd8\xff" + b"x" * 500).decode()
+        client = FakeGemini(decision("safety", "none", issue_type="tap", summary="There is an immediate hazard."))
+        result = assess_photo(PhotoNeed(image_data=encoded, mime_type="image/jpeg"), client)
+        self.assertEqual(result["status"], "safety")
+        self.assertEqual(result["recommendations"], [])
+
+    def test_photo_description_can_select_specific_tap_repair_without_forced_question(self):
+        encoded = base64.b64encode(b"\xff\xd8\xff" + b"x" * 500).decode()
+        client = FakeGemini(decision("recommend", "tap_repair", issue_type="tap", summary="The customer described a leaking tap."))
+        result = assess_photo(PhotoNeed(image_data=encoded, mime_type="image/jpeg", description="Water leaking from the tap"), client)
+        self.assertEqual(result["status"], "recommend")
+        self.assertEqual(result["recommendations"][0]["id"], "tap_repair")
+        self.assertEqual(result["recommendations"][0]["starting_price_inr"], 129)
+
     def test_photo_recommendation_returns_only_grounded_catalogue_data(self):
         encoded = base64.b64encode(b"\xff\xd8\xff" + b"x" * 500).decode()
         client = FakeGemini(decision("recommend", "pest", issue_type="pest", summary="Cockroaches are visible near the kitchen counter."))
-        result = assess_photo(PhotoNeed(image_data=encoded, mime_type="image/jpeg"), client)
+        result = assess_photo(PhotoNeed(image_data=encoded, mime_type="image/jpeg", description="There are cockroaches in my kitchen."), client)
         self.assertEqual(result["recommendations"], [SERVICES["pest"]])
         self.assertEqual(result["recommendations"][0]["starting_price_inr"], 1199)
 
@@ -174,7 +221,8 @@ class HomeAssistTests(unittest.TestCase):
         response = asyncio.run(exercise())
         result = json.loads(response.body)
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(result["recommendations"][0]["id"], "pest")
+        self.assertEqual(result["status"], "clarify")
+        self.assertEqual(result["recommendations"], [])
         self.assertIn("img-src 'self' data:", response.headers["content-security-policy"])
         self.assertNotIn("fonts.googleapis.com", response.headers["content-security-policy"])
 
@@ -203,7 +251,7 @@ class HomeAssistTests(unittest.TestCase):
         for service in SERVICES.values():
             self.assertEqual(service["city"], "Bengaluru")
             self.assertTrue(service["source_url"].startswith("https://www.urbancompany.com/"))
-            self.assertEqual(service["verified_on"], "2026-12-12")
+            self.assertIn(service["verified_on"], {"2026-12-12", "2026-12-13"})
 
     def test_public_rate_limit_is_preserved(self):
         with patch("backend.public_release.enabled", return_value=True), patch("backend.public_limits.consume", return_value=False):
@@ -214,7 +262,7 @@ class HomeAssistTests(unittest.TestCase):
     def test_all_static_assets_are_local_and_present(self):
         from pathlib import Path
         root = Path(__file__).resolve().parents[1] / "frontend" / "assets"
-        for name in ("ac.svg", "deep-clean.svg", "pest.svg", "sofa.svg", "tap.svg"):
+        for name in ("ac.svg", "deep-clean.svg", "fan.svg", "leaking-tap-example.jpg", "pest.svg", "sofa.svg", "switch.svg", "tap.svg"):
             self.assertTrue((root / name).is_file(), name)
 
 

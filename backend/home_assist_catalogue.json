@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-12-v7",
+  "version": "2026-12-13-v8",
   "city": "Bengaluru",
   "services": [
     {
@@ -172,9 +172,9 @@
         "Renovation scope is not verified in this catalogue"
       ],
       "starting_price_inr": null,
-      "inspection_charge": "The listing does not specify a separate inspection charge.",
+      "inspection_charge": "Plumber consultation is listed separately at ₹49 for 30 minutes; the professional assesses the need and provides a quote before work.",
       "possible_extras": "Additional work, if needed, is outside the listed starting scope.",
-      "inspection_required": "Ask the professional about the right option for your home.",
+      "inspection_required": "A professional must assess the exact plumbing task and provide a quote before service work begins.",
       "availability": "Listed for Bengaluru; Choose your service address to see available options and times.",
       "search_terms": [
         "leaking tap",
@@ -197,9 +197,9 @@
         "Emergency response availability is not verified"
       ],
       "starting_price_inr": null,
-      "inspection_charge": "The listing does not specify a separate inspection charge.",
+      "inspection_charge": "Electrician consultation is listed separately at ₹49 for 35 minutes; the professional assesses the need and provides a quote before work.",
       "possible_extras": "Additional work, if needed, is outside the listed starting scope.",
-      "inspection_required": "Ask the professional about the right option for your home.",
+      "inspection_required": "A professional must assess the exact electrical task and provide a quote before service work begins.",
       "availability": "Listed for Bengaluru; Choose your service address to see available options and times.",
       "search_terms": [
         "electrical repair",
@@ -214,16 +214,16 @@
       "name": "Carpenter consultation",
       "city": "Bengaluru",
       "source_url": "https://www.urbancompany.com/bangalore-carpenters",
-      "verified_on": "2026-12-12",
-      "verification_method": "Public UC page indexed content checked on verification date; not a live checkout quote",
+      "verified_on": "2026-12-13",
+      "verification_method": "Official Urban Company Bengaluru service page checked on 2026-12-13; listed service and price recorded, not a live checkout quote.",
       "inclusions": [
         "Professional assesses requirements and provides a quote"
       ],
       "exclusions": [
         "Repair labour and materials are not included in consultation"
       ],
-      "starting_price_inr": null,
-      "inspection_charge": "Listed consultation: ₹49; confirm current terms.",
+      "starting_price_inr": 49,
+      "inspection_charge": "Carpenters consultation is listed at ₹49 for 20 minutes; the expert evaluates requirements and shares a quote.",
       "possible_extras": "Additional work, if needed, is outside the listed starting scope.",
       "inspection_required": "Professional confirms repair approach and quote before work.",
       "availability": "Listed for Bengaluru; Choose your service address to see available options and times.",
@@ -238,16 +238,16 @@
       "name": "Geyser check-up",
       "city": "Bengaluru",
       "source_url": "https://www.urbancompany.com/bangalore-geyser-reapir",
-      "verified_on": "2026-12-12",
-      "verification_method": "Public UC page indexed content checked on verification date; not a live checkout quote",
+      "verified_on": "2026-12-13",
+      "verification_method": "Official Urban Company Bengaluru service page checked on 2026-12-13; listed service and price recorded, not a live checkout quote.",
       "inclusions": [
         "Geyser fault check-up"
       ],
       "exclusions": [
         "Gas geysers not supported in this prototype"
       ],
-      "starting_price_inr": null,
-      "inspection_charge": "Listed check-up: ₹249; page says visitation fee adjusts against final repair quote.",
+      "starting_price_inr": 249,
+      "inspection_charge": "Geyser check-up is listed at ₹249; the visitation fee is adjusted in the final repair quote.",
       "possible_extras": "Repairs and parts depend on diagnosis.",
       "inspection_required": "Ask the professional about the right option for your home.",
       "availability": "Listed for Bengaluru; Choose your service address to see available options and times.",
@@ -262,16 +262,16 @@
       "name": "Washing machine check-up",
       "city": "Bengaluru",
       "source_url": "https://www.urbancompany.com/bangalore-washing-machine-repair",
-      "verified_on": "2026-12-12",
-      "verification_method": "Public UC page indexed content checked on verification date; not a live checkout quote",
+      "verified_on": "2026-12-13",
+      "verification_method": "Official Urban Company Bengaluru service page checked on 2026-12-13; listed service and price recorded, not a live checkout quote.",
       "inclusions": [
         "Appliance check-up before repair"
       ],
       "exclusions": [
         "Parts and full repair are not included"
       ],
-      "starting_price_inr": null,
-      "inspection_charge": "UC page displays different inspection amounts; no single verified charge is shown.",
+      "starting_price_inr": 199,
+      "inspection_charge": "Washing machine check-up starts at ₹199. The UC page also states a ₹299 inspection charge if no other service is availed; confirm the current amount at address-level checkout.",
       "possible_extras": "Parts and repairs are quoted after inspection; approve the quote before work.",
       "inspection_required": "Ask the professional about the right option for your home.",
       "availability": "Listed for Bengaluru; Choose your service address to see available options and times."
@@ -281,16 +281,16 @@
       "name": "Refrigerator check-up",
       "city": "Bengaluru",
       "source_url": "https://www.urbancompany.com/bangalore-refrigerator-repair",
-      "verified_on": "2026-12-12",
-      "verification_method": "Public UC page indexed content checked on verification date; not a live checkout quote",
+      "verified_on": "2026-12-13",
+      "verification_method": "Official Urban Company Bengaluru service page checked on 2026-12-13; listed service and price recorded, not a live checkout quote.",
       "inclusions": [
         "Appliance check-up before repair"
       ],
       "exclusions": [
         "Parts and full repair are not included"
       ],
-      "starting_price_inr": null,
-      "inspection_charge": "UC page displays different inspection amounts; no single verified charge is shown.",
+      "starting_price_inr": 199,
+      "inspection_charge": "Refrigerator check-up is listed from ₹199; final repair and parts require diagnosis and an approved quote.",
       "possible_extras": "Parts and repairs are quoted after inspection; approve the quote before work.",
       "inspection_required": "Ask the professional about the right option for your home.",
       "availability": "Listed for Bengaluru; Choose your service address to see available options and times."
@@ -300,16 +300,16 @@
       "name": "Water purifier service & installation",
       "city": "Bengaluru",
       "source_url": "https://www.urbancompany.com/bangalore-ro-repair",
-      "verified_on": "2026-12-12",
-      "verification_method": "Public UC page indexed content checked on verification date; not a live checkout quote",
+      "verified_on": "2026-12-13",
+      "verification_method": "Official Urban Company Bengaluru service page checked on 2026-12-13; listed service and price recorded, not a live checkout quote.",
       "inclusions": [
         "Water purifier servicing and installation category"
       ],
       "exclusions": [
         "Filter replacement not assumed necessary"
       ],
-      "starting_price_inr": null,
-      "inspection_charge": "The listing does not specify a separate inspection charge.",
+      "starting_price_inr": 299,
+      "inspection_charge": "Repair check-up and filter check-up are each listed at ₹299. The page lists a ₹299 visitation charge; confirm the selected option and address-level terms.",
       "possible_extras": "Additional work, if needed, is outside the listed starting scope.",
       "inspection_required": "Professional must confirm model compatibility, filter condition and required work.",
       "availability": "Listed for Bengaluru; Choose your service address to see available options and times."
@@ -534,6 +534,204 @@
         "haircut for girls",
         "daughter haircut",
         "girl haircut"
+      ]
+    },
+    {
+      "id": "tap_repair",
+      "name": "Tap repair",
+      "city": "Bengaluru",
+      "source_url": "https://www.urbancompany.com/bangalore-plumbers",
+      "verified_on": "2026-12-13",
+      "verification_method": "Official Urban Company Bengaluru service page checked on 2026-12-13; listed service and price recorded, not a live checkout quote.",
+      "inclusions": [
+        "Tap repair; choose the applicable one of the listed tap-repair options."
+      ],
+      "exclusions": [
+        "The starting price is not a complete quote; replacement or parts may be separate."
+      ],
+      "starting_price_inr": 129,
+      "inspection_charge": "Plumber consultation is separately listed at ₹49; confirm whether it applies to the selected tap-repair option.",
+      "possible_extras": "Materials or fixtures may be procured by the customer or professional; any additional work is quoted before service.",
+      "inspection_required": "The professional confirms the exact repair and quote before work begins.",
+      "availability": "Listed for Bengaluru; select an address on UC to confirm available options and slots.",
+      "search_terms": [
+        "tap repair",
+        "leaking tap",
+        "tap not working",
+        "faucet repair"
+      ]
+    },
+    {
+      "id": "wash_basin_leakage",
+      "name": "Wash basin leakage repair",
+      "city": "Bengaluru",
+      "source_url": "https://www.urbancompany.com/bangalore-plumbers",
+      "verified_on": "2026-12-13",
+      "verification_method": "Official Urban Company Bengaluru service page checked on 2026-12-13; listed service and price recorded, not a live checkout quote.",
+      "inclusions": [
+        "Wash basin leakage repair; the public listing shows multiple options."
+      ],
+      "exclusions": [
+        "The starting price is not a complete quote; repair scope and parts depend on the selected option."
+      ],
+      "starting_price_inr": 99,
+      "inspection_charge": "The listing does not show a separate inspection charge for this option; plumber consultation is listed separately at ₹49.",
+      "possible_extras": "Materials or fixtures may be procured by the customer or professional; any additional work is quoted before service.",
+      "inspection_required": "The professional confirms the leak source and quote before work begins.",
+      "availability": "Listed for Bengaluru; select an address on UC to confirm available options and slots.",
+      "search_terms": [
+        "wash basin leakage",
+        "leak below sink",
+        "sink pipe leaking",
+        "basin leak"
+      ]
+    },
+    {
+      "id": "plumber_consultation",
+      "name": "Plumber consultation",
+      "city": "Bengaluru",
+      "source_url": "https://www.urbancompany.com/bangalore-plumbers",
+      "verified_on": "2026-12-13",
+      "verification_method": "Official Urban Company Bengaluru service page checked on 2026-12-13; listed service and price recorded, not a live checkout quote.",
+      "inclusions": [
+        "A plumber assesses the requirement at home and provides a quote before service begins."
+      ],
+      "exclusions": [
+        "Repair work, materials and fixtures are not included in the consultation charge."
+      ],
+      "starting_price_inr": 49,
+      "inspection_charge": "Listed consultation charge: ₹49 for 30 minutes.",
+      "possible_extras": "If work is approved, its quote and any required materials are separate.",
+      "inspection_required": "Assessment and quote before service work.",
+      "availability": "Listed for Bengaluru; select an address on UC to confirm available options and slots.",
+      "search_terms": [
+        "plumber consultation",
+        "not sure plumbing",
+        "plumber quote",
+        "plumbing assessment"
+      ]
+    },
+    {
+      "id": "geyser_service",
+      "name": "Geyser service",
+      "city": "Bengaluru",
+      "source_url": "https://www.urbancompany.com/bangalore-geyser-reapir",
+      "verified_on": "2026-12-13",
+      "verification_method": "Official Urban Company Bengaluru service page checked on 2026-12-13; listed service and price recorded, not a live checkout quote.",
+      "inclusions": [
+        "Interior and exterior cleaning with descaling of the geyser."
+      ],
+      "exclusions": [
+        "Gas geysers are not serviced; repair is a separate service."
+      ],
+      "starting_price_inr": 599,
+      "inspection_charge": "The listing does not show a separate inspection charge for this service.",
+      "possible_extras": "Repairs and parts depend on diagnosis and are separate.",
+      "inspection_required": "If there is a fault, a professional must inspect and provide a repair quote.",
+      "availability": "Listed for Bengaluru; select an address on UC to confirm available options and slots.",
+      "search_terms": [
+        "geyser service",
+        "geyser cleaning",
+        "geyser descaling"
+      ]
+    },
+    {
+      "id": "washing_machine_jet",
+      "name": "Washing machine jet service",
+      "city": "Bengaluru",
+      "source_url": "https://www.urbancompany.com/bangalore-washing-machine-repair",
+      "verified_on": "2026-12-13",
+      "verification_method": "Official Urban Company Bengaluru service page checked on 2026-12-13; listed service and price recorded, not a live checkout quote.",
+      "inclusions": [
+        "Jet service to improve wash quality, fabric care and machine performance.",
+        "Listed for compatible top-load and front-load machines; Bosch and Siemens are excluded."
+      ],
+      "exclusions": [
+        "Bosch and Siemens machines are excluded. Repair work is not included."
+      ],
+      "starting_price_inr": 1099,
+      "inspection_charge": "The service page lists it from ₹1,099; a separate UC city homepage showed ₹1,149. Confirm the current amount for your address on the service page.",
+      "possible_extras": "Repairs and parts are separate and quoted after diagnosis.",
+      "inspection_required": "For a fault, a professional must inspect and quote before repair.",
+      "availability": "Listed for Bengaluru; select an address on UC to confirm available options and slots.",
+      "search_terms": [
+        "washing machine jet service",
+        "washing machine deep clean",
+        "washing machine cleaning"
+      ]
+    },
+    {
+      "id": "fan_repair",
+      "name": "Fan repair",
+      "city": "Bengaluru",
+      "source_url": "https://www.urbancompany.com/bangalore-electricians",
+      "verified_on": "2026-12-13",
+      "verification_method": "Official Urban Company Bengaluru service page checked on 2026-12-13; listed service and price recorded, not a live checkout quote.",
+      "inclusions": [
+        "Fan repair; choose the applicable fan-repair option."
+      ],
+      "exclusions": [
+        "Fan replacement/installation and fan cleaning are separate services."
+      ],
+      "starting_price_inr": 149,
+      "inspection_charge": "The listing does not show a separate inspection charge for this option.",
+      "possible_extras": "Parts or additional work, if required, need a professional quote.",
+      "inspection_required": "The professional confirms the fault and any repair quote before work begins.",
+      "availability": "Listed for Bengaluru; select an address on UC to confirm available options and slots.",
+      "search_terms": [
+        "fan repair",
+        "fan not working",
+        "ceiling fan repair"
+      ]
+    },
+    {
+      "id": "switch_replace",
+      "name": "Switch replace/install",
+      "city": "Bengaluru",
+      "source_url": "https://www.urbancompany.com/bangalore-electricians",
+      "verified_on": "2026-12-13",
+      "verification_method": "Official Urban Company Bengaluru service page checked on 2026-12-13; listed service and price recorded, not a live checkout quote.",
+      "inclusions": [
+        "Switch replacement or installation; select the appropriate option."
+      ],
+      "exclusions": [
+        "Socket replacement and full switchboard repair are separate listings."
+      ],
+      "starting_price_inr": 79,
+      "inspection_charge": "The listing does not show a separate inspection charge for this option.",
+      "possible_extras": "The selected switch type and any required parts determine the final option.",
+      "inspection_required": "The electrician can assess and quote for any additional required work.",
+      "availability": "Listed for Bengaluru; select an address on UC to confirm available options and slots.",
+      "search_terms": [
+        "switch repair",
+        "switch replacement",
+        "socket issue",
+        "switch not working"
+      ]
+    },
+    {
+      "id": "electrician_consultation",
+      "name": "Electrician consultation",
+      "city": "Bengaluru",
+      "source_url": "https://www.urbancompany.com/bangalore-electricians",
+      "verified_on": "2026-12-13",
+      "verification_method": "Official Urban Company Bengaluru electrician page checked on 2026-12-13; listed consultation terms recorded, not a live checkout quote.",
+      "inclusions": [
+        "An electrician assesses the requirement at home and provides a quote before service begins."
+      ],
+      "exclusions": [
+        "Repair work, parts and replacement are not included in the consultation charge."
+      ],
+      "starting_price_inr": 49,
+      "inspection_charge": "Listed consultation charge: ₹49 for 35 minutes.",
+      "possible_extras": "If work is approved, its quote and any required parts are separate.",
+      "inspection_required": "Assessment and quote before service work.",
+      "availability": "Listed for Bengaluru; select an address on UC to confirm available options and slots.",
+      "search_terms": [
+        "electrician consultation",
+        "electrical assessment",
+        "electrician quote",
+        "not sure electrical"
       ]
     }
   ]
